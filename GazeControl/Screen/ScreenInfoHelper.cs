@@ -14,7 +14,7 @@ public static class ScreenInfoHelper
             GetSystemMetrics(1)
         );
     }
-    
+
     [DllImport("user32.dll")]
-    static extern int GetSystemMetrics(int nIndex);
+    private static extern int GetSystemMetrics(int nIndex);
 }

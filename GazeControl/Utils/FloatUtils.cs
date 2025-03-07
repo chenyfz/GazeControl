@@ -8,7 +8,7 @@ public static class FloatUtils
     {
         return Math.Abs(a - b) < Tolerance;
     }
-    
+
     public static bool FloatEquals(double a, double b)
     {
         return Math.Abs(a - b) < Tolerance;

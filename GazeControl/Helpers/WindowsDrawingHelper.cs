@@ -17,16 +17,17 @@ public static class WindowsDrawingHelper
     {
         var screenWidth = _screenInfo.physicalScreenWidth;
         var screenHeight = _screenInfo.physicalScreenHeight;
-        
+
         var desktopDC = GetDC(IntPtr.Zero);
         var g = Graphics.FromHdc(desktopDC);
         var pen = new Pen(Color.CornflowerBlue, 5);
-        
+
         g.DrawEllipse(pen, x, y, 20, 20);
     }
-    [DllImport("user32.dll")]
-    static extern IntPtr GetDC(IntPtr hWnd);
 
     [DllImport("user32.dll")]
-    static extern int ReleaseDC(IntPtr hWnd, IntPtr hDC);
+    private static extern IntPtr GetDC(IntPtr hWnd);
+
+    [DllImport("user32.dll")]
+    private static extern int ReleaseDC(IntPtr hWnd, IntPtr hDC);
 }

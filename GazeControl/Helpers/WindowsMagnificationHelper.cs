@@ -10,13 +10,14 @@ public class WindowsMagnificationHelper
     private static int currentX;
     private static int currentY;
     private static float currentZoom;
+
     public static async Task Magnify(float targetZoom, int x, int y, float startZoom = 1)
     {
         if (!MagInitialize()) return;
         currentX = x;
         currentY = y;
         currentZoom = targetZoom;
-        
+
         const int steps = MagnifyAnimationDuration / FrameDelay;
 
         for (var i = 0; i <= steps; i++)
@@ -38,7 +39,7 @@ public class WindowsMagnificationHelper
         MagUninitialize();
         return Task.CompletedTask;
     }
-    
+
     [DllImport("Magnification.dll", EntryPoint = "MagInitialize")]
     private static extern bool MagInitialize();
 

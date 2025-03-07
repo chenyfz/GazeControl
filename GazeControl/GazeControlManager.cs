@@ -1,22 +1,18 @@
-﻿using System.Runtime.InteropServices;
-using System.Windows;
-using GazeControl.EyeTrackingProvider;
+﻿using GazeControl.EyeTrackingProvider;
 using GazeControl.Helpers;
 using GazeControl.Screen;
-using GazeControl.Utils;
 
 namespace GazeControl;
 
 public class GazeControlManager(ScreenInfo screenInfo, IEyeTrackingProvider eyeTrackingProvider)
 {
-    private PhysicalPosition _target;
-    private bool _isMagnifyStarted;
+    private const float TargetZoom = 2f;
     private bool _isMagnifyEnded;
-    private bool _isMagnifyRecoverStarted;
     private bool _isMagnifyRecoverEnded;
+    private bool _isMagnifyRecoverStarted;
+    private bool _isMagnifyStarted;
     private PhysicalPosition _positionBeforeMagnified = new();
-
-    private const float TargetZoom = 1.5f;
+    private PhysicalPosition _target;
 
     public void Start()
     {
@@ -35,18 +31,18 @@ public class GazeControlManager(ScreenInfo screenInfo, IEyeTrackingProvider eyeT
     {
         WindowsDrawingHelper.DrawCircle(_target.X, _target.Y);
 
-        if (_isMagnifyStarted )
+        if (_isMagnifyStarted)
         {
             if (_positionBeforeMagnified.X == -1)
-                _positionBeforeMagnified = new PhysicalPosition(x: data.PhysicalX, y: data.PhysicalY);
+                _positionBeforeMagnified = new PhysicalPosition(data.PhysicalX, data.PhysicalY);
             _target = new PhysicalPosition(
-                x: data.PhysicalX + (int) ((data.PhysicalX - _positionBeforeMagnified.X) / TargetZoom),
-                y: data.PhysicalY + (int) ((data.PhysicalY - _positionBeforeMagnified.Y) / TargetZoom));
+                data.PhysicalX + (int)((data.PhysicalX - _positionBeforeMagnified.X) / TargetZoom),
+                data.PhysicalY + (int)((data.PhysicalY - _positionBeforeMagnified.Y) / TargetZoom));
         }
-        
+
         else
         {
-            _target = new PhysicalPosition(x: data.PhysicalX, y: data.PhysicalY);
+            _target = new PhysicalPosition(data.PhysicalX, data.PhysicalY);
         }
     }
 
@@ -70,6 +66,7 @@ public class GazeControlManager(ScreenInfo screenInfo, IEyeTrackingProvider eyeT
     {
         WindowsCursorHelper.MoveCursorAndClick(_target.X, _target.Y);
     }
+
     private void OnKeyUp(int vkCode)
     {
         if (vkCode == 38) MagnifyRecover();
@@ -85,9 +82,9 @@ public class GazeControlManager(ScreenInfo screenInfo, IEyeTrackingProvider eyeT
         _isMagnifyRecoverEnded = true;
         _positionBeforeMagnified = new PhysicalPosition();
     }
+
     private void MouseLeftButtonUp()
     {
-        
     }
 }
 

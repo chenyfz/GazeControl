@@ -6,39 +6,23 @@ namespace GazeControl.EyeTrackingProvider;
 
 public class TobiiEyeTracker5Provider : IEyeTrackingProvider
 {
-    public event Action<EyeTrackingData>? EyeTrackingUpdate;
-
-    private ScreenInfo _screenInfo;
+    private CancellationTokenSource? _cts;
 
     private EyeTrackingData _lastSentData;
-    private CancellationTokenSource? _cts;
+
+    private ScreenInfo _screenInfo;
 
     public TobiiEyeTracker5Provider(ScreenInfo screenInfo)
     {
         UpdateScreenInfo(screenInfo);
     }
 
-    public void UpdateScreenInfo(ScreenInfo screenInfo)
-    {
-        _screenInfo = screenInfo;
-        InitTobiiGameIntegrationApi();
-    }
+    public event Action<EyeTrackingData>? EyeTrackingUpdate;
 
-    private void InitTobiiGameIntegrationApi()
-    {
-        TobiiGameIntegrationApi.TrackRectangle(new TobiiRectangle
-        {
-            Left = 0,
-            Top = 0,
-            Right = _screenInfo.logicalScreenWidth,
-            Bottom = _screenInfo.logicalScreenHeight
-        });
-    }
-    
     public void Start()
     {
         if (_cts != null) return;
-        
+
         _cts = new CancellationTokenSource();
         var token = _cts.Token;
         Task.Run(async () =>
@@ -47,17 +31,14 @@ public class TobiiEyeTracker5Provider : IEyeTrackingProvider
             {
                 TobiiGameIntegrationApi.Update();
                 if (!TobiiGameIntegrationApi.TryGetLatestGazePoint(out var latestGazePoint)
-                    || FloatUtils.FloatEquals(latestGazePoint.X, _lastSentData.PercentageX)
-                    && FloatUtils.FloatEquals(latestGazePoint.Y, _lastSentData.PercentageY))
+                    || (FloatUtils.FloatEquals(latestGazePoint.X, _lastSentData.PercentageX)
+                        && FloatUtils.FloatEquals(latestGazePoint.Y, _lastSentData.PercentageY)))
                 {
                     await Task.Delay(6, token);
                     continue;
                 }
-                
-                if (FloatUtils.FloatEquals(latestGazePoint.X, 0))
-                {
-                    Console.WriteLine("error");
-                }
+
+                if (FloatUtils.FloatEquals(latestGazePoint.X, 0)) Console.WriteLine("error");
 
                 var data = new EyeTrackingData
                 {
@@ -85,5 +66,22 @@ public class TobiiEyeTracker5Provider : IEyeTrackingProvider
     public EyeTrackingData GetEyeTrackingData()
     {
         return _lastSentData;
+    }
+
+    public void UpdateScreenInfo(ScreenInfo screenInfo)
+    {
+        _screenInfo = screenInfo;
+        InitTobiiGameIntegrationApi();
+    }
+
+    private void InitTobiiGameIntegrationApi()
+    {
+        TobiiGameIntegrationApi.TrackRectangle(new TobiiRectangle
+        {
+            Left = 0,
+            Top = 0,
+            Right = _screenInfo.logicalScreenWidth,
+            Bottom = _screenInfo.logicalScreenHeight
+        });
     }
 }
