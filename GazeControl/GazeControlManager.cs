@@ -29,21 +29,27 @@ public class GazeControlManager(ScreenInfo screenInfo, IEyeTrackingProvider eyeT
 
     private void OnEyeTrackingUpdate(EyeTrackingData data)
     {
-        WindowsDrawingHelper.DrawCircle(_target.X, _target.Y);
-
+        // WindowsDrawingHelper.DrawCircle(_target.X, _target.Y);
         if (_isMagnifyStarted)
         {
             if (_positionBeforeMagnified.X == -1)
                 _positionBeforeMagnified = new PhysicalPosition(data.PhysicalX, data.PhysicalY);
+            // _target = new PhysicalPosition(
+            //     2 * _positionBeforeMagnified.X - data.PhysicalX + (int)((data.PhysicalX - _positionBeforeMagnified.X) / TargetZoom),
+            //     2 * _positionBeforeMagnified.Y - data.PhysicalY + (int)((data.PhysicalY - _positionBeforeMagnified.Y) / TargetZoom));
+            
+            // todo special case for 2x, need to figure out the right formula
             _target = new PhysicalPosition(
-                data.PhysicalX + (int)((data.PhysicalX - _positionBeforeMagnified.X) / TargetZoom),
-                data.PhysicalY + (int)((data.PhysicalY - _positionBeforeMagnified.Y) / TargetZoom));
+                data.PhysicalX,
+                data.PhysicalY);
         }
 
         else
         {
             _target = new PhysicalPosition(data.PhysicalX, data.PhysicalY);
         }
+        
+        WindowsCursorHelper.MoveCursor(_target.X, _target.Y);
     }
 
     private void OnKeyDown(int vkCode)
