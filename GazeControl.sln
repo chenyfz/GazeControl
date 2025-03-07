@@ -1,0 +1,16 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GazeControl", "GazeControl\GazeControl.csproj", "{3D1DC247-F5BE-4880-8E78-02C66DB55BED}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{3D1DC247-F5BE-4880-8E78-02C66DB55BED}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3D1DC247-F5BE-4880-8E78-02C66DB55BED}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3D1DC247-F5BE-4880-8E78-02C66DB55BED}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3D1DC247-F5BE-4880-8E78-02C66DB55BED}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
