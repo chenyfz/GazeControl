@@ -4,6 +4,7 @@ using Tobii.GameIntegration.Net;
 
 namespace GazeControl.EyeTrackingProvider;
 
+// https://developer.tobii.com/pc-gaming/develop/tobii-game-integration/
 public class TobiiEyeTracker5Provider : IEyeTrackingProvider
 {
     private CancellationTokenSource? _cts;
@@ -11,6 +12,8 @@ public class TobiiEyeTracker5Provider : IEyeTrackingProvider
     private EyeTrackingData _lastSentData;
 
     private ScreenInfo _screenInfo;
+
+    private const int PollingInterval = 1000 / 240;
 
     public TobiiEyeTracker5Provider(ScreenInfo screenInfo)
     {
@@ -29,29 +32,27 @@ public class TobiiEyeTracker5Provider : IEyeTrackingProvider
         {
             while (!token.IsCancellationRequested)
             {
+                await Task.Delay(PollingInterval, token);
                 TobiiGameIntegrationApi.Update();
-                if (!TobiiGameIntegrationApi.TryGetLatestGazePoint(out var latestGazePoint)
-                    || (FloatUtils.FloatEquals(latestGazePoint.X, _lastSentData.PercentageX)
-                        && FloatUtils.FloatEquals(latestGazePoint.Y, _lastSentData.PercentageY)))
-                {
-                    await Task.Delay(6, token);
+
+                if (!TobiiGameIntegrationApi.TryGetLatestGazePoint(out var latestGazePoint)) continue;
+
+                if (FloatUtils.FloatEquals(latestGazePoint.X, _lastSentData.PercentageX) &&
+                    FloatUtils.FloatEquals(latestGazePoint.Y, _lastSentData.PercentageY))
                     continue;
-                }
 
-                if (FloatUtils.FloatEquals(latestGazePoint.X, 0)) Console.WriteLine("error");
-
-                var data = new EyeTrackingData
+                _lastSentData = new EyeTrackingData
                 {
                     PercentageX = latestGazePoint.X,
                     PercentageY = latestGazePoint.Y,
-                    LogicalX = (int)(_screenInfo.logicalScreenWidth * (latestGazePoint.X + 1) / 2),
-                    LogicalY = (int)(_screenInfo.logicalScreenHeight * (-latestGazePoint.Y + 1) / 2),
-                    PhysicalX = (int)(_screenInfo.physicalScreenWidth * (latestGazePoint.X + 1) / 2),
-                    PhysicalY = (int)(_screenInfo.physicalScreenHeight * (-latestGazePoint.Y + 1) / 2)
+                    // (-1, 1) -> (0, width or height)
+                    LogicalX = (int)Math.Round(_screenInfo.logicalScreenWidth * (latestGazePoint.X + 1) / 2),
+                    LogicalY = (int)Math.Round(_screenInfo.logicalScreenHeight * (-latestGazePoint.Y + 1) / 2),
+                    PhysicalX = (int)Math.Round(_screenInfo.physicalScreenWidth * (latestGazePoint.X + 1) / 2),
+                    PhysicalY = (int)Math.Round(_screenInfo.physicalScreenHeight * (-latestGazePoint.Y + 1) / 2)
                 };
-                _lastSentData = data;
-                EyeTrackingUpdate?.Invoke(data);
-                await Task.Delay(6, token);
+
+                EyeTrackingUpdate?.Invoke(_lastSentData);
             }
         }, token);
     }

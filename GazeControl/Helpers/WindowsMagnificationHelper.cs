@@ -4,7 +4,7 @@ namespace GazeControl.Helpers;
 
 public class WindowsMagnificationHelper
 {
-    private const int MagnifyAnimationDuration = 150;
+    private const int MagnifyAnimationDuration = 300;
     private const int MagnifyRecoverAnimationDuration = 100;
     private const int FrameDelay = 8;
     private static int currentX;

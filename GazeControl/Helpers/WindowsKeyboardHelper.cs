@@ -10,6 +10,7 @@ public static class WindowsKeyboardHelper
     private const int WM_KEYUP = 0x0101;
     private const int WM_SYSKEYDOWN = 0x0104;
     private const int WM_SYSKEYUP = 0x0105;
+    private const int WM_XBUTTONDOWN = 0x020B;
     private static IntPtr _hookId = IntPtr.Zero;
     private static readonly LowLevelKeyboardProc Proc = HookCallback;
 
