@@ -15,7 +15,7 @@ public enum MagnificationState
 
 public class GazeControlManager(ScreenInfo screenInfo, IEyeTrackingProvider eyeTrackingProvider)
 {
-    private const float TargetZoom = 1.5f;
+    private const float TargetZoom = 1.75f;
     private MagnificationState _magnificationState = MagnificationState.Idle;
     private PhysicalPosition _positionBeforeMagnified = new();
     private PhysicalPosition _target;
@@ -63,10 +63,10 @@ public class GazeControlManager(ScreenInfo screenInfo, IEyeTrackingProvider eyeT
     {
         switch (vkCode)
         {
-            case Keys.RAlt: // temporary code, up key
+            case Keys.RControl:
                 Magnify();
                 break;
-            case Keys.RControl: // temporary code, right key
+            case Keys.RAlt:
                 MouseLeftButtonDown();
                 break;
         }
@@ -81,15 +81,24 @@ public class GazeControlManager(ScreenInfo screenInfo, IEyeTrackingProvider eyeT
 
     private void MouseLeftButtonDown()
     {
-        WindowsCursorHelper.MoveCursorAndClick(_target.X, _target.Y);
+        WindowsCursorHelper.MoveCursor(_target.X, _target.Y);
+        WindowsCursorHelper.MouseLeftDown();
+    }
+
+    private void MouseRightButtonUp()
+    {
+        WindowsCursorHelper.MouseLeftUp();
     }
 
     private void OnKeyUp(int vkCode)
     {
         switch (vkCode)
         {
-            case Keys.RAlt: // temporary code, up key
+            case Keys.RControl:
                 MagnifyRecover();
+                break;
+            case Keys.RAlt:
+                MouseRightButtonUp();
                 break;
         }
     }

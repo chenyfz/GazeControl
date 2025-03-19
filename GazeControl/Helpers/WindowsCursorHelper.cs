@@ -19,23 +19,26 @@ public static class WindowsCursorHelper
         SetCursorPos(physicalX, physicalY);
     }
 
-    public static void Click()
+    public static void MouseLeftDown()
     {
-        var inputs = new INPUT[2];
+        var inputs = new INPUT[1];
 
         inputs[0].type = INPUT_MOUSE;
         inputs[0].mi.dwFlags = MOUSEEVENTF_LEFTDOWN;
 
-        inputs[1].type = INPUT_MOUSE;
-        inputs[1].mi.dwFlags = MOUSEEVENTF_LEFTUP;
-
         SendInput((uint)inputs.Length, inputs, Marshal.SizeOf(typeof(INPUT)));
     }
 
-    public static void MoveCursorAndClick(int physicalX, int physicalY)
+    public static void MouseLeftUp()
     {
-        SetCursorPos(physicalX, physicalY);
-        Click();
+        {
+            var inputs = new INPUT[1];
+            
+            inputs[0].type = INPUT_MOUSE;
+            inputs[0].mi.dwFlags = MOUSEEVENTF_LEFTUP;
+
+            SendInput((uint)inputs.Length, inputs, Marshal.SizeOf(typeof(INPUT)));
+        }
     }
 
     [StructLayout(LayoutKind.Sequential)]
