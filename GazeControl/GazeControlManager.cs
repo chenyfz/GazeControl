@@ -14,7 +14,7 @@ public enum MagnificationState
 
 public class GazeControlManager(ScreenInfo screenInfo, IEyeTrackingProvider eyeTrackingProvider)
 {
-    private const float TargetZoom = 2f;
+    private const float TargetZoom = 1.5f;
     private MagnificationState _magnificationState = MagnificationState.Idle;
     private PhysicalPosition _positionBeforeMagnified = new();
     private PhysicalPosition _target;
@@ -38,21 +38,23 @@ public class GazeControlManager(ScreenInfo screenInfo, IEyeTrackingProvider eyeT
     private void OnEyeTrackingUpdate(EyeTrackingData data)
     {
         // WindowsDrawingHelper.DrawCircle(_target.X, _target.Y);
-        if (_magnificationState == MagnificationState.Magnifying)
+        if (_magnificationState is MagnificationState.Magnifying or MagnificationState.Magnified)
         {
-            if (_positionBeforeMagnified.X == -1)
+            if (!_positionBeforeMagnified.Initialized)
                 _positionBeforeMagnified = new PhysicalPosition(data.PhysicalX, data.PhysicalY);
             
-            // _target = new PhysicalPosition(
-            //     2 * _positionBeforeMagnified.X - data.PhysicalX + (int)((data.PhysicalX - _positionBeforeMagnified.X) / TargetZoom),
-            //     2 * _positionBeforeMagnified.Y - data.PhysicalY + (int)((data.PhysicalY - _positionBeforeMagnified.Y) / TargetZoom));
-            
-            // todo special case for 2x, need to figure out the right formula
+            _target = new PhysicalPosition(
+                _positionBeforeMagnified.X + (int)((data.PhysicalX - _positionBeforeMagnified.X) / (TargetZoom - 1)),
+                _positionBeforeMagnified.Y + (int)((data.PhysicalY - _positionBeforeMagnified.Y) / (TargetZoom - 1))
+            );
         }
-
-        _target = new PhysicalPosition(
-            data.PhysicalX,
-            data.PhysicalY);
+        else
+        {
+            _target = new PhysicalPosition(
+                data.PhysicalX,
+                data.PhysicalY);
+        }
+        
         WindowsCursorHelper.MoveCursor(_target.X, _target.Y);
     }
 
@@ -88,9 +90,6 @@ public class GazeControlManager(ScreenInfo screenInfo, IEyeTrackingProvider eyeT
             case 38: // temporary code, up key
                 MagnifyRecover();
                 break;
-            case 39: // temporary code, right key
-                MouseLeftButtonUp();
-                break;
         }
     }
 
@@ -101,18 +100,13 @@ public class GazeControlManager(ScreenInfo screenInfo, IEyeTrackingProvider eyeT
         _magnificationState = MagnificationState.Idle;
         _positionBeforeMagnified = new PhysicalPosition();
     }
-
-    private void MouseLeftButtonUp()
-    {
-    }
 }
 
-public struct PhysicalPosition(int x, int y)
+public struct PhysicalPosition(int x, int y, bool initialized = true)
 {
     public int X = x;
     public int Y = y;
+    public bool Initialized = initialized;
 
-    public PhysicalPosition() : this(-1, -1)
-    {
-    }
+    public PhysicalPosition() : this(-1, -1, false) {}
 }
