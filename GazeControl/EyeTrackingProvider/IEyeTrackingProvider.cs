@@ -7,16 +7,15 @@ public interface IEyeTrackingProvider
     public void Start();
 
     public void Stop();
-
-    public EyeTrackingData GetEyeTrackingData();
 }
 
 public struct EyeTrackingData
 {
-    public float PercentageX;
-    public float PercentageY;
-    public int LogicalX;
-    public int LogicalY;
-    public int PhysicalX;
-    public int PhysicalY;
+    public DateTime Timestamp { get; set; }
+    public float PercentageX { get; set; }
+    public float PercentageY { get; set; }
+    public int LogicalX { get; set; }
+    public int LogicalY { get; set; }
+    public int PhysicalX { get; set; }
+    public int PhysicalY { get; set; }
 }

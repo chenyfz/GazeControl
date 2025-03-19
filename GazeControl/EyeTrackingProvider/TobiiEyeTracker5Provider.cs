@@ -1,19 +1,14 @@
 ﻿using GazeControl.Screen;
-using GazeControl.Utils;
 using Tobii.GameIntegration.Net;
 
 namespace GazeControl.EyeTrackingProvider;
 
-// https://developer.tobii.com/pc-gaming/develop/tobii-game-integration/
+// API from: https://developer.tobii.com/pc-gaming/develop/tobii-game-integration/
 public class TobiiEyeTracker5Provider : IEyeTrackingProvider
 {
-    private CancellationTokenSource? _cts;
-
-    private EyeTrackingData _lastSentData;
-
-    private ScreenInfo _screenInfo;
-
     private const int PollingInterval = 1000 / 240;
+    private CancellationTokenSource? _cts;
+    private ScreenInfo _screenInfo;
 
     public TobiiEyeTracker5Provider(ScreenInfo screenInfo)
     {
@@ -37,12 +32,9 @@ public class TobiiEyeTracker5Provider : IEyeTrackingProvider
 
                 if (!TobiiGameIntegrationApi.TryGetLatestGazePoint(out var latestGazePoint)) continue;
 
-                if (FloatUtils.FloatEquals(latestGazePoint.X, _lastSentData.PercentageX) &&
-                    FloatUtils.FloatEquals(latestGazePoint.Y, _lastSentData.PercentageY))
-                    continue;
-
-                _lastSentData = new EyeTrackingData
+                var data = new EyeTrackingData
                 {
+                    Timestamp = DateTime.Now,
                     PercentageX = latestGazePoint.X,
                     PercentageY = latestGazePoint.Y,
                     // (-1, 1) -> (0, width or height)
@@ -52,7 +44,7 @@ public class TobiiEyeTracker5Provider : IEyeTrackingProvider
                     PhysicalY = (int)Math.Round(_screenInfo.physicalScreenHeight * (-latestGazePoint.Y + 1) / 2)
                 };
 
-                EyeTrackingUpdate?.Invoke(_lastSentData);
+                EyeTrackingUpdate?.Invoke(data);
             }
         }, token);
     }
@@ -62,11 +54,6 @@ public class TobiiEyeTracker5Provider : IEyeTrackingProvider
         _cts?.Cancel();
         _cts?.Dispose();
         _cts = null;
-    }
-
-    public EyeTrackingData GetEyeTrackingData()
-    {
-        return _lastSentData;
     }
 
     public void UpdateScreenInfo(ScreenInfo screenInfo)

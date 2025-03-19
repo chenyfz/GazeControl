@@ -9,6 +9,7 @@ public partial class App : Application
 {
     private GazeControlManager? _gazeControl;
     private IEyeTrackingProvider? _provider;
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
@@ -16,6 +17,8 @@ public partial class App : Application
         var info = ScreenInfoHelper.GetScreenInfo();
         _provider = new TobiiEyeTracker5Provider(info);
         _provider.Start();
+        _provider.EyeTrackingUpdate += data => { EyeTrackingDataManager.Instance.AddData(data); };
+
         _gazeControl = new GazeControlManager(info, _provider);
         _gazeControl.Start();
 
@@ -29,7 +32,7 @@ public partial class App : Application
 
         _gazeControl?.Stop();
         _provider?.Stop();
-        
+
         WindowsKeyboardHelper.Stop();
     }
 }

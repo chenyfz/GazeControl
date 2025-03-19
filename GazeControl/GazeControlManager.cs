@@ -14,7 +14,7 @@ public enum MagnificationState
 
 public class GazeControlManager(ScreenInfo screenInfo, IEyeTrackingProvider eyeTrackingProvider)
 {
-    private const float TargetZoom = 1.5f;
+    private const float TargetZoom = 2f;
     private MagnificationState _magnificationState = MagnificationState.Idle;
     private PhysicalPosition _positionBeforeMagnified = new();
     private PhysicalPosition _target;
@@ -42,7 +42,7 @@ public class GazeControlManager(ScreenInfo screenInfo, IEyeTrackingProvider eyeT
         {
             if (!_positionBeforeMagnified.Initialized)
                 _positionBeforeMagnified = new PhysicalPosition(data.PhysicalX, data.PhysicalY);
-            
+
             _target = new PhysicalPosition(
                 _positionBeforeMagnified.X + (int)((data.PhysicalX - _positionBeforeMagnified.X) / (TargetZoom - 1)),
                 _positionBeforeMagnified.Y + (int)((data.PhysicalY - _positionBeforeMagnified.Y) / (TargetZoom - 1))
@@ -54,7 +54,7 @@ public class GazeControlManager(ScreenInfo screenInfo, IEyeTrackingProvider eyeT
                 data.PhysicalX,
                 data.PhysicalY);
         }
-        
+
         WindowsCursorHelper.MoveCursor(_target.X, _target.Y);
     }
 
@@ -66,7 +66,7 @@ public class GazeControlManager(ScreenInfo screenInfo, IEyeTrackingProvider eyeT
                 Magnify();
                 break;
             case 39: // temporary code, right key
-                MouseLeftButtonDown(); 
+                MouseLeftButtonDown();
                 break;
         }
     }
@@ -108,5 +108,7 @@ public struct PhysicalPosition(int x, int y, bool initialized = true)
     public int Y = y;
     public bool Initialized = initialized;
 
-    public PhysicalPosition() : this(-1, -1, false) {}
+    public PhysicalPosition() : this(-1, -1, false)
+    {
+    }
 }
