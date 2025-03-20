@@ -13,7 +13,7 @@ public enum MagnificationState
     Recovering
 }
 
-public class ZoomPursuit(ScreenInfo screenInfo, IEyeTrackingProvider eyeTrackingProvider)
+public class ZoomPursuitController : IGazeController
 {
     private const float TargetZoom = 1.75f;
     private MagnificationState _magnificationState = MagnificationState.Idle;
@@ -22,14 +22,14 @@ public class ZoomPursuit(ScreenInfo screenInfo, IEyeTrackingProvider eyeTracking
 
     public void Start()
     {
-        eyeTrackingProvider.EyeTrackingUpdate += OnEyeTrackingUpdate;
+        EyeTrackingDataManager.Instance.OnDataUpdated += OnEyeTrackingUpdate;
         WindowsKeyboardHelper.KeyDown += OnKeyDown;
         WindowsKeyboardHelper.KeyUp += OnKeyUp;
     }
 
     public void Stop()
     {
-        eyeTrackingProvider.EyeTrackingUpdate -= OnEyeTrackingUpdate;
+        EyeTrackingDataManager.Instance.OnDataUpdated -= OnEyeTrackingUpdate;
         WindowsKeyboardHelper.KeyDown -= OnKeyDown;
         WindowsKeyboardHelper.KeyUp -= OnKeyUp;
     }

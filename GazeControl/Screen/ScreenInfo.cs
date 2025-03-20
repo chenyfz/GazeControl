@@ -23,4 +23,23 @@ public struct ScreenInfo
 
         dpiScalingFactor = (double)physicalScreenWidth / logicalScreenWidth;
     }
+
+    public bool Equals(ScreenInfo other)
+    {
+        return logicalScreenWidth == other.logicalScreenWidth &&
+               logicalScreenHeight == other.logicalScreenHeight &&
+               physicalScreenWidth == other.physicalScreenWidth &&
+               physicalScreenHeight == other.physicalScreenHeight &&
+               Math.Abs(dpiScalingFactor - other.dpiScalingFactor) < 0.0001;
+    }
+
+    public override bool Equals(object? obj)
+    {
+        return obj is ScreenInfo other && Equals(other);
+    }
+
+    public override int GetHashCode()
+    {
+        return HashCode.Combine(logicalScreenWidth, logicalScreenHeight, physicalScreenWidth, physicalScreenHeight, dpiScalingFactor);
+    }
 }

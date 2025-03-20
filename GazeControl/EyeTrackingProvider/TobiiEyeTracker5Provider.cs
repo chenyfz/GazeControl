@@ -10,9 +10,10 @@ public class TobiiEyeTracker5Provider : IEyeTrackingProvider
     private CancellationTokenSource? _cts;
     private ScreenInfo _screenInfo;
 
-    public TobiiEyeTracker5Provider(ScreenInfo screenInfo)
+    public TobiiEyeTracker5Provider()
     {
-        UpdateScreenInfo(screenInfo);
+        InitTobiiGameIntegrationApi(ScreenInfoManager.Instance.CurrentScreenInfo);
+        ScreenInfoManager.Instance.OnScreenInfoChanged += InitTobiiGameIntegrationApi;
     }
 
     public event Action<EyeTrackingData>? EyeTrackingUpdate;
@@ -56,14 +57,10 @@ public class TobiiEyeTracker5Provider : IEyeTrackingProvider
         _cts = null;
     }
 
-    public void UpdateScreenInfo(ScreenInfo screenInfo)
+    private void InitTobiiGameIntegrationApi(ScreenInfo screenInfo)
     {
         _screenInfo = screenInfo;
-        InitTobiiGameIntegrationApi();
-    }
-
-    private void InitTobiiGameIntegrationApi()
-    {
+        
         TobiiGameIntegrationApi.TrackRectangle(new TobiiRectangle
         {
             Left = 0,
