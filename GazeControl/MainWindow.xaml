@@ -4,8 +4,33 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
-        <Button Content="Click Me" Width="100" Height="100"></Button>
+        Title="GazeControl" Height="150" Width="200"
+        WindowStartupLocation="CenterScreen">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ComboBox x:Name="ControllerSelector"
+                  Grid.Row="0"
+                  Margin="0,0,0,10"
+                  SelectionChanged="OnControllerChanged">
+            <ComboBoxItem Content="Zoom Pursuit" IsSelected="True" />
+            <ComboBoxItem Content="Gaze Naive" />
+            <ComboBoxItem Content="Gaze Zoom" />
+        </ComboBox>
+
+        <TextBlock Grid.Row="1"
+                   Text="Eye tracking control is running..."
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center" />
+
+        <Button Grid.Row="2"
+                Content="Reset Screen Info"
+                HorizontalAlignment="Right"
+                Padding="8,4"
+                Click="OnResetScreenInfo" />
     </Grid>
 </Window>

@@ -37,7 +37,7 @@ public class WindowsMagnificationHelper
         var token = _cts.Token;
 
         _currentZoom = await AnimateZoom(_currentZoom, 1f, RecoverAnimationDuration, currentX, currentY, token,
-                easingFunction);
+            easingFunction);
         MagUninitialize();
     }
 
@@ -63,7 +63,7 @@ public class WindowsMagnificationHelper
             zoom = startZoom + (targetZoom - startZoom) * ease;
             var offsetX = (int)(x * (zoom - 1) / zoom);
             var offsetY = (int)(y * (zoom - 1) / zoom);
-            
+
             _currentZoom = zoom;
 
             MagSetFullscreenTransform(zoom, offsetX, offsetY);

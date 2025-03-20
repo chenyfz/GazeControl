@@ -2,15 +2,15 @@
 
 public static class Keys
 {
-    public const int F1  = 0x70;
-    public const int F2  = 0x71;
-    public const int F3  = 0x72;
-    public const int F4  = 0x73;
-    public const int F5  = 0x74;
-    public const int F6  = 0x75;
-    public const int F7  = 0x76;
-    public const int F8  = 0x77;
-    public const int F9  = 0x78;
+    public const int F1 = 0x70;
+    public const int F2 = 0x71;
+    public const int F3 = 0x72;
+    public const int F4 = 0x73;
+    public const int F5 = 0x74;
+    public const int F6 = 0x75;
+    public const int F7 = 0x76;
+    public const int F8 = 0x77;
+    public const int F9 = 0x78;
     public const int F10 = 0x79;
     public const int F11 = 0x7A;
     public const int F12 = 0x7B;
@@ -38,17 +38,17 @@ public static class Keys
     public const int Esc = 0x1B;
     public const int Space = 0x20;
 
-    public const int Semicolon = 0xBA;    // ;
-    public const int Equals = 0xBB;       // =
-    public const int Comma = 0xBC;        // ,
-    public const int Minus = 0xBD;        // -
-    public const int Period = 0xBE;       // .
-    public const int Slash = 0xBF;        // /
-    public const int Backtick = 0xC0;     // `
-    public const int LeftBracket = 0xDB;  // [
-    public const int Backslash = 0xDC;    // \
+    public const int Semicolon = 0xBA; // ;
+    public const int Equals = 0xBB; // =
+    public const int Comma = 0xBC; // ,
+    public const int Minus = 0xBD; // -
+    public const int Period = 0xBE; // .
+    public const int Slash = 0xBF; // /
+    public const int Backtick = 0xC0; // `
+    public const int LeftBracket = 0xDB; // [
+    public const int Backslash = 0xDC; // \
     public const int RightBracket = 0xDD; // ]
-    public const int Quote = 0xDE;        // '
+    public const int Quote = 0xDE; // '
 
     public const int LShift = 0xA0;
     public const int RShift = 0xA1;

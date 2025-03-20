@@ -1,16 +1,14 @@
 ﻿using System.Windows;
+using System.Windows.Controls;
 using GazeControl.Controller;
 using GazeControl.EyeTrackingProvider;
 using GazeControl.Screen;
 
 namespace GazeControl;
 
-/// <summary>
-///     Interaction logic for MainWindow.xaml
-/// </summary>
 public partial class MainWindow : Window
 {
-    private ZoomPursuitController? _gazeControl;
+    private IGazeController? _gazeControl;
     private IEyeTrackingProvider? _provider;
 
     public MainWindow()
@@ -26,14 +24,39 @@ public partial class MainWindow : Window
         _provider.Start();
         _provider.EyeTrackingUpdate += EyeTrackingDataManager.Instance.AddData;
 
-        _gazeControl = new ZoomPursuitController();
+        InitializeSelectedController();
+    }
+
+    private void InitializeSelectedController()
+    {
+        _gazeControl?.Stop();
+
+        _gazeControl = ControllerSelector.SelectedIndex switch
+        {
+            0 => new ZoomPursuitController(),
+            1 => new GazeNaiveController(),
+            2 => new GazeZoomController(),
+            _ => new ZoomPursuitController()
+        };
+
         _gazeControl.Start();
+    }
+
+    private void OnControllerChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (e.AddedItems.Count == 0) return;
+        InitializeSelectedController();
+    }
+
+    private void OnResetScreenInfo(object sender, RoutedEventArgs e)
+    {
+        ScreenInfoManager.Instance.UpdateScreenInfo();
     }
 
     protected override void OnClosed(EventArgs e)
     {
         base.OnClosed(e);
-        
+
         _gazeControl?.Stop();
         _provider?.Stop();
     }

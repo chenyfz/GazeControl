@@ -33,7 +33,7 @@ public static class WindowsCursorHelper
     {
         {
             var inputs = new INPUT[1];
-            
+
             inputs[0].type = INPUT_MOUSE;
             inputs[0].mi.dwFlags = MOUSEEVENTF_LEFTUP;
 

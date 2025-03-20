@@ -51,15 +51,12 @@ public static class WindowsKeyboardHelper
             case WM_KEYDOWN or WM_SYSKEYDOWN:
             {
                 if (PressedKeys.Contains(vkCode)) break;
-                
+
                 KeyDown?.Invoke(vkCode);
                 PressedKeys.Add(vkCode);
-                
+
                 // Prevent system response to RControl and RAlt, use them as custom keys
-                if (vkCode is Keys.RControl or Keys.RAlt)
-                {
-                    return 1;
-                }
+                if (vkCode is Keys.RControl or Keys.RAlt) return 1;
                 break;
             }
             case WM_KEYUP or WM_SYSKEYUP:
@@ -68,7 +65,7 @@ public static class WindowsKeyboardHelper
 
                 PressedKeys.Remove(vkCode);
                 KeyUp?.Invoke(vkCode);
-                
+
                 break;
             }
         }

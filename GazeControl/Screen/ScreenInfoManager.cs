@@ -1,4 +1,3 @@
-using System;
 using System.Runtime.InteropServices;
 using System.Windows;
 
@@ -7,8 +6,6 @@ namespace GazeControl.Screen;
 public class ScreenInfoManager
 {
     private static ScreenInfoManager? _instance;
-
-    public event Action<ScreenInfo>? OnScreenInfoChanged;
 
     private ScreenInfoManager()
     {
@@ -25,6 +22,8 @@ public class ScreenInfoManager
     }
 
     public ScreenInfo CurrentScreenInfo { get; private set; }
+
+    public event Action<ScreenInfo>? OnScreenInfoChanged;
 
     public void UpdateScreenInfo()
     {
@@ -46,4 +45,4 @@ public class ScreenInfoManager
 
     [DllImport("user32.dll")]
     private static extern int GetSystemMetrics(int nIndex);
-} 
+}

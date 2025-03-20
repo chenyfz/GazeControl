@@ -1,6 +1,5 @@
 ﻿using GazeControl.EyeTrackingProvider;
 using GazeControl.Helpers;
-using GazeControl.Screen;
 using GazeControl.Utils;
 
 namespace GazeControl.Controller;
@@ -45,8 +44,10 @@ public class ZoomPursuitController : IGazeController
                 _positionBeforeMagnified = new PhysicalPosition(stableData.PhysicalX, stableData.PhysicalY);
 
             _target = new PhysicalPosition(
-                _positionBeforeMagnified.X + (int)((stableData.PhysicalX - _positionBeforeMagnified.X) / (TargetZoom - 1)),
-                _positionBeforeMagnified.Y + (int)((stableData.PhysicalY - _positionBeforeMagnified.Y) / (TargetZoom - 1))
+                _positionBeforeMagnified.X +
+                (int)((stableData.PhysicalX - _positionBeforeMagnified.X) / (TargetZoom - 1)),
+                _positionBeforeMagnified.Y +
+                (int)((stableData.PhysicalY - _positionBeforeMagnified.Y) / (TargetZoom - 1))
             );
         }
         else

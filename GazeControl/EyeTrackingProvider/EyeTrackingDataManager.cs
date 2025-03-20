@@ -1,7 +1,4 @@
 using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.Linq;
-using System.Timers;
 
 namespace GazeControl.EyeTrackingProvider;
 
@@ -13,8 +10,6 @@ public class EyeTrackingDataManager
     private static EyeTrackingDataManager? _instance;
     private readonly ConcurrentQueue<EyeTrackingData> _dataQueue;
     private EyeTrackingData _lastData;
-
-    public event Action<EyeTrackingData>? OnDataUpdated;
 
     private EyeTrackingDataManager()
     {
@@ -31,13 +26,15 @@ public class EyeTrackingDataManager
         }
     }
 
+    public event Action<EyeTrackingData>? OnDataUpdated;
+
     public void AddData(EyeTrackingData data)
     {
         _dataQueue.Enqueue(data);
         _lastData = data;
 
         while (_dataQueue.Count > MaxQueueSize) _dataQueue.TryDequeue(out _);
-        
+
         OnDataUpdated?.Invoke(data);
     }
 
@@ -51,7 +48,7 @@ public class EyeTrackingDataManager
             .ToList();
 
         if (recentData.Count == 0) return false;
-        
+
         result = new EyeTrackingData
         {
             Timestamp = DateTime.Now,

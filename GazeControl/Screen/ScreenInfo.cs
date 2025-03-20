@@ -40,6 +40,7 @@ public struct ScreenInfo
 
     public override int GetHashCode()
     {
-        return HashCode.Combine(logicalScreenWidth, logicalScreenHeight, physicalScreenWidth, physicalScreenHeight, dpiScalingFactor);
+        return HashCode.Combine(logicalScreenWidth, logicalScreenHeight, physicalScreenWidth, physicalScreenHeight,
+            dpiScalingFactor);
     }
 }

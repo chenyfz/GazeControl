@@ -60,7 +60,7 @@ public class TobiiEyeTracker5Provider : IEyeTrackingProvider
     private void InitTobiiGameIntegrationApi(ScreenInfo screenInfo)
     {
         _screenInfo = screenInfo;
-        
+
         TobiiGameIntegrationApi.TrackRectangle(new TobiiRectangle
         {
             Left = 0,
