@@ -3,7 +3,7 @@ using GazeControl.Helpers;
 using GazeControl.Screen;
 using GazeControl.Utils;
 
-namespace GazeControl;
+namespace GazeControl.Controller;
 
 public enum MagnificationState
 {
@@ -13,7 +13,7 @@ public enum MagnificationState
     Recovering
 }
 
-public class GazeControlManager(ScreenInfo screenInfo, IEyeTrackingProvider eyeTrackingProvider)
+public class ZoomPursuit(ScreenInfo screenInfo, IEyeTrackingProvider eyeTrackingProvider)
 {
     private const float TargetZoom = 1.75f;
     private MagnificationState _magnificationState = MagnificationState.Idle;
@@ -114,9 +114,9 @@ public class GazeControlManager(ScreenInfo screenInfo, IEyeTrackingProvider eyeT
 
 public struct PhysicalPosition(int x, int y, bool initialized = true)
 {
-    public int X = x;
-    public int Y = y;
-    public bool Initialized = initialized;
+    public readonly int X = x;
+    public readonly int Y = y;
+    public readonly bool Initialized = initialized;
 
     public PhysicalPosition() : this(-1, -1, false)
     {

@@ -44,31 +44,16 @@ public class EyeTrackingDataManager
             .ToList();
 
         if (recentData.Count == 0) return false;
-
-        var avgX = recentData.Average(d => d.PhysicalX);
-        var avgY = recentData.Average(d => d.PhysicalY);
-
-        // remove outliers
-        var filteredData = recentData.Where(data =>
-        {
-            var distance = Math.Sqrt(
-                Math.Pow(data.PhysicalX - avgX, 2) + 
-                Math.Pow(data.PhysicalY - avgY, 2)
-            );
-            return distance <= MaxDistanceThreshold;
-        }).ToList();
-
-        if (filteredData.Count == 0) return false;
-
+        
         result = new EyeTrackingData
         {
             Timestamp = DateTime.Now,
-            PhysicalX = (int)filteredData.Average(d => d.PhysicalX),
-            PhysicalY = (int)filteredData.Average(d => d.PhysicalY),
-            PercentageX = filteredData.Average(d => d.PercentageX),
-            PercentageY = filteredData.Average(d => d.PercentageY),
-            LogicalX = (int)filteredData.Average(d => d.LogicalX),
-            LogicalY = (int)filteredData.Average(d => d.LogicalY)
+            PhysicalX = (int)recentData.Average(d => d.PhysicalX),
+            PhysicalY = (int)recentData.Average(d => d.PhysicalY),
+            PercentageX = recentData.Average(d => d.PercentageX),
+            PercentageY = recentData.Average(d => d.PercentageY),
+            LogicalX = (int)recentData.Average(d => d.LogicalX),
+            LogicalY = (int)recentData.Average(d => d.LogicalY)
         };
 
         return true;
@@ -91,9 +76,7 @@ public class EyeTrackingDataManager
 
     public void Clear()
     {
-        while (_dataQueue.TryDequeue(out _))
-        {
-        }
+        while (_dataQueue.TryDequeue(out _)) ;
     }
 
     public int GetDataCount()

@@ -1,4 +1,5 @@
 ﻿using System.Windows;
+using GazeControl.Controller;
 using GazeControl.EyeTrackingProvider;
 using GazeControl.Helpers;
 using GazeControl.Screen;
@@ -7,7 +8,7 @@ namespace GazeControl;
 
 public partial class App : Application
 {
-    private GazeControlManager? _gazeControl;
+    private ZoomPursuit? _gazeControl;
     private IEyeTrackingProvider? _provider;
 
     protected override void OnStartup(StartupEventArgs e)
@@ -19,7 +20,7 @@ public partial class App : Application
         _provider.Start();
         _provider.EyeTrackingUpdate += data => { EyeTrackingDataManager.Instance.AddData(data); };
 
-        _gazeControl = new GazeControlManager(info, _provider);
+        _gazeControl = new ZoomPursuit(info, _provider);
         _gazeControl.Start();
 
         WindowsKeyboardHelper.Start();
