@@ -22,7 +22,6 @@ public partial class App : Application
         _gazeControl = new GazeControlManager(info, _provider);
         _gazeControl.Start();
 
-        WindowsDrawingHelper.Init(info);
         WindowsKeyboardHelper.Start();
     }
 

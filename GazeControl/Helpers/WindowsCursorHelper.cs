@@ -21,7 +21,7 @@ public static class WindowsCursorHelper
 
     public static void MouseLeftDown()
     {
-        var inputs = new INPUT[1];
+        var inputs = new INPUT[2];
 
         inputs[0].type = INPUT_MOUSE;
         inputs[0].mi.dwFlags = MOUSEEVENTF_LEFTDOWN;
@@ -32,7 +32,7 @@ public static class WindowsCursorHelper
     public static void MouseLeftUp()
     {
         {
-            var inputs = new INPUT[1];
+            var inputs = new INPUT[2];
             
             inputs[0].type = INPUT_MOUSE;
             inputs[0].mi.dwFlags = MOUSEEVENTF_LEFTUP;

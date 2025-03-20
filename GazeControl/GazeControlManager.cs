@@ -19,6 +19,7 @@ public class GazeControlManager(ScreenInfo screenInfo, IEyeTrackingProvider eyeT
     private MagnificationState _magnificationState = MagnificationState.Idle;
     private PhysicalPosition _positionBeforeMagnified = new();
     private PhysicalPosition _target;
+    private readonly GazeOverlayWindow _overlayWindow = new(screenInfo);
 
     public void Start()
     {
@@ -26,6 +27,7 @@ public class GazeControlManager(ScreenInfo screenInfo, IEyeTrackingProvider eyeT
         WindowsKeyboardHelper.KeyUp += Console.WriteLine;
         WindowsKeyboardHelper.KeyDown += OnKeyDown;
         WindowsKeyboardHelper.KeyUp += OnKeyUp;
+        _overlayWindow.Show();
     }
 
     public void Stop()
@@ -34,11 +36,11 @@ public class GazeControlManager(ScreenInfo screenInfo, IEyeTrackingProvider eyeT
         WindowsKeyboardHelper.KeyUp -= Console.WriteLine;
         WindowsKeyboardHelper.KeyDown -= OnKeyDown;
         WindowsKeyboardHelper.KeyUp -= OnKeyUp;
+        _overlayWindow.Close();
     }
 
     private void OnEyeTrackingUpdate(EyeTrackingData data)
     {
-        // WindowsDrawingHelper.DrawCircle(_target.X, _target.Y);
         if (_magnificationState is MagnificationState.Magnifying or MagnificationState.Magnified)
         {
             if (!_positionBeforeMagnified.Initialized)
@@ -56,7 +58,7 @@ public class GazeControlManager(ScreenInfo screenInfo, IEyeTrackingProvider eyeT
                 data.PhysicalY);
         }
 
-        WindowsCursorHelper.MoveCursor(_target.X, _target.Y);
+        _overlayWindow.UpdatePosition(_target.X, _target.Y);
     }
 
     private void OnKeyDown(int vkCode)
@@ -79,9 +81,10 @@ public class GazeControlManager(ScreenInfo screenInfo, IEyeTrackingProvider eyeT
         _magnificationState = MagnificationState.Magnified;
     }
 
-    private void MouseLeftButtonDown()
+    private async void MouseLeftButtonDown()
     {
         WindowsCursorHelper.MoveCursor(_target.X, _target.Y);
+        await Task.Delay(16);
         WindowsCursorHelper.MouseLeftDown();
     }
 
