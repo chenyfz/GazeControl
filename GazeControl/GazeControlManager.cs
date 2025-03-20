@@ -23,7 +23,6 @@ public class GazeControlManager(ScreenInfo screenInfo, IEyeTrackingProvider eyeT
     public void Start()
     {
         eyeTrackingProvider.EyeTrackingUpdate += OnEyeTrackingUpdate;
-        WindowsKeyboardHelper.KeyUp += Console.WriteLine;
         WindowsKeyboardHelper.KeyDown += OnKeyDown;
         WindowsKeyboardHelper.KeyUp += OnKeyUp;
     }
@@ -31,29 +30,30 @@ public class GazeControlManager(ScreenInfo screenInfo, IEyeTrackingProvider eyeT
     public void Stop()
     {
         eyeTrackingProvider.EyeTrackingUpdate -= OnEyeTrackingUpdate;
-        WindowsKeyboardHelper.KeyUp -= Console.WriteLine;
         WindowsKeyboardHelper.KeyDown -= OnKeyDown;
         WindowsKeyboardHelper.KeyUp -= OnKeyUp;
     }
 
     private void OnEyeTrackingUpdate(EyeTrackingData data)
     {
-        // WindowsDrawingHelper.DrawCircle(_target.X, _target.Y);
+        if (!EyeTrackingDataManager.Instance.TryGetStableGazePoint(out var stableData))
+            stableData = data;
+
         if (_magnificationState is MagnificationState.Magnifying or MagnificationState.Magnified)
         {
             if (!_positionBeforeMagnified.Initialized)
-                _positionBeforeMagnified = new PhysicalPosition(data.PhysicalX, data.PhysicalY);
+                _positionBeforeMagnified = new PhysicalPosition(stableData.PhysicalX, stableData.PhysicalY);
 
             _target = new PhysicalPosition(
-                _positionBeforeMagnified.X + (int)((data.PhysicalX - _positionBeforeMagnified.X) / (TargetZoom - 1)),
-                _positionBeforeMagnified.Y + (int)((data.PhysicalY - _positionBeforeMagnified.Y) / (TargetZoom - 1))
+                _positionBeforeMagnified.X + (int)((stableData.PhysicalX - _positionBeforeMagnified.X) / (TargetZoom - 1)),
+                _positionBeforeMagnified.Y + (int)((stableData.PhysicalY - _positionBeforeMagnified.Y) / (TargetZoom - 1))
             );
         }
         else
         {
             _target = new PhysicalPosition(
-                data.PhysicalX,
-                data.PhysicalY);
+                stableData.PhysicalX,
+                stableData.PhysicalY);
         }
 
         WindowsCursorHelper.MoveCursor(_target.X, _target.Y);
