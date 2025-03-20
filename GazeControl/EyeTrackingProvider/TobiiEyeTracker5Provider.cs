@@ -36,8 +36,9 @@ public class TobiiEyeTracker5Provider : IEyeTrackingProvider
                 var data = new EyeTrackingData
                 {
                     Timestamp = DateTime.Now,
-                    PercentageX = latestGazePoint.X,
-                    PercentageY = latestGazePoint.Y,
+                    // (-1, 1) -> (0, 1), related to left top corner
+                    PercentageX = (latestGazePoint.X + 1) / 2,
+                    PercentageY = (-latestGazePoint.Y + 1) / 2,
                     // (-1, 1) -> (0, width or height)
                     LogicalX = (int)Math.Round(_screenInfo.logicalScreenWidth * (latestGazePoint.X + 1) / 2),
                     LogicalY = (int)Math.Round(_screenInfo.logicalScreenHeight * (-latestGazePoint.Y + 1) / 2),

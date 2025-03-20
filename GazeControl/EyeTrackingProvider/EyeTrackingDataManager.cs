@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using GazeControl.Calibration;
 
 namespace GazeControl.EyeTrackingProvider;
 
@@ -10,11 +11,13 @@ public class EyeTrackingDataManager
     private static EyeTrackingDataManager? _instance;
     private readonly ConcurrentQueue<EyeTrackingData> _dataQueue;
     private EyeTrackingData _lastData;
+    public ICalibrator Calibrator;
 
     private EyeTrackingDataManager()
     {
         _dataQueue = new ConcurrentQueue<EyeTrackingData>();
         _lastData = new EyeTrackingData();
+        Calibrator = new DemoDriftCalibrator();
     }
 
     public static EyeTrackingDataManager Instance
@@ -49,7 +52,7 @@ public class EyeTrackingDataManager
 
         if (recentData.Count == 0) return false;
 
-        result = new EyeTrackingData
+        result = Calibrator.GetCalibratedGaze(new EyeTrackingData
         {
             Timestamp = DateTime.Now,
             PhysicalX = (int)recentData.Average(d => d.PhysicalX),
@@ -58,38 +61,18 @@ public class EyeTrackingDataManager
             PercentageY = recentData.Average(d => d.PercentageY),
             LogicalX = (int)recentData.Average(d => d.LogicalX),
             LogicalY = (int)recentData.Average(d => d.LogicalY)
-        };
-
+        });
+        
         return true;
     }
 
     public EyeTrackingData? GetLatestData()
     {
-        return _dataQueue.TryPeek(out var data) ? data : null;
-    }
-
-    public IEnumerable<EyeTrackingData> GetAllData()
-    {
-        return _dataQueue.ToArray();
-    }
-
-    public IEnumerable<EyeTrackingData> GetDataInTimeRange(DateTime startTime, DateTime endTime)
-    {
-        return _dataQueue.Where(data => data.Timestamp >= startTime && data.Timestamp <= endTime);
+        return _dataQueue.TryPeek(out var data) ? Calibrator.GetCalibratedGaze(data) : null;
     }
 
     public void Clear()
     {
         while (_dataQueue.TryDequeue(out _)) ;
-    }
-
-    public int GetDataCount()
-    {
-        return _dataQueue.Count;
-    }
-
-    public bool IsEmpty()
-    {
-        return _dataQueue.IsEmpty;
     }
 }

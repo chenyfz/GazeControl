@@ -16,8 +16,8 @@ public class ZoomPursuitController : IGazeController
 {
     private const float TargetZoom = 1.75f;
     private MagnificationState _magnificationState = MagnificationState.Idle;
-    private PhysicalPosition _positionBeforeMagnified = new();
-    private PhysicalPosition _target;
+    private EyeTrackingData _estimatedGaze;
+    private EyeTrackingData _correctedGaze;
 
     public void Start()
     {
@@ -38,26 +38,22 @@ public class ZoomPursuitController : IGazeController
         if (!EyeTrackingDataManager.Instance.TryGetStableGazePoint(out var stableData))
             stableData = data;
 
-        if (_magnificationState is MagnificationState.Magnifying or MagnificationState.Magnified)
+        switch (_magnificationState)
         {
-            if (!_positionBeforeMagnified.Initialized)
-                _positionBeforeMagnified = new PhysicalPosition(stableData.PhysicalX, stableData.PhysicalY);
-
-            _target = new PhysicalPosition(
-                _positionBeforeMagnified.X +
-                (int)((stableData.PhysicalX - _positionBeforeMagnified.X) / (TargetZoom - 1)),
-                _positionBeforeMagnified.Y +
-                (int)((stableData.PhysicalY - _positionBeforeMagnified.Y) / (TargetZoom - 1))
-            );
-        }
-        else
-        {
-            _target = new PhysicalPosition(
-                stableData.PhysicalX,
-                stableData.PhysicalY);
+            case MagnificationState.Idle or MagnificationState.Recovering:
+                _estimatedGaze = stableData;
+                _correctedGaze = stableData;
+                break;
+            case MagnificationState.Magnifying or MagnificationState.Magnified:
+                _correctedGaze = EyeTrackingDataUtils.Shift(
+                    _estimatedGaze,
+                    (stableData.PercentageX - _estimatedGaze.PercentageX) / (TargetZoom - 1),
+                    (stableData.PercentageY - _estimatedGaze.PercentageY) / (TargetZoom - 1)
+                );
+                break;
         }
 
-        WindowsCursorHelper.MoveCursor(_target.X, _target.Y);
+        WindowsCursorHelper.MoveCursor(_correctedGaze.PhysicalX, _correctedGaze.PhysicalY);
     }
 
     private void OnKeyDown(int vkCode)
@@ -76,19 +72,20 @@ public class ZoomPursuitController : IGazeController
     private async Task Magnify()
     {
         _magnificationState = MagnificationState.Magnifying;
-        await WindowsMagnificationHelper.Magnify(TargetZoom, _target.X, _target.Y);
+        await WindowsMagnificationHelper.Magnify(TargetZoom, _correctedGaze.PhysicalX, _correctedGaze.PhysicalY);
         _magnificationState = MagnificationState.Magnified;
     }
 
     private void MouseLeftButtonDown()
     {
-        WindowsCursorHelper.MoveCursor(_target.X, _target.Y);
+        WindowsCursorHelper.MoveCursor(_correctedGaze.PhysicalX, _correctedGaze.PhysicalY);
         WindowsCursorHelper.MouseLeftDown();
     }
 
     private void MouseRightButtonUp()
     {
         WindowsCursorHelper.MouseLeftUp();
+        EyeTrackingDataManager.Instance.Calibrator.AddCalibrationData(_estimatedGaze, _correctedGaze);
     }
 
     private void OnKeyUp(int vkCode)
@@ -109,17 +106,5 @@ public class ZoomPursuitController : IGazeController
         _magnificationState = MagnificationState.Recovering;
         await WindowsMagnificationHelper.Recover();
         _magnificationState = MagnificationState.Idle;
-        _positionBeforeMagnified = new PhysicalPosition();
-    }
-}
-
-public struct PhysicalPosition(int x, int y, bool initialized = true)
-{
-    public readonly int X = x;
-    public readonly int Y = y;
-    public readonly bool Initialized = initialized;
-
-    public PhysicalPosition() : this(-1, -1, false)
-    {
     }
 }
