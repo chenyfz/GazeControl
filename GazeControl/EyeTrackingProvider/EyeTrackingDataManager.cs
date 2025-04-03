@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using GazeControl.Calibration;
+using GazeControl.Filter;
 
 namespace GazeControl.EyeTrackingProvider;
 
@@ -17,7 +18,8 @@ public class EyeTrackingDataManager
     {
         _dataQueue = new ConcurrentQueue<EyeTrackingData>();
         _lastData = new EyeTrackingData();
-        Calibrator = new DemoDriftCalibrator();
+        // Calibrator = new DemoDriftCalibrator();
+        Calibrator = new DoNothingCalibrator();
     }
 
     public static EyeTrackingDataManager Instance
@@ -41,7 +43,7 @@ public class EyeTrackingDataManager
         OnDataUpdated?.Invoke(data);
     }
 
-    public bool TryGetStableGazePoint(out EyeTrackingData result)
+    public bool TryGetStableGazePoint(out EyeTrackingData result, bool calibration = true)
     {
         result = _lastData;
 
@@ -52,16 +54,9 @@ public class EyeTrackingDataManager
 
         if (recentData.Count == 0) return false;
 
-        result = Calibrator.GetCalibratedGaze(new EyeTrackingData
-        {
-            Timestamp = DateTime.Now,
-            PhysicalX = (int)recentData.Average(d => d.PhysicalX),
-            PhysicalY = (int)recentData.Average(d => d.PhysicalY),
-            PercentageX = recentData.Average(d => d.PercentageX),
-            PercentageY = recentData.Average(d => d.PercentageY),
-            LogicalX = (int)recentData.Average(d => d.LogicalX),
-            LogicalY = (int)recentData.Average(d => d.LogicalY)
-        });
+        result = TriangularWaWithOutlierFilter.Filter(recentData);
+        
+        if (calibration) result = Calibrator.GetCalibratedGaze(result);
         
         return true;
     }
