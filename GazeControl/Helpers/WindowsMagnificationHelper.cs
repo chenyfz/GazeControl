@@ -1,12 +1,11 @@
 ﻿using System.Runtime.InteropServices;
+using GazeControl.Config;
 using GazeControl.Screen;
 
 namespace GazeControl.Helpers;
 
-public class WindowsMagnificationHelper
+public abstract class WindowsMagnificationHelper
 {
-    private const int MagnifyAnimationDuration = 300;
-    private const int RecoverAnimationDuration = 100;
     private const int FrameDelay = 16;
     private static int currentX;
     private static int currentY;
@@ -24,7 +23,7 @@ public class WindowsMagnificationHelper
         currentX = x;
         currentY = y;
 
-        await AnimateZoom(1, targetZoom, MagnifyAnimationDuration, x, y, token, easingFunction)
+        await AnimateZoom(1, targetZoom, GlobalConfig.ZoomFactor * 100, x, y, token, easingFunction)
             .ConfigureAwait(false);
     }
 
@@ -34,7 +33,7 @@ public class WindowsMagnificationHelper
         _cts = new CancellationTokenSource();
         var token = _cts.Token;
 
-        await AnimateZoom(ZoomManager.ZoomLevel, 1f, RecoverAnimationDuration, currentX, currentY, token,
+        await AnimateZoom(ZoomManager.ZoomLevel, 1f, GlobalConfig.ZoomFactor * 50, currentX, currentY, token,
             easingFunction);
         MagUninitialize();
     }

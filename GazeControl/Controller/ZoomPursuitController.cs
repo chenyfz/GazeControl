@@ -1,4 +1,5 @@
-﻿using GazeControl.EyeTrackingProvider;
+﻿using GazeControl.Config;
+using GazeControl.EyeTrackingProvider;
 using GazeControl.Helpers;
 using GazeControl.Screen;
 using GazeControl.Utils;
@@ -16,7 +17,6 @@ public enum MagnificationState
 
 public class ZoomPursuitController : IGazeController
 {
-    private const float TargetZoom = 3f;
     private MagnificationState _magnificationState = MagnificationState.Idle;
     private EyeTrackingData _estimatedGaze;
     private readonly List<EyeTrackingData> _gazeDataDuringHolding = [];
@@ -56,9 +56,8 @@ public class ZoomPursuitController : IGazeController
                 var recentData = _gazeDataDuringHolding.Count > 8
                     ? _gazeDataDuringHolding.Skip(Math.Max(0, _gazeDataDuringHolding.Count - 8)).ToList()
                     : _gazeDataDuringHolding;
-
-                var setCorrection = false;
-                if (setCorrection)
+                
+                if (GlobalConfig.EnableCompensation)
                 {
                     _estimatedGaze = EyeTrackingDataUtils.Average(recentData);
                     _correctedGaze = EyeTrackingDataUtils.ShiftByPercentage(
@@ -109,7 +108,7 @@ public class ZoomPursuitController : IGazeController
         ZoomManager.ZoomCenterPhysicalX = _correctedGaze.PhysicalX;
         ZoomManager.ZoomCenterPhysicalY = _correctedGaze.PhysicalY;
         
-        await WindowsMagnificationHelper.Magnify(TargetZoom, ZoomManager.ZoomCenterPhysicalX, ZoomManager.ZoomCenterPhysicalY);
+        await WindowsMagnificationHelper.Magnify(GlobalConfig.ZoomFactor, ZoomManager.ZoomCenterPhysicalX, ZoomManager.ZoomCenterPhysicalY);
         _magnificationState = MagnificationState.Magnified;
     }
 

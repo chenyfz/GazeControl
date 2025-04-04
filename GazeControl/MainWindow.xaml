@@ -4,10 +4,14 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
-        Title="GazeControl" Height="150" Width="200"
+        Title="GazeControl"
+        Width="200"
+        SizeToContent="Height"
         WindowStartupLocation="CenterScreen">
     <Grid Margin="10">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
@@ -22,15 +26,32 @@
             <ComboBoxItem Content="Gaze Zoom" />
         </ComboBox>
 
-        <TextBlock Grid.Row="1"
-                   Text="Eye tracking control is running..."
-                   HorizontalAlignment="Center"
-                   VerticalAlignment="Center" />
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
+            <TextBlock Text="Zoom Factor:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+            <TextBox x:Name="ZoomFactorInput"
+                     Width="50"
+                     Text="2"
+                     TextChanged="OnZoomFactorChanged"
+                     VerticalContentAlignment="Center"/>
+        </StackPanel>
 
-        <Button Grid.Row="2"
-                Content="Reset Screen Info"
-                HorizontalAlignment="Right"
-                Padding="8,4"
-                Click="OnResetScreenInfo" />
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,10">
+            <TextBlock Text="Enable Compensation:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+            <CheckBox x:Name="CompensationToggle"
+                      IsChecked="True"
+                      Checked="OnCompensationToggled"
+                      Unchecked="OnCompensationToggled"/>
+        </StackPanel>
+
+        <!-- <TextBlock Grid.Row="3" -->
+        <!--            Text="Eye tracking control is running..." -->
+        <!--            HorizontalAlignment="Center" -->
+        <!--            VerticalAlignment="Center" /> -->
+
+        <!-- <Button Grid.Row="4" -->
+        <!--         Content="Reset Screen Info" -->
+        <!--         HorizontalAlignment="Right" -->
+        <!--         Padding="8,4" -->
+        <!--         Click="OnResetScreenInfo" /> -->
     </Grid>
 </Window>

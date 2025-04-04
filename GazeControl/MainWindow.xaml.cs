@@ -1,5 +1,6 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
+using GazeControl.Config;
 using GazeControl.Controller;
 using GazeControl.EyeTrackingProvider;
 using GazeControl.Screen;
@@ -15,6 +16,9 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         InitializeGazeControl();
+
+        GlobalConfig.ZoomFactor = int.TryParse(ZoomFactorInput.Text, out var factor) ? factor : 2;
+        GlobalConfig.EnableCompensation = CompensationToggle.IsChecked == true;
     }
 
     private void InitializeGazeControl()
@@ -59,5 +63,18 @@ public partial class MainWindow : Window
 
         _gazeControl?.Stop();
         _provider?.Stop();
+    }
+    
+    private void OnZoomFactorChanged(object sender, TextChangedEventArgs e)
+    {
+        if (int.TryParse(ZoomFactorInput.Text, out int factor) && factor > 0)
+        {
+            GlobalConfig.ZoomFactor = factor;
+        }
+    }
+
+    private void OnCompensationToggled(object sender, RoutedEventArgs e)
+    {
+        GlobalConfig.EnableCompensation = CompensationToggle.IsChecked == true;
     }
 }
