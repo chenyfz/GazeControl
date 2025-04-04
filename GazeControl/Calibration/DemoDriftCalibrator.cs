@@ -37,6 +37,6 @@ public class DemoDriftCalibrator : ICalibrator
         var driftX = driftXTotal / _dataQueue.Count;
         var driftY = driftYTotal / _dataQueue.Count;
         
-        return EyeTrackingDataUtils.Shift(point, driftX, driftY);
+        return EyeTrackingDataUtils.ShiftByPercentage(point, driftX, driftY);
     }
 }

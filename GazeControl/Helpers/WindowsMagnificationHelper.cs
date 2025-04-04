@@ -1,15 +1,15 @@
 ﻿using System.Runtime.InteropServices;
+using GazeControl.Screen;
 
 namespace GazeControl.Helpers;
 
 public class WindowsMagnificationHelper
 {
-    private const int MagnifyAnimationDuration = 150;
-    private const int RecoverAnimationDuration = 50;
+    private const int MagnifyAnimationDuration = 300;
+    private const int RecoverAnimationDuration = 100;
     private const int FrameDelay = 16;
     private static int currentX;
     private static int currentY;
-    private static float _currentZoom;
     private static CancellationTokenSource? _cts;
 
     public static async Task Magnify(float targetZoom, int x, int y,
@@ -24,7 +24,7 @@ public class WindowsMagnificationHelper
         currentX = x;
         currentY = y;
 
-        _currentZoom = await AnimateZoom(1, targetZoom, MagnifyAnimationDuration, x, y, token, easingFunction)
+        await AnimateZoom(1, targetZoom, MagnifyAnimationDuration, x, y, token, easingFunction)
             .ConfigureAwait(false);
     }
 
@@ -34,7 +34,7 @@ public class WindowsMagnificationHelper
         _cts = new CancellationTokenSource();
         var token = _cts.Token;
 
-        _currentZoom = await AnimateZoom(_currentZoom, 1f, RecoverAnimationDuration, currentX, currentY, token,
+        await AnimateZoom(ZoomManager.ZoomLevel, 1f, RecoverAnimationDuration, currentX, currentY, token,
             easingFunction);
         MagUninitialize();
     }
@@ -59,12 +59,12 @@ public class WindowsMagnificationHelper
             var t = i / (float)steps;
             var ease = easingFunction(t);
             zoom = startZoom + (targetZoom - startZoom) * ease;
-            var offsetX = (int)(x * (zoom - 1) / zoom);
-            var offsetY = (int)(y * (zoom - 1) / zoom);
 
-            _currentZoom = zoom;
+            ZoomManager.ZoomLevel = zoom;
+            ZoomManager.ZoomOffsetX = (int)(x * (zoom - 1) / zoom);
+            ZoomManager.ZoomOffsetY = (int)(y * (zoom - 1) / zoom);
 
-            MagSetFullscreenTransform(zoom, offsetX, offsetY);
+            MagSetFullscreenTransform(zoom, ZoomManager.ZoomOffsetX, ZoomManager.ZoomOffsetY);
 
             try
             {
