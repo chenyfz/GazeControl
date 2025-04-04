@@ -17,7 +17,6 @@ public class WindowsMagnificationHelper
     {
         if (!MagInitialize()) return;
 
-        // 启动新动画前取消之前的动画任务
         _cts?.Cancel();
         _cts = new CancellationTokenSource();
         var token = _cts.Token;
@@ -31,7 +30,6 @@ public class WindowsMagnificationHelper
 
     public static async Task Recover(Func<float, float>? easingFunction = null)
     {
-        // 取消之前的动画任务
         _cts?.Cancel();
         _cts = new CancellationTokenSource();
         var token = _cts.Token;

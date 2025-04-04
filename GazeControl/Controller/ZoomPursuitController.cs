@@ -14,7 +14,7 @@ public enum MagnificationState
 
 public class ZoomPursuitController : IGazeController
 {
-    private const float TargetZoom = 1.75f;
+    private const float TargetZoom = 1.5f;
     private MagnificationState _magnificationState = MagnificationState.Idle;
     private EyeTrackingData _estimatedGaze;
     private EyeTrackingData _correctedGaze;
