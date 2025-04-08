@@ -4,11 +4,10 @@ using GazeControl.Utils;
 
 namespace GazeControl.Calibration;
 
-public class DemoDriftCalibrator : ICalibrator
+public class DriftCalibrator : ICalibrator
 {
-    private const int MaxQueueSize = 20;
+    private const int MaxQueueSize = 3;
     private readonly Queue<(EyeTrackingData estimated, EyeTrackingData actual)> _dataQueue = new();
-    
 
     public void AddCalibrationData(EyeTrackingData estimatedPoint, EyeTrackingData actualPoint)
     {
@@ -16,7 +15,7 @@ public class DemoDriftCalibrator : ICalibrator
         if (_dataQueue.Count > MaxQueueSize) _dataQueue.Dequeue();
     }
 
-    public void ClearCalibrationData()
+    public void Reset()
     {
         _dataQueue.Clear();
     }

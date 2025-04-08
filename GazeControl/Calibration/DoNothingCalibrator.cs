@@ -8,7 +8,7 @@ public class DoNothingCalibrator: ICalibrator
     {
     }
 
-    public void ClearCalibrationData()
+    public void Reset()
     {
     }
 

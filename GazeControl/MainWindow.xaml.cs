@@ -52,9 +52,9 @@ public partial class MainWindow : Window
         InitializeSelectedController();
     }
 
-    private void OnResetScreenInfo(object sender, RoutedEventArgs e)
+    private void OnResetCalibration(object sender, RoutedEventArgs e)
     {
-        ScreenInfoManager.Instance.UpdateScreenInfo();
+        EyeTrackingDataManager.Instance.Calibrator.Reset();
     }
 
     protected override void OnClosed(EventArgs e)

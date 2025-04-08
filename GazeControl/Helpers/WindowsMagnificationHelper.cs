@@ -6,7 +6,7 @@ namespace GazeControl.Helpers;
 
 public abstract class WindowsMagnificationHelper
 {
-    private const int FrameDelay = 16;
+    private const int FrameDelay = 8;
     private static int currentX;
     private static int currentY;
     private static CancellationTokenSource? _cts;
@@ -23,7 +23,7 @@ public abstract class WindowsMagnificationHelper
         currentX = x;
         currentY = y;
 
-        await AnimateZoom(1, targetZoom, GlobalConfig.ZoomFactor * 100, x, y, token, easingFunction)
+        await AnimateZoom(1, targetZoom, GlobalConfig.ZoomFactor * 120, x, y, token, easingFunction)
             .ConfigureAwait(false);
     }
 

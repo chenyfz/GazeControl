@@ -19,6 +19,21 @@ public class EyeTrackingDataUtils
             PhysicalY = data.PhysicalY + (int)Math.Round(driftYPercentage * screenInfo.physicalScreenHeight)
         };
     }
+
+    public static EyeTrackingData GenerateByPercentage(float xPercentage, float yPercentage)
+    {
+        var screenInfo = ScreenInfoManager.Instance.CurrentScreenInfo;
+        return new EyeTrackingData
+        {
+            Timestamp = new DateTime(),
+            PercentageX = xPercentage,
+            PercentageY = yPercentage,
+            LogicalX = (int)Math.Round(xPercentage * screenInfo.logicalScreenWidth),
+            LogicalY = (int)Math.Round(yPercentage * screenInfo.logicalScreenHeight),
+            PhysicalX = (int)Math.Round(xPercentage * screenInfo.physicalScreenWidth),
+            PhysicalY = (int)Math.Round(yPercentage * screenInfo.physicalScreenHeight)
+        };
+    }
     
     public static EyeTrackingData ShiftByPhysicalPixels(EyeTrackingData data, int driftX, int driftY)
     {
