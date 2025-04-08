@@ -18,8 +18,7 @@ public class EyeTrackingDataManager
     {
         _dataQueue = new ConcurrentQueue<EyeTrackingData>();
         _lastData = new EyeTrackingData();
-        // Calibrator = new DemoDriftCalibrator();
-        Calibrator = new AffineTransformCalibrator();
+        Calibrator = new PolynomialMappingCalibrator();
     }
 
     public static EyeTrackingDataManager Instance
