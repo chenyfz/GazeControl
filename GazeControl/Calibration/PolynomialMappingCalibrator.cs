@@ -7,8 +7,8 @@ namespace GazeControl.Calibration;
 
 public class PolynomialMappingCalibrator : ICalibrator
 {
-    private const int GridCols = 4;
-    private const int GridRows = 3;
+    private const int GridCols = 6;
+    private const int GridRows = 4;
 
     private readonly Dictionary<(int, int), (EyeTrackingData estimated, EyeTrackingData actual)> _gridData = new();
     private Vector<double>? _polynomialParams;

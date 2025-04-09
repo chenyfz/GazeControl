@@ -19,7 +19,9 @@ public class ZoomPursuitController : IGazeController
 {
     private MagnificationState _magnificationState = MagnificationState.Idle;
     private EyeTrackingData _estimatedGaze;
+    private EyeTrackingData _uncalibratedGaze;
     private readonly List<EyeTrackingData> _gazeDataDuringHolding = [];
+    private readonly List<EyeTrackingData> _uncalibratedGazeDataDuringHolding = [];
     private EyeTrackingData _correctedGaze;
     private static CancellationTokenSource? _cts;
 
@@ -39,16 +41,22 @@ public class ZoomPursuitController : IGazeController
 
     private void OnEyeTrackingUpdate(EyeTrackingData data)
     {
-        if (_magnificationState is MagnificationState.Idle or MagnificationState.Recovering)
-            return;
-
         if (!EyeTrackingDataManager.Instance.TryGetStableGazePoint(out var stableData))
             stableData = data;
+        
+        if (_magnificationState is MagnificationState.Idle or MagnificationState.Recovering)
+        {
+            // WindowsCursorHelper.MoveCursor(stableData.PhysicalX, stableData.PhysicalY);
+            return;
+        }
+        
+        EyeTrackingDataManager.Instance.TryGetStableGazePoint(out var uncalibratedData);
 
         switch (_magnificationState)
         {
             case MagnificationState.Holding:
                 _gazeDataDuringHolding.Add(stableData);
+                _uncalibratedGazeDataDuringHolding.Add(uncalibratedData);
                 _estimatedGaze = stableData;
                 _correctedGaze = stableData;
                 break;
@@ -57,9 +65,14 @@ public class ZoomPursuitController : IGazeController
                     ? _gazeDataDuringHolding.Skip(Math.Max(0, _gazeDataDuringHolding.Count - 8)).ToList()
                     : _gazeDataDuringHolding;
                 
+                var recentUncalibratedData = _uncalibratedGazeDataDuringHolding.Count > 8
+                    ? _uncalibratedGazeDataDuringHolding.Skip(Math.Max(0, _uncalibratedGazeDataDuringHolding.Count - 8)).ToList()
+                    : _uncalibratedGazeDataDuringHolding;
+                
                 if (GlobalConfig.EnableCompensation)
                 {
                     _estimatedGaze = EyeTrackingDataUtils.Average(recentData);
+                    _uncalibratedGaze = EyeTrackingDataUtils.Average(recentUncalibratedData);
                     _correctedGaze = EyeTrackingDataUtils.ShiftByPercentage(
                         _estimatedGaze,
                         (stableData.PercentageX - _estimatedGaze.PercentageX) / (ZoomManager.ZoomLevel - 1),
@@ -69,6 +82,7 @@ public class ZoomPursuitController : IGazeController
                 else
                 {
                     _estimatedGaze = stableData;
+                    _uncalibratedGaze = stableData;
                     _correctedGaze = EyeTrackingDataUtils.ShiftByPhysicalPixels(
                         EyeTrackingDataUtils.Scale(stableData , 1 / ZoomManager.ZoomLevel),
                         ZoomManager.ZoomOffsetX,
@@ -121,7 +135,7 @@ public class ZoomPursuitController : IGazeController
     private void MouseRightButtonUp()
     {
         WindowsCursorHelper.MouseLeftUp();
-        EyeTrackingDataManager.Instance.Calibrator.AddCalibrationData(_estimatedGaze, _correctedGaze);
+        EyeTrackingDataManager.Instance.Calibrator.AddCalibrationData(_uncalibratedGaze, _correctedGaze);
     }
 
     private void OnKeyUp(int vkCode)
