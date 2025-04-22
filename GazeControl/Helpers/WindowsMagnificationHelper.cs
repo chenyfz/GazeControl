@@ -7,39 +7,41 @@ namespace GazeControl.Helpers;
 public abstract class WindowsMagnificationHelper
 {
     private const int FrameDelay = 8;
-    private static int _currentX;
-    private static int _currentY;
     private static CancellationTokenSource? _cts;
+    private static bool _isInit;
 
     public static async Task Magnify(float targetZoom, int x, int y,
         Func<float, float>? easingFunction = null)
     {
-        if (!MagInitialize()) return;
-
         _cts?.Cancel();
         _cts = new CancellationTokenSource();
         var token = _cts.Token;
 
-        _currentX = x;
-        _currentY = y;
-
-        await AnimateZoom(1, targetZoom, GlobalConfig.ZoomFactor * 120, x, y, token, easingFunction)
-            .ConfigureAwait(false);
+        var duration = Math.Max(1, GlobalConfig.ZoomFactor * 120);
+        await AnimateZoom(1f, targetZoom, duration, x, y, token, easingFunction).ConfigureAwait(false);
     }
 
     public static async Task Recover(Func<float, float>? easingFunction = null)
     {
-        if (_cts != null) await _cts.CancelAsync();
-
+        _cts?.Cancel();
         _cts = new CancellationTokenSource();
         var token = _cts.Token;
 
-        await AnimateZoom(ZoomManager.ZoomLevel, 1f, GlobalConfig.ZoomFactor * 50, _currentX, _currentY, token,
-            easingFunction).ConfigureAwait(false);
-        MagUninitialize();
+        var startZoom = ZoomManager.ZoomLevel;
+        var x = ZoomManager.ZoomCenterPhysicalX;
+        var y = ZoomManager.ZoomCenterPhysicalY;
+
+        var duration = Math.Max(1, GlobalConfig.ZoomFactor * 120);
+        var completed = await AnimateZoom(startZoom, 1f, duration, x, y, token, easingFunction).ConfigureAwait(false);
+        if (completed)
+        {
+            MagUninitialize();
+            _isInit = false;
+        }
     }
 
-    private static async Task AnimateZoom(float startZoom,
+    private static async Task<bool> AnimateZoom(
+        float startZoom,
         float targetZoom,
         int duration,
         int x,
@@ -47,12 +49,21 @@ public abstract class WindowsMagnificationHelper
         CancellationToken token,
         Func<float, float>? easingFunction = null)
     {
+        if (Math.Abs(targetZoom - startZoom) < 0.001f)
+            return true;
+
+        if (!_isInit)
+        {
+            MagInitialize();
+            _isInit = true;
+        }
+
         easingFunction ??= EaseOutCubic;
         var steps = Math.Max(1, duration / FrameDelay);
         for (var i = 0; i <= steps; i++)
         {
             if (token.IsCancellationRequested)
-                break;
+                return false;
 
             var t = i / (float)steps;
             var ease = easingFunction(t);
@@ -66,18 +77,20 @@ public abstract class WindowsMagnificationHelper
 
             try
             {
-                await Task.Delay(FrameDelay, token);
+                await Task.Delay(FrameDelay, token).ConfigureAwait(false);
             }
             catch (TaskCanceledException)
             {
-                break;
+                return false;
             }
         }
+
+        return true;
     }
 
     private static float EaseOutCubic(float t)
     {
-        return 1 - (float)Math.Pow(1 - t, 3);
+        return 1f - (float)Math.Pow(1 - t, 3);
     }
 
     private static float Linear(float t)

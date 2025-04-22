@@ -3,9 +3,8 @@ using GazeControl.Helpers;
 
 namespace GazeControl.Controller;
 
-public abstract class GazeController: IGazeController
+public abstract class GazeController : IGazeController
 {
-
     public void Start()
     {
         EyeTrackingDataSource.Instance.OnDataUpdated += OnEyeTrackingUpdate;
@@ -15,7 +14,7 @@ public abstract class GazeController: IGazeController
         KeyboardShortcutManager.LongPressDown += OnLongPressDown;
         KeyboardShortcutManager.LongPressUp += OnLongPressUp;
         KeyboardShortcutManager.Start();
-        
+
         OnStart();
     }
 
@@ -32,19 +31,35 @@ public abstract class GazeController: IGazeController
         OnStop();
     }
 
-    protected virtual void OnStart() {}
-    
-    protected virtual void OnStop() {}
+    protected virtual void OnStart()
+    {
+    }
 
-    protected virtual void OnEyeTrackingUpdate(EyeTrackingData data) { }
+    protected virtual void OnStop()
+    {
+    }
 
-    protected virtual void OnModifiersDown() { }
+    protected virtual void OnEyeTrackingUpdate(EyeTrackingData data)
+    {
+    }
 
-    protected virtual void OnModifiersUp() { }
+    protected virtual void OnModifiersDown()
+    {
+    }
 
-    protected virtual void OnShortPress() { }
+    protected virtual void OnModifiersUp()
+    {
+    }
 
-    protected virtual void OnLongPressDown() { }
+    protected virtual void OnShortPress()
+    {
+    }
 
-    protected virtual void OnLongPressUp() { }
+    protected virtual void OnLongPressDown()
+    {
+    }
+
+    protected virtual void OnLongPressUp()
+    {
+    }
 }

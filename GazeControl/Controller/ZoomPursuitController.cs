@@ -10,7 +10,7 @@ public enum MagnificationState
 {
     Idle,
     Holding,
-    Magnifying,
+    Magnifying
 }
 
 public class ZoomPursuitController : GazeController
@@ -25,7 +25,7 @@ public class ZoomPursuitController : GazeController
         if (!EyeTrackingDataSource.Instance.TryGetStableGazePoint(
                 out var calibrated,
                 out var uncalibrated)) return;
-        
+
         switch (_state)
         {
             case MagnificationState.Idle:
@@ -59,7 +59,7 @@ public class ZoomPursuitController : GazeController
     {
         _gazeData.UpdateGazeData(calibrated, uncalibrated);
         var averageCalibrated = _gazeData.GetAverageHistoryCalibratedGaze();
-        
+
         var zoomLevel = ZoomManager.ZoomLevel > 1.1 ? ZoomManager.ZoomLevel : GlobalConfig.ZoomFactor;
 
         _correctedGaze = EyeTrackingDataUtils.ShiftByPercentage(
@@ -67,7 +67,7 @@ public class ZoomPursuitController : GazeController
             (_gazeData.CalibratedGaze.PercentageX - averageCalibrated.PercentageX) / (zoomLevel - 1),
             (_gazeData.CalibratedGaze.PercentageY - averageCalibrated.PercentageY) / (zoomLevel - 1)
         );
-        
+
         WindowsMouseHelper.MoveCursor(_correctedGaze.PhysicalX, _correctedGaze.PhysicalY);
     }
 
@@ -92,30 +92,31 @@ public class ZoomPursuitController : GazeController
 
     protected override void OnLongPressDown()
     {
-        _state = MagnificationState.Magnifying;
         Magnify();
+        _state = MagnificationState.Magnifying;
     }
 
     protected override void OnLongPressUp()
     {
-        _state = MagnificationState.Idle;
+        _state = MagnificationState.Idle; // todo 检查修饰键状态
+        WindowsMouseHelper.MouseLeftDown();
+        WindowsMouseHelper.MouseLeftUp();
         MagnifyRecover();
-        _gazeData.ClearHistory();
     }
-    
-    private Task Magnify()
+
+    private void Magnify()
     {
         var zoomCenterTarget = _gazeData.GetAverageHistoryCalibratedGaze();
-        
+
         ZoomManager.ZoomCenterPhysicalX = zoomCenterTarget.PhysicalX;
         ZoomManager.ZoomCenterPhysicalY = zoomCenterTarget.PhysicalY;
 
-        return WindowsMagnificationHelper.Magnify(GlobalConfig.ZoomFactor, ZoomManager.ZoomCenterPhysicalX,
+        _ = WindowsMagnificationHelper.Magnify(GlobalConfig.ZoomFactor, ZoomManager.ZoomCenterPhysicalX,
             ZoomManager.ZoomCenterPhysicalY);
     }
 
-    private Task MagnifyRecover()
+    private void MagnifyRecover()
     {
-        return WindowsMagnificationHelper.Recover();
+        _ = WindowsMagnificationHelper.Recover();
     }
 }

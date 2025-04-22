@@ -1,5 +1,4 @@
 ﻿using System.Windows;
-using GazeControl.Helpers;
 using GazeControl.Services;
 
 namespace GazeControl;
