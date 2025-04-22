@@ -72,7 +72,7 @@ public partial class OverlayWindow : Window, IDisposable
     {
         if (!showGazeVis) return;
 
-        if (EyeTrackingDataManager.Instance.TryGetStableGazePoint(out var gaze))
+        if (EyeTrackingDataSource.Instance.TryGetStableGazePoint(out var gaze, out _))
         {
             GazeEllipse.Visibility = Visibility.Visible;
 

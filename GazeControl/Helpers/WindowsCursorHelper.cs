@@ -5,7 +5,6 @@ namespace GazeControl.Helpers;
 
 public static class WindowsCursorHelper
 {
-    // Win32 API 常量与声明
     private const uint SPI_SETCURSORS = 0x0057;
     private const uint SPIF_UPDATEINIFILE = 0x01;
     private const uint SPIF_SENDCHANGE = 0x02;
@@ -70,11 +69,9 @@ public static class WindowsCursorHelper
 
     public static void Restore()
     {
-        // 先让系统尝试恢复注册表中默认配置
         var ok = SystemParametersInfo(SPI_SETCURSORS, 0, IntPtr.Zero, SPIF_UPDATEINIFILE | SPIF_SENDCHANGE);
         Console.WriteLine(ok ? "Restored system cursor set" : $"Failed to restore, code={Marshal.GetLastWin32Error()}");
 
-        // 双重保险：用备份的句柄还原
         foreach (var (id, hCursor) in BackupCursors)
             SetSystemCursor(hCursor, id);
 

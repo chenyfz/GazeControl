@@ -27,7 +27,7 @@ public abstract class WindowsMagnificationHelper
             .ConfigureAwait(false);
     }
 
-    public static async Task Recover(Func<float, float>? easingFunction)
+    public static async Task Recover(Func<float, float>? easingFunction = null)
     {
         if (_cts != null) await _cts.CancelAsync();
 

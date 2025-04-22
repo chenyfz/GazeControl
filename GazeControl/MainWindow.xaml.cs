@@ -26,7 +26,7 @@ public partial class MainWindow : Window
         ScreenInfoManager.Instance.UpdateScreenInfo();
         _provider = new TobiiEyeTracker5Provider();
         _provider.Start();
-        _provider.EyeTrackingUpdate += EyeTrackingDataManager.Instance.AddData;
+        _provider.EyeTrackingUpdate += EyeTrackingDataSource.Instance.AddData;
 
         InitializeSelectedController();
     }
@@ -54,7 +54,7 @@ public partial class MainWindow : Window
 
     private void OnResetCalibration(object sender, RoutedEventArgs e)
     {
-        EyeTrackingDataManager.Instance.Calibrator.Reset();
+        EyeTrackingDataSource.Instance.Calibrator.Reset();
     }
 
     protected override void OnClosed(EventArgs e)

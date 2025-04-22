@@ -50,7 +50,7 @@ public abstract class CalibrationService
 
         List<CalibrationPointMap> calibrationMap = [];
         calibrationMap.AddRange(from point in req.Points
-            let calibratedPoint = EyeTrackingDataManager.Instance.Calibrator.GetCalibratedGaze(
+            let calibratedPoint = EyeTrackingDataSource.Instance.Calibrator.GetCalibratedGaze(
                 EyeTrackingDataUtils.GenerateByPercentage(point.X,
                     point.Y))
             select new CalibrationPointMap(point,

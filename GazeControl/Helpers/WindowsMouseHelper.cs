@@ -19,6 +19,13 @@ public static class WindowsMouseHelper
         SetCursorPos(physicalX, physicalY);
     }
 
+    public static void MoveCursorAndClick(int physicalX, int physicalY)
+    {
+        MoveCursor(physicalX, physicalY);
+        MouseLeftDown();
+        MouseLeftUp();
+    }
+
     public static void MouseLeftDown()
     {
         var inputs = new INPUT[1];

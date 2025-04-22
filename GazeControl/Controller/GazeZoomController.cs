@@ -1,12 +1,5 @@
 ﻿namespace GazeControl.Controller;
 
-public class GazeZoomController : IGazeController
+public class GazeZoomController : GazeController
 {
-    public void Start()
-    {
-    }
-
-    public void Stop()
-    {
-    }
 }

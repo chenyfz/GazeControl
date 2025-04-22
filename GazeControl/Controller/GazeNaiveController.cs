@@ -1,12 +1,5 @@
 ﻿namespace GazeControl.Controller;
 
-public class GazeNaiveController : IGazeController
+public class GazeNaiveController : GazeController
 {
-    public void Start()
-    {
-    }
-
-    public void Stop()
-    {
-    }
 }

@@ -4,28 +4,28 @@ using GazeControl.Filter;
 
 namespace GazeControl.EyeTrackingProvider;
 
-public class EyeTrackingDataManager
+public class EyeTrackingDataSource
 {
     private const int MaxQueueSize = 100;
     private const int StableWindowSize = 5;
     private const double MaxDistanceThreshold = 50;
-    private static EyeTrackingDataManager? _instance;
+    private static EyeTrackingDataSource? _instance;
     private readonly ConcurrentQueue<EyeTrackingData> _dataQueue;
     private EyeTrackingData _lastData;
     public ICalibrator Calibrator;
 
-    private EyeTrackingDataManager()
+    private EyeTrackingDataSource()
     {
         _dataQueue = new ConcurrentQueue<EyeTrackingData>();
         _lastData = new EyeTrackingData();
         Calibrator = new PolynomialMappingCalibrator();
     }
 
-    public static EyeTrackingDataManager Instance
+    public static EyeTrackingDataSource Instance
     {
         get
         {
-            _instance ??= new EyeTrackingDataManager();
+            _instance ??= new EyeTrackingDataSource();
             return _instance;
         }
     }
@@ -42,20 +42,22 @@ public class EyeTrackingDataManager
         OnDataUpdated?.Invoke(data);
     }
 
-    public bool TryGetStableGazePoint(out EyeTrackingData result, bool calibration = true)
+    public bool TryGetStableGazePoint(out EyeTrackingData calibrated, out EyeTrackingData uncalibrated)
     {
-        result = _lastData;
-
         var recentData = _dataQueue.ToArray()
             .Reverse()
             .Take(StableWindowSize)
             .ToList();
 
-        if (recentData.Count == 0) return false;
+        if (recentData.Count == 0)
+        {
+            uncalibrated = _lastData;
+            calibrated = Calibrator.GetCalibratedGaze(uncalibrated);
+            return false;
+        }
 
-        result = TriangularWaWithOutlierFilter.Filter(recentData);
-
-        if (calibration) result = Calibrator.GetCalibratedGaze(result);
+        uncalibrated = TriangularWaWithOutlierFilter.Filter(recentData);
+        calibrated = Calibrator.GetCalibratedGaze(uncalibrated);
 
         return true;
     }
