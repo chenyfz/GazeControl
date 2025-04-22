@@ -2,9 +2,9 @@
 
 namespace GazeControl.Filter;
 
-public abstract class TriangularWaWithOutlierFilter: IFilter
+public abstract class TriangularWaWithOutlierFilter : IFilter
 {
-    private const int WindowSize = 36;
+    private const int WindowSize = 18;
     private const double SaccadeThreshold = 65;
 
     public static EyeTrackingData Filter(List<EyeTrackingData> recentData)
@@ -13,20 +13,20 @@ public abstract class TriangularWaWithOutlierFilter: IFilter
             ? recentData.GetRange(recentData.Count - WindowSize, WindowSize)
             : new List<EyeTrackingData>(recentData);
 
-        int n = data.Count;
+        var n = data.Count;
         if (n < 3) return new EyeTrackingData();
 
         var filteredPoints = new List<(EyeTrackingData point, int weight)>();
-        int weight = n;
+        var weight = n;
 
-        for (int i = 1; i < n - 1; i++)
+        for (var i = 1; i < n - 1; i++)
         {
             var prev = data[i - 1];
             var curr = data[i];
             var next = data[i + 1];
 
-            double distPrev = Distance(curr, prev);
-            double distNext = Distance(curr, next);
+            var distPrev = Distance(curr, prev);
+            var distNext = Distance(curr, next);
 
             if (distPrev > SaccadeThreshold)
             {

@@ -23,7 +23,7 @@ public class WebController
                     .AllowAnyHeader();
             });
         });
-        
+
         builder.Environment.EnvironmentName = Environments.Development;
 
         var app = builder.Build();

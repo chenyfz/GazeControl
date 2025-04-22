@@ -5,7 +5,8 @@ namespace GazeControl.Utils;
 
 public class EyeTrackingDataUtils
 {
-    public static EyeTrackingData ShiftByPercentage(EyeTrackingData data, float driftXPercentage, float driftYPercentage)
+    public static EyeTrackingData ShiftByPercentage(EyeTrackingData data, float driftXPercentage,
+        float driftYPercentage)
     {
         var screenInfo = ScreenInfoManager.Instance.CurrentScreenInfo;
         return new EyeTrackingData
@@ -34,22 +35,22 @@ public class EyeTrackingDataUtils
             PhysicalY = (int)Math.Round(yPercentage * screenInfo.physicalScreenHeight)
         };
     }
-    
+
     public static EyeTrackingData ShiftByPhysicalPixels(EyeTrackingData data, int driftX, int driftY)
     {
         var screenInfo = ScreenInfoManager.Instance.CurrentScreenInfo;
         return new EyeTrackingData
         {
             Timestamp = data.Timestamp,
-            PercentageX = data.PercentageX + (float) driftX / screenInfo.physicalScreenWidth,
-            PercentageY = data.PercentageY + (float) driftY / screenInfo.physicalScreenHeight,
+            PercentageX = data.PercentageX + (float)driftX / screenInfo.physicalScreenWidth,
+            PercentageY = data.PercentageY + (float)driftY / screenInfo.physicalScreenHeight,
             LogicalX = data.LogicalX + (int)Math.Round(driftX / screenInfo.dpiScalingFactor),
             LogicalY = data.LogicalY + (int)Math.Round(driftY / screenInfo.dpiScalingFactor),
             PhysicalX = data.PhysicalX + driftX,
             PhysicalY = data.PhysicalY + driftY
         };
     }
-    
+
     public static EyeTrackingData Scale(EyeTrackingData data, float scale)
     {
         return new EyeTrackingData

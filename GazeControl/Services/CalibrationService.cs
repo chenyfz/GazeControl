@@ -1,8 +1,8 @@
-﻿using System.Text.Json;
-using GazeControl.EyeTrackingProvider;
+﻿using GazeControl.EyeTrackingProvider;
 using GazeControl.Utils;
 
 namespace GazeControl.Services;
+
 public class PercentagePoint
 {
     public PercentagePoint(float x, float y)
@@ -47,7 +47,7 @@ public abstract class CalibrationService
     public static CalibrationInfoResp MapCalibrationPoints(CalibrationInfoReq req)
     {
         Console.WriteLine("Got Request");
-    
+
         List<CalibrationPointMap> calibrationMap = [];
         calibrationMap.AddRange(from point in req.Points
             let calibratedPoint = EyeTrackingDataManager.Instance.Calibrator.GetCalibratedGaze(

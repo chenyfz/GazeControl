@@ -23,10 +23,7 @@ public class PolynomialMappingCalibrator : ICalibrator
     {
         var (closestKey, _) = GetClosestGridKey(estimatedPoint.PercentageX, estimatedPoint.PercentageY);
 
-        if (closestKey != null)
-        {
-            _gridData[closestKey.Value] = (estimatedPoint, actualPoint);
-        }
+        if (closestKey != null) _gridData[closestKey.Value] = (estimatedPoint, actualPoint);
 
         FitPolynomialModel();
     }
@@ -51,10 +48,10 @@ public class PolynomialMappingCalibrator : ICalibrator
         var xy = x * y;
 
         var calibratedX = _polynomialParams[0] + _polynomialParams[1] * x + _polynomialParams[2] * y
-                         + _polynomialParams[3] * x2 + _polynomialParams[4] * xy + _polynomialParams[5] * y2;
+                          + _polynomialParams[3] * x2 + _polynomialParams[4] * xy + _polynomialParams[5] * y2;
 
         var calibratedY = _polynomialParams[6] + _polynomialParams[7] * x + _polynomialParams[8] * y
-                         + _polynomialParams[9] * x2 + _polynomialParams[10] * xy + _polynomialParams[11] * y2;
+                          + _polynomialParams[9] * x2 + _polynomialParams[10] * xy + _polynomialParams[11] * y2;
 
         return EyeTrackingDataUtils.ShiftByPercentage(point,
             (float)(calibratedX - x), (float)(calibratedY - y));
@@ -62,25 +59,23 @@ public class PolynomialMappingCalibrator : ICalibrator
 
     private ((int, int)? key, double distance) GetClosestGridKey(double x, double y)
     {
-        double minDist = double.MaxValue;
+        var minDist = double.MaxValue;
         (int, int)? bestKey = null;
 
-        for (int i = 0; i < GridCols; i++)
+        for (var i = 0; i < GridCols; i++)
+        for (var j = 0; j < GridRows; j++)
         {
-            for (int j = 0; j < GridRows; j++)
+            var gridX = (double)i / (GridCols - 1);
+            var gridY = (double)j / (GridRows - 1);
+
+            var dx = x - gridX;
+            var dy = y - gridY;
+            var dist = dx * dx + dy * dy;
+
+            if (dist < minDist)
             {
-                double gridX = (double)i / (GridCols - 1);
-                double gridY = (double)j / (GridRows - 1);
-
-                double dx = x - gridX;
-                double dy = y - gridY;
-                double dist = dx * dx + dy * dy;
-
-                if (dist < minDist)
-                {
-                    minDist = dist;
-                    bestKey = (i, j);
-                }
+                minDist = dist;
+                bestKey = (i, j);
             }
         }
 
@@ -90,12 +85,12 @@ public class PolynomialMappingCalibrator : ICalibrator
     private void FitPolynomialModel()
     {
         var dataList = _gridData.Values.ToList();
-        int n = dataList.Count;
+        var n = dataList.Count;
 
         var A = Matrix.Build.Dense(2 * n, 12);
         var b = Vector.Build.Dense(2 * n);
 
-        for (int i = 0; i < n; i++)
+        for (var i = 0; i < n; i++)
         {
             var (estimated, actual) = dataList[i];
             double x = estimated.PercentageX;
@@ -148,21 +143,19 @@ public class PolynomialMappingCalibrator : ICalibrator
 
     private void InitializeGrid()
     {
-        for (int i = 0; i < GridCols; i++)
+        for (var i = 0; i < GridCols; i++)
+        for (var j = 0; j < GridRows; j++)
         {
-            for (int j = 0; j < GridRows; j++)
+            var x = (float)i / (GridCols - 1);
+            var y = (float)j / (GridRows - 1);
+
+            var basePoint = new EyeTrackingData
             {
-                float x = (float)i / (GridCols - 1);
-                float y = (float)j / (GridRows - 1);
+                PercentageX = x,
+                PercentageY = y
+            };
 
-                var basePoint = new EyeTrackingData
-                {
-                    PercentageX = x,
-                    PercentageY = y
-                };
-
-                _gridData[(i, j)] = (basePoint, basePoint);
-            }
+            _gridData[(i, j)] = (basePoint, basePoint);
         }
     }
 }

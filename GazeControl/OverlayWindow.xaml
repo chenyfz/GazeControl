@@ -1,0 +1,21 @@
+﻿<Window x:Class="GazeControl.OverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Overlay"
+        WindowStyle="None"
+        WindowStartupLocation="Manual"
+        ResizeMode="NoResize"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        Cursor="None"
+        SnapsToDevicePixels="True">
+    <Canvas>
+        <Ellipse x:Name="GazeEllipse" Fill="Transparent" Stroke="#80FF0000" StrokeThickness="4" Visibility="Collapsed">
+            <Ellipse.RenderTransform>
+                <TranslateTransform />
+            </Ellipse.RenderTransform>
+        </Ellipse>
+    </Canvas>
+</Window>

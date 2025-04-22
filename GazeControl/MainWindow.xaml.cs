@@ -63,14 +63,13 @@ public partial class MainWindow : Window
 
         _gazeControl?.Stop();
         _provider?.Stop();
+
+        Application.Current.Shutdown();
     }
-    
+
     private void OnZoomFactorChanged(object sender, TextChangedEventArgs e)
     {
-        if (int.TryParse(ZoomFactorInput.Text, out int factor) && factor > 0)
-        {
-            GlobalConfig.ZoomFactor = factor;
-        }
+        if (int.TryParse(ZoomFactorInput.Text, out var factor) && factor > 0) GlobalConfig.ZoomFactor = factor;
     }
 
     private void OnCompensationToggled(object sender, RoutedEventArgs e)

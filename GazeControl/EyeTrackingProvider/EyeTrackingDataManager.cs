@@ -54,9 +54,9 @@ public class EyeTrackingDataManager
         if (recentData.Count == 0) return false;
 
         result = TriangularWaWithOutlierFilter.Filter(recentData);
-        
+
         if (calibration) result = Calibrator.GetCalibratedGaze(result);
-        
+
         return true;
     }
 

@@ -7,8 +7,8 @@ namespace GazeControl.Helpers;
 public abstract class WindowsMagnificationHelper
 {
     private const int FrameDelay = 8;
-    private static int currentX;
-    private static int currentY;
+    private static int _currentX;
+    private static int _currentY;
     private static CancellationTokenSource? _cts;
 
     public static async Task Magnify(float targetZoom, int x, int y,
@@ -20,26 +20,26 @@ public abstract class WindowsMagnificationHelper
         _cts = new CancellationTokenSource();
         var token = _cts.Token;
 
-        currentX = x;
-        currentY = y;
+        _currentX = x;
+        _currentY = y;
 
         await AnimateZoom(1, targetZoom, GlobalConfig.ZoomFactor * 120, x, y, token, easingFunction)
             .ConfigureAwait(false);
     }
 
-    public static async Task Recover(Func<float, float>? easingFunction = null)
+    public static async Task Recover(Func<float, float>? easingFunction)
     {
-        _cts?.Cancel();
+        if (_cts != null) await _cts.CancelAsync();
+
         _cts = new CancellationTokenSource();
         var token = _cts.Token;
 
-        await AnimateZoom(ZoomManager.ZoomLevel, 1f, GlobalConfig.ZoomFactor * 50, currentX, currentY, token,
-            easingFunction);
+        await AnimateZoom(ZoomManager.ZoomLevel, 1f, GlobalConfig.ZoomFactor * 50, _currentX, _currentY, token,
+            easingFunction).ConfigureAwait(false);
         MagUninitialize();
     }
 
-    private static async Task<float> AnimateZoom(
-        float startZoom,
+    private static async Task AnimateZoom(float startZoom,
         float targetZoom,
         int duration,
         int x,
@@ -49,7 +49,6 @@ public abstract class WindowsMagnificationHelper
     {
         easingFunction ??= EaseOutCubic;
         var steps = Math.Max(1, duration / FrameDelay);
-        var zoom = startZoom;
         for (var i = 0; i <= steps; i++)
         {
             if (token.IsCancellationRequested)
@@ -57,7 +56,7 @@ public abstract class WindowsMagnificationHelper
 
             var t = i / (float)steps;
             var ease = easingFunction(t);
-            zoom = startZoom + (targetZoom - startZoom) * ease;
+            var zoom = startZoom + (targetZoom - startZoom) * ease;
 
             ZoomManager.ZoomLevel = zoom;
             ZoomManager.ZoomOffsetX = (int)(x * (zoom - 1) / zoom);
@@ -74,8 +73,6 @@ public abstract class WindowsMagnificationHelper
                 break;
             }
         }
-
-        return zoom;
     }
 
     private static float EaseOutCubic(float t)
