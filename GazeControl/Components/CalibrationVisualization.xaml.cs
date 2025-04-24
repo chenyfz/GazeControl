@@ -77,7 +77,7 @@ public partial class CalibrationVisualization : UserControl, IDisposable
     {
         var canvas = ArrowCanvas;
         canvas.Children.Clear();
-        var brush = Brushes. DarkGreen;
+        var brush = Brushes.Green;
 
         foreach (var arrow in _arrows)
         {
@@ -89,7 +89,9 @@ public partial class CalibrationVisualization : UserControl, IDisposable
                 X1 = arrow.From.X, Y1 = arrow.From.Y,
                 X2 = arrow.To.X, Y2 = arrow.To.Y,
                 Stroke = brush,
-                StrokeThickness = STROKE
+                StrokeThickness = STROKE,
+                StrokeStartLineCap = PenLineCap.Round,
+                StrokeEndLineCap = PenLineCap.Round
             };
             canvas.Children.Add(line);
 
@@ -105,7 +107,9 @@ public partial class CalibrationVisualization : UserControl, IDisposable
                     X1 = arrow.To.X, Y1 = arrow.To.Y,
                     X2 = hx,   Y2 = hy,
                     Stroke = brush,
-                    StrokeThickness = STROKE
+                    StrokeThickness = STROKE,
+                    StrokeStartLineCap = PenLineCap.Round,
+                    StrokeEndLineCap = PenLineCap.Round
                 };
                 canvas.Children.Add(headLine);
             }
