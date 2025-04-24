@@ -24,9 +24,8 @@ public partial class CalibrationVisualization : UserControl, IDisposable
 {
     private readonly List<Arrow> _arrows = [];
     
-    public int ArrowGridRows { get; set; } = 8;
-    public int ArrowGridCols { get; set; } = 10;
-    
+    public int ArrowGridCols { get; set; } = 32;
+    public int ArrowGridRows { get; set; } = 18;
             
     public const double HEAD_SIZE = 8;
     public const double STROKE = 2;
@@ -78,11 +77,13 @@ public partial class CalibrationVisualization : UserControl, IDisposable
     {
         var canvas = ArrowCanvas;
         canvas.Children.Clear();
-        var brush = Brushes.Green;
+        var brush = Brushes. DarkGreen;
 
         foreach (var arrow in _arrows)
         {
-            // if (Math.Pow(arrow.From.X - arrow.To.X, 2) + Math.Pow(arrow.From.Y - arrow.To.Y, 2) < 16) continue; 
+            var lengthSquared = Math.Pow(arrow.From.X - arrow.To.X, 2) + Math.Pow(arrow.From.Y - arrow.To.Y, 2);
+            
+            if (lengthSquared < 16) continue;
 
             var line = new Line {
                 X1 = arrow.From.X, Y1 = arrow.From.Y,
