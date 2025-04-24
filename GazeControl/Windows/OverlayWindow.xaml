@@ -1,0 +1,19 @@
+﻿<Window x:Class="GazeControl.OverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:components="clr-namespace:GazeControl.Components"
+        Title="Overlay"
+        WindowStyle="None"
+        WindowStartupLocation="Manual"
+        ResizeMode="NoResize"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        Cursor="None"
+        SnapsToDevicePixels="True">
+    <Grid>
+        <components:GazeVisualization x:Name="GazeVisualizationControl" />
+        <components:CalibrationVisualization x:Name="CalibrationVisualizationControl" />
+    </Grid>
+</Window>

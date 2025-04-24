@@ -12,16 +12,21 @@ public partial class App : Application
         get => _showGazeVisualization;
         set
         {
-            if (_showGazeVisualization != value)
-            {
-                _showGazeVisualization = value;
-                ShowGazeVisualizationChanged?.Invoke(_showGazeVisualization);
-            }
+            if (_showGazeVisualization == value) return;
+            _showGazeVisualization = value;
+            ShowGazeVisualizationChanged?.Invoke(_showGazeVisualization);
         }
     }
 
-    public GazeVisualization? OverlayWindow { get; private set; }
+    public OverlayWindow? OverlayWindow { get; private set; }
     public static event Action<bool>? ShowGazeVisualizationChanged;
+
+    public static event Action? UpdateCalibrationVisualization;
+
+    public static void InvokeUpdateCalibrationVisualization()
+    {
+        UpdateCalibrationVisualization?.Invoke();
+    }
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -31,7 +36,7 @@ public partial class App : Application
         var main = new MainWindow();
         MainWindow = main;
         main.Show();
-        OverlayWindow = new GazeVisualization();
+        OverlayWindow = new OverlayWindow();
         OverlayWindow.Show();
     }
 

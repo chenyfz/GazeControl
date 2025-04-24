@@ -26,6 +26,7 @@ public class PolynomialMappingCalibrator : ICalibrator
         if (closestKey != null) _gridData[closestKey.Value] = (estimatedPoint, actualPoint);
 
         FitPolynomialModel();
+        App.InvokeUpdateCalibrationVisualization();
     }
 
     public void Reset()

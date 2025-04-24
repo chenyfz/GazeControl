@@ -1,0 +1,47 @@
+﻿using System;
+using System.Windows;
+using System.Windows.Interop;
+using GazeControl.Helpers;
+using GazeControl.Screen;
+
+namespace GazeControl;
+
+public partial class OverlayWindow : Window, IDisposable
+{
+    public OverlayWindow()
+    {
+        InitializeComponent();
+    }
+
+    public void Dispose()
+    {
+        GazeVisualizationControl.Dispose();
+        CalibrationVisualizationControl.Dispose();
+    }
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        InitializeOverlayWindow();
+    }
+
+    private void InitializeOverlayWindow()
+    {
+        var hwnd = new WindowInteropHelper(this).Handle;
+        if (hwnd == IntPtr.Zero) return;
+
+        TransparentWindowStyleHelper.ApplyOverlayWindowStyles(hwnd);
+
+        var screenInfo = ScreenInfoManager.Instance.CurrentScreenInfo;
+        Left = 0;
+        Top = 0;
+        Width = screenInfo.logicalScreenWidth;
+        Height = screenInfo.logicalScreenHeight;
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        Dispose();
+        base.OnClosed(e);
+    }
+}

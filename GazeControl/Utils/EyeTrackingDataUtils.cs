@@ -35,6 +35,22 @@ public class EyeTrackingDataUtils
             PhysicalY = (int)Math.Round(yPercentage * screenInfo.physicalScreenHeight)
         };
     }
+    
+    public static EyeTrackingData GenerateByLogicalPixels(int logicalX, int logicalY)
+    {
+        var screenInfo = ScreenInfoManager.Instance.CurrentScreenInfo;
+        return new EyeTrackingData
+        {
+            Timestamp = new DateTime(),
+            PercentageX = (float) logicalX / screenInfo.logicalScreenWidth,
+            PercentageY = (float) logicalY / screenInfo.logicalScreenHeight,
+            LogicalX = logicalX,
+            LogicalY = logicalY,
+            PhysicalX = (int)(logicalX * screenInfo.dpiScalingFactor),
+            PhysicalY = (int)(logicalY * screenInfo.dpiScalingFactor)
+        };
+    }
+
 
     public static EyeTrackingData ShiftByPhysicalPixels(EyeTrackingData data, int driftX, int driftY)
     {

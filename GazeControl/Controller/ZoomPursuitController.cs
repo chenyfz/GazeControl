@@ -102,6 +102,7 @@ public class ZoomPursuitController : GazeController
         WindowsMouseHelper.MouseLeftDown();
         WindowsMouseHelper.MouseLeftUp();
         MagnifyRecover();
+        EyeTrackingDataSource.Instance.Calibrator.AddCalibrationData(_gazeData.UncalibratedGaze, _correctedGaze);
     }
 
     private void Magnify()
