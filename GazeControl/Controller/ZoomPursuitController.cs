@@ -98,11 +98,17 @@ public class ZoomPursuitController : GazeController
 
     protected override void OnLongPressUp()
     {
-        _state = KeyboardShortcutManager.IsModifierPressed ? MagnificationState.Holding : MagnificationState.Idle;
         WindowsMouseHelper.MouseLeftDown();
         WindowsMouseHelper.MouseLeftUp();
+
+        if (Math.Abs(ZoomManager.ZoomLevel - GlobalConfig.ZoomFactor) < 0.01f)
+        {
+            EyeTrackingDataSource.Instance.Calibrator.AddCalibrationData(
+                _gazeData.GetAverageHistoryUncalibratedGaze(), 
+                _correctedGaze);
+        }
+        _state = KeyboardShortcutManager.IsModifierPressed ? MagnificationState.Holding : MagnificationState.Idle;
         MagnifyRecover();
-        EyeTrackingDataSource.Instance.Calibrator.AddCalibrationData(_gazeData.UncalibratedGaze, _correctedGaze);
     }
 
     private void Magnify()

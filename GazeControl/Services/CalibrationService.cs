@@ -3,6 +3,7 @@ using GazeControl.Utils;
 
 namespace GazeControl.Services;
 
+// ! Legacy
 public class PercentagePoint
 {
     public PercentagePoint(float x, float y)

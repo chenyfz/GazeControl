@@ -7,7 +7,7 @@ namespace GazeControl.Calibration;
 
 public class PolynomialMappingCalibrator : ICalibrator
 {
-    private const int GridCols = 4;
+    private const int GridCols = 5;
     private const int GridRows = 3;
 
     private readonly Dictionary<(int, int), (EyeTrackingData estimated, EyeTrackingData actual)> _gridData = new();
@@ -63,21 +63,19 @@ public class PolynomialMappingCalibrator : ICalibrator
         var minDist = double.MaxValue;
         (int, int)? bestKey = null;
 
-        for (var i = 0; i < GridCols; i++)
-        for (var j = 0; j < GridRows; j++)
+        for (var i = 0; i <= GridCols; i++)
+        for (var j = 0; j <= GridRows; j++)
         {
-            var gridX = (double)i / (GridCols - 1);
-            var gridY = (double)j / (GridRows - 1);
+            var gridX = (double)i / GridCols;
+            var gridY = (double)j / GridRows;
 
             var dx = x - gridX;
             var dy = y - gridY;
             var dist = dx * dx + dy * dy;
 
-            if (dist < minDist)
-            {
-                minDist = dist;
-                bestKey = (i, j);
-            }
+            if (!(dist < minDist)) continue;
+            minDist = dist;
+            bestKey = (i, j);
         }
 
         return (bestKey, minDist);
