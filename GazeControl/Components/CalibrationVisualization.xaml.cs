@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using GazeControl.EyeTrackingProvider;
+using GazeControl.Helpers;
 using GazeControl.Utils;
 
 namespace GazeControl.Components;
@@ -29,25 +30,36 @@ public partial class CalibrationVisualization : UserControl, IDisposable
             
     public const double HEAD_SIZE = 8;
     public const double STROKE = 2;
+
+    private bool _isShow;
     
     public CalibrationVisualization()
     {
         InitializeComponent();
         App.UpdateCalibrationVisualization += GenerateAndDrawArrows;
-        
-        // todo dispose?
-        Loaded += (s, e) => GenerateAndDrawArrows();
-        ArrowCanvas.SizeChanged += (s, e) => GenerateAndDrawArrows();
+        KeyboardShortcutManager.ModifiedKeyDown += OnModifiedKeyDown;
+        GenerateAndDrawArrows();
     }
     
     public void Dispose()
     {
         App.UpdateCalibrationVisualization -= GenerateAndDrawArrows;
+        KeyboardShortcutManager.ModifiedKeyDown -= OnModifiedKeyDown;
     }
-    
+
+    private void OnModifiedKeyDown(int vkCode)
+    {
+        if (vkCode != KeyConsts.V) return;
+        Console.WriteLine("test");
+        _isShow = !_isShow;
+        if (_isShow) DrawAllArrows();
+        else Clear();
+    }
     
     private void GenerateAndDrawArrows()
     {
+        if (!_isShow) return;
+
         _arrows.Clear();
 
         var w = ArrowCanvas.ActualWidth;
@@ -114,5 +126,11 @@ public partial class CalibrationVisualization : UserControl, IDisposable
                 canvas.Children.Add(headLine);
             }
         }
+    }
+
+    private void Clear()
+    {
+        var canvas = ArrowCanvas;
+        canvas.Children.Clear();
     }
 }

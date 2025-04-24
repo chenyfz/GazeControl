@@ -1,4 +1,5 @@
 using System.Timers;
+using GazeControl.Utils;
 using static GazeControl.Helpers.WindowsHookHelper;
 using Timer = System.Timers.Timer;
 
@@ -7,19 +8,21 @@ namespace GazeControl.Helpers;
 public static class KeyboardShortcutManager
 {
     private const int LongPressThresholdMs = 128;
-    private const byte VK_NONAME = 0xFC;
-    private const byte VK_SPACE = 0x20;
 
     private static Timer? _longPressTimer;
     public static bool IsModifierPressed { get; private set; }
     public static bool IsSpacePressed { get; private set; }
     private static bool _isLongPressActive;
+    private static int _lastKeyPressed;
+    private static bool _isOtherKeyDown;
 
     public static event Action? ModifiersDown;
     public static event Action? ModifiersUp;
     public static event Action? ShortPress;
     public static event Action? LongPressDown;
     public static event Action? LongPressUp;
+    public static event Action<int>? ModifiedKeyDown;
+    public static event Action<int>? ModifiedKeyUp;
 
     public static void Start()
     {
@@ -48,6 +51,8 @@ public static class KeyboardShortcutManager
         IsModifierPressed = false;
         IsSpacePressed = false;
         _isLongPressActive = false;
+        _lastKeyPressed = 0;
+        _isOtherKeyDown = false;
         ResetTimer();
     }
 
@@ -76,7 +81,7 @@ public static class KeyboardShortcutManager
         var wasSpacePressed = IsSpacePressed;
         var blockEvent = false;
 
-        if (vkCode == VK_NONAME)
+        if (vkCode == KeyConsts.VK_NONAME)
         {
             IsModifierPressed = isKeyDown;
             blockEvent = true;
@@ -99,7 +104,7 @@ public static class KeyboardShortcutManager
                 ModifiersUp?.Invoke();
             }
         }
-        else if (vkCode == VK_SPACE)
+        else if (vkCode == KeyConsts.VK_SPACE)
         {
             if (IsModifierPressed)
             {
@@ -133,6 +138,32 @@ public static class KeyboardShortcutManager
                 if (isKeyUp && wasSpacePressed)
                 {
                     ResetTimer();
+                }
+            }
+        }
+        else
+        {
+            if (IsModifierPressed)
+            {
+                blockEvent = true;
+
+                if (isKeyDown)
+                {
+                    if (!_isOtherKeyDown || _lastKeyPressed != vkCode)
+                    {
+                        _isOtherKeyDown = true;
+                        _lastKeyPressed = vkCode;
+                        ModifiedKeyDown?.Invoke(vkCode);
+                    }
+                }
+                else if (isKeyUp)
+                {
+                    if (_lastKeyPressed == vkCode)
+                    {
+                        _isOtherKeyDown = false;
+                        _lastKeyPressed = 0;
+                        ModifiedKeyUp?.Invoke(vkCode);
+                    }
                 }
             }
         }
