@@ -98,7 +98,7 @@ public class ZoomPursuitController : GazeController
 
     protected override void OnLongPressUp()
     {
-        _state = MagnificationState.Idle; // todo 检查修饰键状态
+        _state = KeyboardShortcutManager.IsModifierPressed ? MagnificationState.Holding : MagnificationState.Idle;
         WindowsMouseHelper.MouseLeftDown();
         WindowsMouseHelper.MouseLeftUp();
         MagnifyRecover();

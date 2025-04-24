@@ -20,7 +20,7 @@ public partial class App : Application
         }
     }
 
-    public OverlayWindow? OverlayWindow { get; private set; }
+    public GazeVisualization? OverlayWindow { get; private set; }
     public static event Action<bool>? ShowGazeVisualizationChanged;
 
     protected override void OnStartup(StartupEventArgs e)
@@ -31,7 +31,7 @@ public partial class App : Application
         var main = new MainWindow();
         MainWindow = main;
         main.Show();
-        OverlayWindow = new OverlayWindow();
+        OverlayWindow = new GazeVisualization();
         OverlayWindow.Show();
     }
 

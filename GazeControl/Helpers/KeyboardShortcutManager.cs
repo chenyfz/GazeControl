@@ -11,8 +11,8 @@ public static class KeyboardShortcutManager
     private const byte VK_SPACE = 0x20;
 
     private static Timer? _longPressTimer;
-    private static bool _isModifierPressed;
-    private static bool _isSpacePressed;
+    public static bool IsModifierPressed { get; private set; }
+    public static bool IsSpacePressed { get; private set; }
     private static bool _isLongPressActive;
 
     public static event Action? ModifiersDown;
@@ -45,14 +45,14 @@ public static class KeyboardShortcutManager
 
     private static void ResetState()
     {
-        _isModifierPressed = false;
-        _isSpacePressed = false;
+        IsModifierPressed = false;
+        IsSpacePressed = false;
         _isLongPressActive = false;
     }
 
     private static void OnLongPressThresholdReached(object? sender, ElapsedEventArgs e)
     {
-        if (_isModifierPressed && _isSpacePressed)
+        if (IsModifierPressed && IsSpacePressed)
         {
             _isLongPressActive = true;
             LongPressDown?.Invoke();
@@ -63,13 +63,13 @@ public static class KeyboardShortcutManager
     {
         var isKeyDown = wParam == WM_KEYDOWN || wParam == WM_SYSKEYDOWN;
         var isKeyUp = wParam == WM_KEYUP || wParam == WM_SYSKEYUP;
-        var wasModifierPressed = _isModifierPressed;
-        var wasSpacePressed = _isSpacePressed;
+        var wasModifierPressed = IsModifierPressed;
+        var wasSpacePressed = IsSpacePressed;
         var blockEvent = false;
 
         if (vkCode == VK_NONAME)
         {
-            _isModifierPressed = isKeyDown;
+            IsModifierPressed = isKeyDown;
             blockEvent = true;
 
             if (isKeyDown && !wasModifierPressed)
@@ -85,24 +85,24 @@ public static class KeyboardShortcutManager
                     _isLongPressActive = false;
                 }
 
-                _isSpacePressed = false;
+                IsSpacePressed = false;
                 ModifiersUp?.Invoke();
             }
         }
         else if (vkCode == VK_SPACE)
         {
-            if (_isModifierPressed)
+            if (IsModifierPressed)
             {
                 blockEvent = true;
 
                 if (isKeyDown && !wasSpacePressed)
                 {
-                    _isSpacePressed = true;
+                    IsSpacePressed = true;
                     _longPressTimer?.Start();
                 }
                 else if (isKeyUp && wasSpacePressed)
                 {
-                    _isSpacePressed = false;
+                    IsSpacePressed = false;
                     _longPressTimer?.Stop();
 
                     if (_isLongPressActive)
@@ -115,7 +115,7 @@ public static class KeyboardShortcutManager
             }
             else
             {
-                _isSpacePressed = isKeyDown;
+                IsSpacePressed = isKeyDown;
             }
         }
 

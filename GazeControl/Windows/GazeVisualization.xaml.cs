@@ -7,11 +7,11 @@ using GazeControl.Screen;
 
 namespace GazeControl;
 
-public partial class OverlayWindow : Window, IDisposable
+public partial class GazeVisualization : Window, IDisposable
 {
     private bool _showGazeVis;
 
-    public OverlayWindow()
+    public GazeVisualization()
     {
         InitializeComponent();
     }
