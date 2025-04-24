@@ -6,8 +6,8 @@ namespace GazeControl.Helpers;
 
 public static class KeyboardShortcutManager
 {
-    private const int LongPressThresholdMs = 300;
-    private const byte VK_OEM_CLEAR = 0xFE;
+    private const int LongPressThresholdMs = 128;
+    private const byte VK_NONAME = 0xFC;
     private const byte VK_SPACE = 0x20;
 
     private static Timer? _longPressTimer;
@@ -67,7 +67,7 @@ public static class KeyboardShortcutManager
         var wasSpacePressed = _isSpacePressed;
         var blockEvent = false;
 
-        if (vkCode == VK_OEM_CLEAR)
+        if (vkCode == VK_NONAME)
         {
             _isModifierPressed = isKeyDown;
             blockEvent = true;

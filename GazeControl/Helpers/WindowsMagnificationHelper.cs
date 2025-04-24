@@ -17,7 +17,7 @@ public abstract class WindowsMagnificationHelper
         _cts = new CancellationTokenSource();
         var token = _cts.Token;
 
-        var duration = Math.Max(1, GlobalConfig.ZoomFactor * 120);
+        var duration = Math.Max(1, GlobalConfig.ZoomFactor * 150);
         await AnimateZoom(1f, targetZoom, duration, x, y, token, easingFunction).ConfigureAwait(false);
     }
 
@@ -31,7 +31,7 @@ public abstract class WindowsMagnificationHelper
         var x = ZoomManager.ZoomCenterPhysicalX;
         var y = ZoomManager.ZoomCenterPhysicalY;
 
-        var duration = Math.Max(1, GlobalConfig.ZoomFactor * 120);
+        var duration = Math.Max(1, GlobalConfig.ZoomFactor * 75);
         var completed = await AnimateZoom(startZoom, 1f, duration, x, y, token, easingFunction).ConfigureAwait(false);
         if (completed)
         {

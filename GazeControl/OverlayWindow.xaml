@@ -17,5 +17,10 @@
                 <TranslateTransform />
             </Ellipse.RenderTransform>
         </Ellipse>
+        <Ellipse x:Name="CenterPoint" Fill="#80FF0000" Width="4" Height="4" Visibility="Collapsed">
+            <Ellipse.RenderTransform>
+                <TranslateTransform />
+            </Ellipse.RenderTransform>
+        </Ellipse>
     </Canvas>
 </Window>

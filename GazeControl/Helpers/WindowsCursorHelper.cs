@@ -9,6 +9,9 @@ public static class WindowsCursorHelper
     private const uint SPIF_UPDATEINIFILE = 0x01;
     private const uint SPIF_SENDCHANGE = 0x02;
 
+    private const string DotCursorResourcePath = "Resources/cursor.cur";
+
+
     private static readonly uint[] CursorIds =
     {
         32512, // OCR_NORMAL
@@ -42,8 +45,11 @@ public static class WindowsCursorHelper
             if (h != IntPtr.Zero)
                 BackupCursors[id] = h;
         }
+    }
 
-        Console.WriteLine("Cursor backup complete");
+    public static void ReplaceWithDot()
+    {
+        ReplaceAll(DotCursorResourcePath);
     }
 
     public static void ReplaceAll(string path)
@@ -63,8 +69,6 @@ public static class WindowsCursorHelper
 
         foreach (var id in CursorIds)
             SetSystemCursor(hCursor, id);
-
-        Console.WriteLine("System cursors replaced");
     }
 
     public static void Restore()
@@ -74,7 +78,5 @@ public static class WindowsCursorHelper
 
         foreach (var (id, hCursor) in BackupCursors)
             SetSystemCursor(hCursor, id);
-
-        Console.WriteLine("Cursors restored from backup");
     }
 }
