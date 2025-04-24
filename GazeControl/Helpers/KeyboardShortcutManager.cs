@@ -48,11 +48,20 @@ public static class KeyboardShortcutManager
         IsModifierPressed = false;
         IsSpacePressed = false;
         _isLongPressActive = false;
+        ResetTimer();
+    }
+
+    private static void ResetTimer()
+    {
+        if (_longPressTimer != null)
+        {
+            _longPressTimer.Stop();
+        }
     }
 
     private static void OnLongPressThresholdReached(object? sender, ElapsedEventArgs e)
     {
-        if (IsModifierPressed && IsSpacePressed)
+        if (IsModifierPressed && IsSpacePressed && !_isLongPressActive)
         {
             _isLongPressActive = true;
             LongPressDown?.Invoke();
@@ -78,9 +87,10 @@ public static class KeyboardShortcutManager
             }
             else if (isKeyUp && wasModifierPressed)
             {
+                ResetTimer();
+                
                 if (_isLongPressActive)
                 {
-                    _longPressTimer?.Stop();
                     LongPressUp?.Invoke();
                     _isLongPressActive = false;
                 }
@@ -98,24 +108,32 @@ public static class KeyboardShortcutManager
                 if (isKeyDown && !wasSpacePressed)
                 {
                     IsSpacePressed = true;
+                    ResetTimer();
                     _longPressTimer?.Start();
                 }
                 else if (isKeyUp && wasSpacePressed)
                 {
                     IsSpacePressed = false;
-                    _longPressTimer?.Stop();
+                    ResetTimer();
 
                     if (_isLongPressActive)
+                    {
                         LongPressUp?.Invoke();
+                        _isLongPressActive = false;
+                    }
                     else
+                    {
                         ShortPress?.Invoke();
-
-                    _isLongPressActive = false;
+                    }
                 }
             }
             else
             {
                 IsSpacePressed = isKeyDown;
+                if (isKeyUp && wasSpacePressed)
+                {
+                    ResetTimer();
+                }
             }
         }
 

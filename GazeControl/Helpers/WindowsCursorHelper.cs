@@ -73,6 +73,9 @@ public static class WindowsCursorHelper
 
     public static void Restore()
     {
+        var ok = SystemParametersInfo(SPI_SETCURSORS, 0, IntPtr.Zero, SPIF_UPDATEINIFILE | SPIF_SENDCHANGE);
+        Console.WriteLine(ok ? "Restored system cursor set" : $"Failed to restore, code={Marshal.GetLastWin32Error()}");
+        
         foreach (var (id, hCursor) in BackupCursors)
             SetSystemCursor(hCursor, id);
     }
