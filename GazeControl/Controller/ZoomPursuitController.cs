@@ -6,18 +6,18 @@ using GazeControl.Utils;
 
 namespace GazeControl.Controller;
 
-public enum MagnificationState
-{
-    Idle,
-    Holding,
-    Magnifying
-}
-
 public class ZoomPursuitController : GazeController
 {
+    private enum ZoomPursuitState
+    {
+        Idle,
+        Holding,
+        Magnifying
+    }
+    
     private readonly GazeDataManager _gazeData = new(8);
     private EyeTrackingData _correctedGaze;
-    private MagnificationState _state = MagnificationState.Idle;
+    private ZoomPursuitState _state = ZoomPursuitState.Idle;
 
     protected override void OnEyeTrackingUpdate(EyeTrackingData data)
     {
@@ -28,13 +28,13 @@ public class ZoomPursuitController : GazeController
 
         switch (_state)
         {
-            case MagnificationState.Idle:
+            case ZoomPursuitState.Idle:
                 HandleIdleState(calibrated, uncalibrated);
                 break;
-            case MagnificationState.Holding:
+            case ZoomPursuitState.Holding:
                 HandleHoldingState(calibrated, uncalibrated);
                 break;
-            case MagnificationState.Magnifying:
+            case ZoomPursuitState.Magnifying:
                 HandleMagnifyingState(calibrated, uncalibrated);
                 break;
             default:
@@ -74,13 +74,13 @@ public class ZoomPursuitController : GazeController
 
     protected override void OnModifiersDown()
     {
-        _state = MagnificationState.Holding;
+        _state = ZoomPursuitState.Holding;
         App.ShowGazeVisualization = true;
     }
 
     protected override void OnModifiersUp()
     {
-        _state = MagnificationState.Idle;
+        _state = ZoomPursuitState.Idle;
         App.ShowGazeVisualization = false;
     }
 
@@ -93,7 +93,7 @@ public class ZoomPursuitController : GazeController
     protected override void OnLongPressDown()
     {
         Magnify();
-        _state = MagnificationState.Magnifying;
+        _state = ZoomPursuitState.Magnifying;
     }
 
     protected override void OnLongPressUp()
@@ -107,7 +107,7 @@ public class ZoomPursuitController : GazeController
                 _gazeData.GetAverageHistoryUncalibratedGaze(), 
                 _correctedGaze);
         }
-        _state = KeyboardShortcutManager.IsModifierPressed ? MagnificationState.Holding : MagnificationState.Idle;
+        _state = KeyboardShortcutManager.IsModifierPressed ? ZoomPursuitState.Holding : ZoomPursuitState.Idle;
         MagnifyRecover();
     }
 
