@@ -8,8 +8,10 @@ namespace GazeControl.Helpers;
 public static class KeyboardShortcutManager
 {
     private const int LongPressThresholdMs = 128;
+    private const int LongPressHoldingEventThresholdMs = 1000;
 
     private static Timer? _longPressTimer;
+    private static Timer? _longPressHoldingEventTime;
     public static bool IsModifierPressed { get; private set; }
     public static bool IsSpacePressed { get; private set; }
     private static bool _isLongPressActive;
@@ -21,6 +23,7 @@ public static class KeyboardShortcutManager
     public static event Action? ShortPress;
     public static event Action? LongPressDown;
     public static event Action? LongPressUp;
+    public static event Action? LongPressHolding;
     public static event Action<int>? ModifiedKeyDown;
     public static event Action<int>? ModifiedKeyUp;
 
@@ -28,6 +31,10 @@ public static class KeyboardShortcutManager
     {
         _longPressTimer = new Timer(LongPressThresholdMs) { AutoReset = false };
         _longPressTimer.Elapsed += OnLongPressThresholdReached;
+
+        _longPressHoldingEventTime = new Timer(LongPressHoldingEventThresholdMs) { AutoReset = false };
+        _longPressHoldingEventTime.Elapsed += OnLongPressHoldingThresholdReached;
+        
         ResetState();
         WindowsHookHelper.Start(HandleKeyEvent);
     }
@@ -41,6 +48,14 @@ public static class KeyboardShortcutManager
             _longPressTimer.Elapsed -= OnLongPressThresholdReached;
             _longPressTimer.Dispose();
             _longPressTimer = null;
+        }
+
+        if (_longPressHoldingEventTime != null)
+        {
+            _longPressHoldingEventTime.Stop();
+            _longPressHoldingEventTime.Elapsed -= OnLongPressHoldingThresholdReached;
+            _longPressHoldingEventTime.Dispose();
+            _longPressHoldingEventTime = null;
         }
 
         ResetState();
@@ -58,19 +73,26 @@ public static class KeyboardShortcutManager
 
     private static void ResetTimer()
     {
-        if (_longPressTimer != null)
-        {
-            _longPressTimer.Stop();
-        }
+        _longPressTimer?.Stop();
+        _longPressHoldingEventTime?.Stop();
     }
 
     private static void OnLongPressThresholdReached(object? sender, ElapsedEventArgs e)
     {
-        if (IsModifierPressed && IsSpacePressed && !_isLongPressActive)
-        {
-            _isLongPressActive = true;
-            LongPressDown?.Invoke();
-        }
+        if (!IsModifierPressed || !IsSpacePressed || _isLongPressActive) return;
+        
+        _isLongPressActive = true;
+        LongPressDown?.Invoke();
+        _longPressHoldingEventTime?.Stop();
+        _longPressHoldingEventTime?.Start();
+    }
+
+    private static void OnLongPressHoldingThresholdReached(object? sender, ElapsedEventArgs e)
+    {
+        if (!IsModifierPressed || !IsSpacePressed || !_isLongPressActive) return;
+        
+        LongPressHolding?.Invoke();
+        _longPressHoldingEventTime?.Start();
     }
 
     private static bool HandleKeyEvent(int vkCode, IntPtr wParam, KBDLLHOOKSTRUCT kbdStruct)

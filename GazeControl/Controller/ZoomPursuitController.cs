@@ -8,16 +8,19 @@ namespace GazeControl.Controller;
 
 public class ZoomPursuitController : GazeController
 {
+    public override string ControllerName { get; set; } = "Zoom Pursuit Controller";
+    
     private enum ZoomPursuitState
     {
         Idle,
         Holding,
-        Magnifying
+        Magnify,
     }
     
     private readonly GazeDataManager _gazeData = new(8);
     private EyeTrackingData _correctedGaze;
     private ZoomPursuitState _state = ZoomPursuitState.Idle;
+
 
     protected override void OnEyeTrackingUpdate(EyeTrackingData data)
     {
@@ -34,7 +37,7 @@ public class ZoomPursuitController : GazeController
             case ZoomPursuitState.Holding:
                 HandleHoldingState(calibrated, uncalibrated);
                 break;
-            case ZoomPursuitState.Magnifying:
+            case ZoomPursuitState.Magnify:
                 HandleMagnifyingState(calibrated, uncalibrated);
                 break;
             default:
@@ -74,30 +77,40 @@ public class ZoomPursuitController : GazeController
 
     protected override void OnModifiersDown()
     {
+        base.OnModifiersDown();
+        
         _state = ZoomPursuitState.Holding;
         App.ShowGazeVisualization = true;
     }
 
     protected override void OnModifiersUp()
     {
+        base.OnModifiersUp();
+        
         _state = ZoomPursuitState.Idle;
         App.ShowGazeVisualization = false;
     }
 
     protected override void OnShortPress()
     {
+        base.OnShortPress();
+        
         WindowsMouseHelper.MouseLeftDown();
         WindowsMouseHelper.MouseLeftUp();
     }
 
     protected override void OnLongPressDown()
     {
+        base.OnLongPressDown();
+        
         Magnify();
-        _state = ZoomPursuitState.Magnifying;
+        _state = ZoomPursuitState.Magnify;
     }
 
     protected override void OnLongPressUp()
     {
+        base.OnLongPressUp();
+        
         WindowsMouseHelper.MouseLeftDown();
         WindowsMouseHelper.MouseLeftUp();
 
@@ -109,6 +122,11 @@ public class ZoomPursuitController : GazeController
         }
         _state = KeyboardShortcutManager.IsModifierPressed ? ZoomPursuitState.Holding : ZoomPursuitState.Idle;
         MagnifyRecover();
+    }
+
+    protected override void OnLongPressHolding()
+    {
+        base.OnLongPressHolding();
     }
 
     private void Magnify()
