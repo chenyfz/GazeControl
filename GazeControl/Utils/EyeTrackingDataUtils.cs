@@ -36,21 +36,20 @@ public class EyeTrackingDataUtils
         };
     }
     
+    // todo efficiency!
     public static EyeTrackingData GenerateByLogicalPixels(int logicalX, int logicalY)
     {
         var screenInfo = ScreenInfoManager.Instance.CurrentScreenInfo;
         return GenerateByPercentage((float)logicalX / screenInfo.logicalScreenWidth,
             (float)logicalY / screenInfo.logicalScreenHeight);
-        // return new EyeTrackingData
-        // {
-        //     Timestamp = new DateTime(),
-        //     PercentageX = (float) logicalX / screenInfo.logicalScreenWidth,
-        //     PercentageY = (float) logicalY / screenInfo.logicalScreenHeight,
-        //     LogicalX = logicalX,
-        //     LogicalY = logicalY,
-        //     PhysicalX = (int)(logicalX * screenInfo.dpiScalingFactor),
-        //     PhysicalY = (int)(logicalY * screenInfo.dpiScalingFactor)
-        // };
+    }
+    
+    // todo efficiency!
+    public static EyeTrackingData GenerateByPhysicalPixels(int physicalX, int physicalY)
+    {
+        var screenInfo = ScreenInfoManager.Instance.CurrentScreenInfo;
+        return GenerateByPercentage((float)physicalX / screenInfo.physicalScreenWidth,
+            (float)physicalY / screenInfo.physicalScreenHeight);
     }
 
 
@@ -81,6 +80,12 @@ public class EyeTrackingDataUtils
             PhysicalX = (int)(data.PhysicalX * scale),
             PhysicalY = (int)(data.PhysicalY * scale)
         };
+    }
+
+    public static int GetLogicalByPhysical(int logical)
+    {
+        var screenInfo = ScreenInfoManager.Instance.CurrentScreenInfo;
+        return (int) screenInfo.dpiScalingFactor * logical;
     }
 
     public static EyeTrackingData Average(IEnumerable<EyeTrackingData> data)

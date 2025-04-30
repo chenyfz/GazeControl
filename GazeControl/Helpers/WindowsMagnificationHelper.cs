@@ -1,6 +1,7 @@
 ﻿using System.Runtime.InteropServices;
 using GazeControl.Config;
 using GazeControl.Screen;
+using GazeControl.Utils;
 
 namespace GazeControl.Helpers;
 
@@ -9,16 +10,17 @@ public abstract class WindowsMagnificationHelper
     private const int FrameDelay = 8;
     private static CancellationTokenSource? _cts;
     private static bool _isInit;
-
-    public static async Task Magnify(float targetZoom, int x, int y,
+    
+    public static async Task Magnify(float startZoom, float targetZoom, int startXFixate, int startYFixate, int targetXFixate, int targetYFixate,
         Func<float, float>? easingFunction = null)
     {
         _cts?.Cancel();
         _cts = new CancellationTokenSource();
         var token = _cts.Token;
 
-        var duration = Math.Max(1, GlobalConfig.ZoomFactor * 150);
-        await AnimateZoom(1f, targetZoom, duration, x, y, token, easingFunction).ConfigureAwait(false);
+        var duration = (int) (Math.Max(1, targetZoom - ZoomManager.ZoomLevel) * 300);
+        
+        await AnimateZoom(startZoom, targetZoom, duration, startXFixate, startYFixate, targetXFixate, targetYFixate, token, easingFunction).ConfigureAwait(false);
     }
 
     public static async Task Recover(Func<float, float>? easingFunction = null)
@@ -28,12 +30,15 @@ public abstract class WindowsMagnificationHelper
         var token = _cts.Token;
 
         var startZoom = ZoomManager.ZoomLevel;
-        var x = ZoomManager.ZoomCenterPhysicalX;
-        var y = ZoomManager.ZoomCenterPhysicalY;
+        var startXFixate = ZoomManager.ZoomFixatePhysicalX;
+        var startYFixate = ZoomManager.ZoomFixatePhysicalY;
 
-        var duration = Math.Max(1, GlobalConfig.ZoomFactor * 75);
-        var completed = await AnimateZoom(startZoom, 1f, duration, x, y, token, easingFunction).ConfigureAwait(false);
-        if (completed)
+        var targetXFixate = ZoomManager.ZoomFixatePhysicalX;
+        var targetYFixate = ZoomManager.ZoomFixatePhysicalY;
+
+        var duration = (int) (Math.Max(1, GlobalConfig.InitialZoomFactor) * 150);
+        var completed = await AnimateZoom(startZoom, 1f, duration, startXFixate, startYFixate, targetXFixate, targetYFixate, token, easingFunction).ConfigureAwait(false);
+        if (completed || token.IsCancellationRequested)
         {
             MagUninitialize();
             _isInit = false;
@@ -44,8 +49,10 @@ public abstract class WindowsMagnificationHelper
         float startZoom,
         float targetZoom,
         int duration,
-        int x,
-        int y,
+        int startXFixate,
+        int startYFixate,
+        int targetXFixate,
+        int targetYFixate,
         CancellationToken token,
         Func<float, float>? easingFunction = null)
     {
@@ -58,8 +65,13 @@ public abstract class WindowsMagnificationHelper
             _isInit = true;
         }
 
-        easingFunction ??= EaseOutCubic;
+        ZoomManager.ZoomFixatePhysicalX = targetXFixate;
+        ZoomManager.ZoomFixatePhysicalY = targetYFixate;
+
+        easingFunction ??= AnimationUtils.Linear;
         var steps = Math.Max(1, duration / FrameDelay);
+
+        ZoomManager.ZoomLevelBeforeMagnification = startZoom;
         for (var i = 0; i <= steps; i++)
         {
             if (token.IsCancellationRequested)
@@ -68,11 +80,20 @@ public abstract class WindowsMagnificationHelper
             var t = i / (float)steps;
             var ease = easingFunction(t);
             var zoom = startZoom + (targetZoom - startZoom) * ease;
-
             ZoomManager.ZoomLevel = zoom;
-            ZoomManager.ZoomOffsetX = (int)(x * (zoom - 1) / zoom);
-            ZoomManager.ZoomOffsetY = (int)(y * (zoom - 1) / zoom);
 
+            var startZoomOffsetX = startXFixate - startXFixate / startZoom;
+            var startZoomOffsetY = startYFixate - startYFixate / startZoom;
+
+            var x = targetXFixate - startZoomOffsetX;
+            var y = targetYFixate - startZoomOffsetY;
+
+            var newZoomOffsetX = x - x / (zoom / startZoom);
+            var newZoomOffsetY = y - y / (zoom / startZoom);
+
+            ZoomManager.ZoomOffsetX = (int)(startZoomOffsetX + newZoomOffsetX);
+            ZoomManager.ZoomOffsetY = (int)(startZoomOffsetY + newZoomOffsetY);
+            
             MagSetFullscreenTransform(zoom, ZoomManager.ZoomOffsetX, ZoomManager.ZoomOffsetY);
 
             try
@@ -86,16 +107,6 @@ public abstract class WindowsMagnificationHelper
         }
 
         return true;
-    }
-
-    private static float EaseOutCubic(float t)
-    {
-        return 1f - (float)Math.Pow(1 - t, 3);
-    }
-
-    private static float Linear(float t)
-    {
-        return t;
     }
 
     [DllImport("Magnification.dll", EntryPoint = "MagInitialize")]

@@ -7,10 +7,12 @@ public class GazeDataManager(int maxCount)
 {
     private readonly Queue<EyeTrackingData> _historyCalibratedGaze = new();
     private readonly Queue<EyeTrackingData> _historyUncalibratedGaze = new();
-    private EyeTrackingData _averageCalibratedGaze;
-    private EyeTrackingData _averageUncalibratedGaze;
-    private bool _isHistoryCalibratedAverageCalculated;
-    private bool _isHistoryUncalibratedAverageCalculated;
+    private readonly Queue<EyeTrackingData> _historyCorrectedGaze = new();
+    
+    public EyeTrackingData LastAverageCalibratedGaze;
+    public EyeTrackingData LastAverageUncalibratedGaze;
+
+    public EyeTrackingData LastCorrectedGaze = new();
 
     public EyeTrackingData CalibratedGaze;
     public EyeTrackingData UncalibratedGaze;
@@ -19,33 +21,19 @@ public class GazeDataManager(int maxCount)
     {
         CalibratedGaze = calibratedData;
         UncalibratedGaze = uncalibratedData;
-    }
-
-    public void PushGazeDataToHistory(EyeTrackingData calibratedData, EyeTrackingData uncalibratedData)
-    {
+        
         EnqueueWithLimit(_historyCalibratedGaze, calibratedData);
         EnqueueWithLimit(_historyUncalibratedGaze, uncalibratedData);
-
-        _isHistoryUncalibratedAverageCalculated = false;
-        _isHistoryCalibratedAverageCalculated = false;
     }
 
-    public EyeTrackingData GetAverageHistoryCalibratedGaze()
+    public void UpdateAverageHistoryCalibratedGaze()
     {
-        if (_isHistoryCalibratedAverageCalculated) return _averageCalibratedGaze;
-
-        _averageCalibratedGaze = EyeTrackingDataUtils.Average(_historyCalibratedGaze);
-        _isHistoryCalibratedAverageCalculated = true;
-        return _averageCalibratedGaze;
+        LastAverageCalibratedGaze = EyeTrackingDataUtils.Average(_historyCalibratedGaze);
     }
 
-    public EyeTrackingData GetAverageHistoryUncalibratedGaze()
+    public void UpdateAverageHistoryUncalibratedGaze()
     {
-        if (_isHistoryUncalibratedAverageCalculated) return _averageUncalibratedGaze;
-
-        _averageUncalibratedGaze = EyeTrackingDataUtils.Average(_historyUncalibratedGaze);
-        _isHistoryUncalibratedAverageCalculated = true;
-        return _averageUncalibratedGaze;
+        LastAverageUncalibratedGaze = EyeTrackingDataUtils.Average(_historyUncalibratedGaze);
     }
 
     private void EnqueueWithLimit(Queue<EyeTrackingData> queue, EyeTrackingData data)

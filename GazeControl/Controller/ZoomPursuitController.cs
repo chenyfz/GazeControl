@@ -14,13 +14,11 @@ public class ZoomPursuitController : GazeController
     {
         Idle,
         Holding,
-        Magnify,
+        Magnify
     }
     
     private readonly GazeDataManager _gazeData = new(8);
-    private EyeTrackingData _correctedGaze;
     private ZoomPursuitState _state = ZoomPursuitState.Idle;
-
 
     protected override void OnEyeTrackingUpdate(EyeTrackingData data)
     {
@@ -29,49 +27,56 @@ public class ZoomPursuitController : GazeController
                 out var calibrated,
                 out var uncalibrated)) return;
 
+        _gazeData.UpdateGazeData(calibrated, uncalibrated);
+        
         switch (_state)
         {
             case ZoomPursuitState.Idle:
-                HandleIdleState(calibrated, uncalibrated);
+                HandleIdleState();
                 break;
             case ZoomPursuitState.Holding:
-                HandleHoldingState(calibrated, uncalibrated);
+                HandleHoldingState();
                 break;
             case ZoomPursuitState.Magnify:
-                HandleMagnifyingState(calibrated, uncalibrated);
+                HandleMagnifyState();
                 break;
             default:
                 throw new ArgumentOutOfRangeException();
         }
     }
 
-    private void HandleIdleState(EyeTrackingData calibrated, EyeTrackingData uncalibrated)
-    {
-        _gazeData.UpdateGazeData(calibrated, uncalibrated);
-        _gazeData.PushGazeDataToHistory(calibrated, uncalibrated);
-    }
+    private void HandleIdleState() { }
 
-    private void HandleHoldingState(EyeTrackingData calibrated, EyeTrackingData uncalibrated)
+    private void HandleHoldingState()
     {
-        _gazeData.UpdateGazeData(calibrated, uncalibrated);
-        _gazeData.PushGazeDataToHistory(calibrated, uncalibrated);
         WindowsMouseHelper.MoveCursor(_gazeData.CalibratedGaze.PhysicalX, _gazeData.CalibratedGaze.PhysicalY);
     }
 
-    private void HandleMagnifyingState(EyeTrackingData calibrated, EyeTrackingData uncalibrated)
+    private void HandleMagnifyState()
     {
-        _gazeData.UpdateGazeData(calibrated, uncalibrated);
-        var averageCalibrated = _gazeData.GetAverageHistoryCalibratedGaze();
+        var averageCalibrated = _gazeData.LastAverageCalibratedGaze;
 
-        var zoomLevel = ZoomManager.ZoomLevel > 1.1 ? ZoomManager.ZoomLevel : GlobalConfig.ZoomFactor;
-
-        _correctedGaze = EyeTrackingDataUtils.ShiftByPercentage(
+        var zoomLevel = ZoomManager.ZoomLevel;
+        var baseGaze = EyeTrackingDataUtils.ShiftByPhysicalPixels(_gazeData.CalibratedGaze,
+            ZoomManager.HistoryCorrectionPhysicalX,
+            ZoomManager.HistoryCorrectionPhysicalY);
+        
+        ZoomManager.CurrentCorrectionPhysicalX = 
+            (int)((baseGaze.PhysicalX - ZoomManager.ZoomFixatePhysicalX)
+                  / (zoomLevel / ZoomManager.ZoomLevelBeforeMagnification - 1)
+                  / zoomLevel);
+        ZoomManager.CurrentCorrectionPhysicalY = 
+            (int)((baseGaze.PhysicalY - ZoomManager.ZoomFixatePhysicalY)
+                  / (zoomLevel / ZoomManager.ZoomLevelBeforeMagnification - 1)
+                  / zoomLevel);
+        
+        ZoomManager.CorrectedGazePoint = EyeTrackingDataUtils.ShiftByPhysicalPixels(
             averageCalibrated,
-            (_gazeData.CalibratedGaze.PercentageX - averageCalibrated.PercentageX) / (zoomLevel - 1),
-            (_gazeData.CalibratedGaze.PercentageY - averageCalibrated.PercentageY) / (zoomLevel - 1)
+            ZoomManager.CurrentCorrectionPhysicalX + ZoomManager.HistoryCorrectionPhysicalX,
+            ZoomManager.CurrentCorrectionPhysicalY + ZoomManager.HistoryCorrectionPhysicalY
         );
 
-        WindowsMouseHelper.MoveCursor(_correctedGaze.PhysicalX, _correctedGaze.PhysicalY);
+        WindowsMouseHelper.MoveCursor(ZoomManager.CorrectedGazePoint.PhysicalX, ZoomManager.CorrectedGazePoint.PhysicalY);
     }
 
 
@@ -102,8 +107,21 @@ public class ZoomPursuitController : GazeController
     protected override void OnLongPressDown()
     {
         base.OnLongPressDown();
+        ClearCorrection();
         
-        Magnify();
+        _gazeData.UpdateAverageHistoryCalibratedGaze();
+        _gazeData.UpdateAverageHistoryUncalibratedGaze();
+        
+        var zoomFixateTarget = _gazeData.LastAverageCalibratedGaze;
+        
+        _ = WindowsMagnificationHelper.Magnify(
+            1f,
+            GlobalConfig.InitialZoomFactor,
+            zoomFixateTarget.PhysicalX,
+            zoomFixateTarget.PhysicalY,
+            zoomFixateTarget.PhysicalX,
+            zoomFixateTarget.PhysicalY
+        );
         _state = ZoomPursuitState.Magnify;
     }
 
@@ -114,34 +132,54 @@ public class ZoomPursuitController : GazeController
         WindowsMouseHelper.MouseLeftDown();
         WindowsMouseHelper.MouseLeftUp();
 
-        if (Math.Abs(ZoomManager.ZoomLevel - GlobalConfig.ZoomFactor) < 0.01f)
+        if (ZoomManager.ZoomLevel > 1f)
         {
             EyeTrackingDataSource.Instance.Calibrator.AddCalibrationData(
-                _gazeData.GetAverageHistoryUncalibratedGaze(), 
-                _correctedGaze);
+                _gazeData.LastAverageUncalibratedGaze, 
+                ZoomManager.CorrectedGazePoint);
         }
         _state = KeyboardShortcutManager.IsModifierPressed ? ZoomPursuitState.Holding : ZoomPursuitState.Idle;
         MagnifyRecover();
+        
+        ClearCorrection();
+
+        ZoomManager.CorrectedGazePoint = new EyeTrackingData();
     }
 
     protected override void OnLongPressHolding()
     {
         base.OnLongPressHolding();
+
+        _gazeData.LastCorrectedGaze = ZoomManager.CorrectedGazePoint;
+        
+        ZoomManager.HistoryCorrectionPhysicalX += ZoomManager.CurrentCorrectionPhysicalX;
+        ZoomManager.HistoryCorrectionPhysicalY += ZoomManager.CurrentCorrectionPhysicalY;
+
+        ZoomManager.CurrentCorrectionPhysicalX = 0;
+        ZoomManager.CurrentCorrectionPhysicalY = 0;
+        
+        _gazeData.UpdateAverageHistoryCalibratedGaze();
+        
+        _ = WindowsMagnificationHelper.Magnify(
+            ZoomManager.ZoomLevel,
+            ZoomManager.ZoomLevel + GlobalConfig.ZoomFactorSteps,
+            ZoomManager.ZoomFixatePhysicalX,
+            ZoomManager.ZoomFixatePhysicalY,
+            ZoomManager.CorrectedGazePoint.PhysicalX,
+            ZoomManager.CorrectedGazePoint.PhysicalY
+        );
     }
-
-    private void Magnify()
-    {
-        var zoomCenterTarget = _gazeData.GetAverageHistoryCalibratedGaze();
-
-        ZoomManager.ZoomCenterPhysicalX = zoomCenterTarget.PhysicalX;
-        ZoomManager.ZoomCenterPhysicalY = zoomCenterTarget.PhysicalY;
-
-        _ = WindowsMagnificationHelper.Magnify(GlobalConfig.ZoomFactor, ZoomManager.ZoomCenterPhysicalX,
-            ZoomManager.ZoomCenterPhysicalY);
-    }
-
+    
     private void MagnifyRecover()
     {
         _ = WindowsMagnificationHelper.Recover();
+    }
+
+    private void ClearCorrection()
+    {
+        ZoomManager.HistoryCorrectionPhysicalX = 0;
+        ZoomManager.HistoryCorrectionPhysicalY = 0;
+        ZoomManager.CurrentCorrectionPhysicalX = 0;
+        ZoomManager.CurrentCorrectionPhysicalY = 0;
     }
 }

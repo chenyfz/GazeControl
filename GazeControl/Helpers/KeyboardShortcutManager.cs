@@ -8,7 +8,7 @@ namespace GazeControl.Helpers;
 public static class KeyboardShortcutManager
 {
     private const int LongPressThresholdMs = 128;
-    private const int LongPressHoldingEventThresholdMs = 1000;
+    private const int LongPressHoldingEventThresholdMs = 3000;
 
     private static Timer? _longPressTimer;
     private static Timer? _longPressHoldingEventTime;
@@ -97,8 +97,8 @@ public static class KeyboardShortcutManager
 
     private static bool HandleKeyEvent(int vkCode, IntPtr wParam, KBDLLHOOKSTRUCT kbdStruct)
     {
-        var isKeyDown = wParam == WM_KEYDOWN || wParam == WM_SYSKEYDOWN;
-        var isKeyUp = wParam == WM_KEYUP || wParam == WM_SYSKEYUP;
+        var isKeyDown = wParam is WM_KEYDOWN or WM_SYSKEYDOWN;
+        var isKeyUp = wParam is WM_KEYUP or WM_SYSKEYUP;
         var wasModifierPressed = IsModifierPressed;
         var wasSpacePressed = IsSpacePressed;
         var blockEvent = false;
@@ -165,28 +165,22 @@ public static class KeyboardShortcutManager
         }
         else
         {
-            if (IsModifierPressed)
-            {
-                blockEvent = true;
+            if (!IsModifierPressed) return blockEvent;
+            blockEvent = true;
 
-                if (isKeyDown)
-                {
-                    if (!_isOtherKeyDown || _lastKeyPressed != vkCode)
-                    {
-                        _isOtherKeyDown = true;
-                        _lastKeyPressed = vkCode;
-                        ModifiedKeyDown?.Invoke(vkCode);
-                    }
-                }
-                else if (isKeyUp)
-                {
-                    if (_lastKeyPressed == vkCode)
-                    {
-                        _isOtherKeyDown = false;
-                        _lastKeyPressed = 0;
-                        ModifiedKeyUp?.Invoke(vkCode);
-                    }
-                }
+            if (isKeyDown)
+            {
+                if (_isOtherKeyDown && _lastKeyPressed == vkCode) return blockEvent;
+                _isOtherKeyDown = true;
+                _lastKeyPressed = vkCode;
+                ModifiedKeyDown?.Invoke(vkCode);
+            }
+            else if (isKeyUp)
+            {
+                if (_lastKeyPressed != vkCode) return blockEvent;
+                _isOtherKeyDown = false;
+                _lastKeyPressed = 0;
+                ModifiedKeyUp?.Invoke(vkCode);
             }
         }
 
