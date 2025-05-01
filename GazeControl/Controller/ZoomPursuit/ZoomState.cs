@@ -4,8 +4,8 @@ public abstract class ZoomState
 {
     // Expose this as static for gaze visualization.
     public static ScreenPoint RenderPointDuringZoom = ScreenPoint.Zero();
-    public static float ZoomLevel { get; set; } = 1;
-    public static float ZoomLevelBeforeMagnification { get; set; } = 1;
+    public static float CurrentZoomLevel { get; set; } = 1;
+    public static float ZoomLevelBeforeMagnifying { get; set; } = 1;
     public static ScreenPoint ZoomFixationPoint { get; set; } = ScreenPoint.Zero();
     public static ScreenPoint ZoomOffset { get; set; } = ScreenPoint.Zero();
 }

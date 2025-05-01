@@ -31,7 +31,7 @@
             <TextBlock Text="Initial Zoom Factor:" VerticalAlignment="Center" Margin="0,0,5,0" />
             <TextBox x:Name="ZoomFactorInput"
                      Width="50"
-                     Text="2"
+                     Text="1.5"
                      TextChanged="OnZoomFactorChanged"
                      VerticalContentAlignment="Center" />
         </StackPanel>
@@ -41,7 +41,7 @@
             <TextBox x:Name="ZoomFactorStepInput"
                      Width="50"
                      Text="1"
-                     TextChanged="OnZoomFactorChanged"
+                     TextChanged="OnZoomFactorStepChanged"
                      VerticalContentAlignment="Center" />
         </StackPanel>
 

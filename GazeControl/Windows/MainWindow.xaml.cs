@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using System.Globalization;
+using System.Windows;
 using System.Windows.Controls;
 using GazeControl.Config;
 using GazeControl.Controller;
@@ -18,10 +19,18 @@ public partial class MainWindow : Window
         InitializeComponent();
         InitializeGazeControl();
 
+        var inputText = ZoomFactorInput.Text.Replace(',', '.'); // 将逗号替换为小数点
         GlobalConfig.InitialZoomFactor =
-            float.TryParse(ZoomFactorInput.Text, out var initialFactor) ? initialFactor : 2f;
+            float.TryParse(inputText, NumberStyles.Float, CultureInfo.InvariantCulture, out var initialFactor)
+                ? initialFactor
+                : 1.5f;
+
         GlobalConfig.EnableCompensation = CompensationToggle.IsChecked == true;
-        GlobalConfig.ZoomFactorSteps = float.TryParse(ZoomFactorStepInput.Text, out var step) ? step : 1f;
+        GlobalConfig.ZoomFactorSteps =
+            float.TryParse(ZoomFactorStepInput.Text.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture,
+                out var step)
+                ? step
+                : 0.5f;
     }
 
     private void InitializeGazeControl()
@@ -72,7 +81,16 @@ public partial class MainWindow : Window
 
     private void OnZoomFactorChanged(object sender, TextChangedEventArgs e)
     {
-        if (int.TryParse(ZoomFactorInput.Text, out var factor) && factor > 0) GlobalConfig.InitialZoomFactor = factor;
+        var inputText = ZoomFactorInput.Text.Replace(',', '.');
+        if (float.TryParse(inputText, NumberStyles.Float, CultureInfo.InvariantCulture, out var factor) && factor > 0)
+            GlobalConfig.InitialZoomFactor = factor;
+    }
+
+    private void OnZoomFactorStepChanged(object sender, TextChangedEventArgs e)
+    {
+        var inputText = ZoomFactorInput.Text.Replace(',', '.');
+        if (float.TryParse(inputText, NumberStyles.Float, CultureInfo.InvariantCulture, out var factor) && factor > 0)
+            GlobalConfig.ZoomFactorSteps = factor;
     }
 
     private void OnCompensationToggled(object sender, RoutedEventArgs e)

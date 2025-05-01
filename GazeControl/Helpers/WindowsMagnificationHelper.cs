@@ -12,16 +12,16 @@ public abstract class WindowsMagnificationHelper
     private static bool _isInit;
 
     public static async Task Magnify(float startZoom, float targetZoom,
-        ScreenPoint startFixation, ScreenPoint targetFixation,
+        ScreenPoint startOffset, ScreenPoint targetFixation,
         Func<float, float>? easingFunction = null)
     {
         _cts?.Cancel();
         _cts = new CancellationTokenSource();
         var token = _cts.Token;
 
-        var duration = (int)(Math.Max(1, targetZoom - ZoomState.ZoomLevel) * 300);
+        var duration = (int)(Math.Max(1, targetZoom - ZoomState.CurrentZoomLevel) * 200);
 
-        await AnimateZoom(startZoom, targetZoom, duration, startFixation, targetFixation,
+        await AnimateZoom(startZoom, targetZoom, duration, startOffset, targetFixation,
             token, easingFunction).ConfigureAwait(false);
     }
 
@@ -31,10 +31,10 @@ public abstract class WindowsMagnificationHelper
         _cts = new CancellationTokenSource();
         var token = _cts.Token;
 
-        var startZoom = ZoomState.ZoomLevel;
+        var startZoom = ZoomState.CurrentZoomLevel;
 
-        var duration = (int)(Math.Max(1, GlobalConfig.InitialZoomFactor) * 150);
-        var completed = await AnimateZoom(startZoom, 1f, duration, ZoomState.ZoomFixationPoint,
+        var duration = (int)(Math.Max(1, GlobalConfig.InitialZoomFactor) * 100);
+        var completed = await AnimateZoom(startZoom, 1f, duration, ZoomState.ZoomOffset,
             ZoomState.ZoomFixationPoint, token, easingFunction).ConfigureAwait(false);
         if (completed || token.IsCancellationRequested)
         {
@@ -47,7 +47,7 @@ public abstract class WindowsMagnificationHelper
         float startZoom,
         float targetZoom,
         int duration,
-        ScreenPoint startFixation,
+        ScreenPoint startOffset,
         ScreenPoint targetFixation,
         CancellationToken token,
         Func<float, float>? easingFunction = null)
@@ -65,9 +65,9 @@ public abstract class WindowsMagnificationHelper
         easingFunction ??= AnimationUtils.Linear;
         var steps = Math.Max(1, duration / FrameDelay);
 
-        ZoomState.ZoomLevelBeforeMagnification = startZoom;
+        ZoomState.ZoomLevelBeforeMagnifying = startZoom;
 
-        var delta = targetFixation - startFixation;
+        var delta = targetFixation - startOffset;
 
         for (var i = 0; i <= steps; i++)
         {
@@ -77,11 +77,11 @@ public abstract class WindowsMagnificationHelper
             var t = i / (float)steps;
             var ease = easingFunction(t);
             var zoom = startZoom + (targetZoom - startZoom) * ease;
-            ZoomState.ZoomLevel = zoom;
+            ZoomState.CurrentZoomLevel = zoom;
 
             var newZoomOffset = delta - delta / (zoom / startZoom);
 
-            ZoomState.ZoomOffset = startFixation + newZoomOffset;
+            ZoomState.ZoomOffset = startOffset + newZoomOffset;
 
             MagSetFullscreenTransform(zoom, ZoomState.ZoomOffset.PhysicalX, ZoomState.ZoomOffset.PhysicalY);
 
