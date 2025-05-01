@@ -28,10 +28,10 @@ public static class KeyConsts
     // public const int X = 0x58;
     // public const int Y = 0x59;
     // public const int Z = 0x5A;
-    
+
     public const int VK_NONAME = 0xFC;
     public const int VK_SPACE = 0x20;
-    
+
     // public const int F1 = 0x70;
     // public const int F2 = 0x71;
     // public const int F3 = 0x72;

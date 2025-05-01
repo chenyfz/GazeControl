@@ -1,5 +1,4 @@
-﻿using GazeControl.EyeTrackingProvider;
-using GazeControl.Utils;
+﻿using GazeControl.Utils;
 
 namespace GazeControl.Filter;
 

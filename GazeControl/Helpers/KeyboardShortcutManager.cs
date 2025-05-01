@@ -12,11 +12,11 @@ public static class KeyboardShortcutManager
 
     private static Timer? _longPressTimer;
     private static Timer? _longPressHoldingEventTime;
-    public static bool IsModifierPressed { get; private set; }
-    public static bool IsSpacePressed { get; private set; }
     private static bool _isLongPressActive;
     private static int _lastKeyPressed;
     private static bool _isOtherKeyDown;
+    public static bool IsModifierPressed { get; private set; }
+    public static bool IsSpacePressed { get; private set; }
 
     public static event Action? ModifiersDown;
     public static event Action? ModifiersUp;
@@ -34,7 +34,7 @@ public static class KeyboardShortcutManager
 
         _longPressHoldingEventTime = new Timer(LongPressHoldingEventThresholdMs) { AutoReset = false };
         _longPressHoldingEventTime.Elapsed += OnLongPressHoldingThresholdReached;
-        
+
         ResetState();
         WindowsHookHelper.Start(HandleKeyEvent);
     }
@@ -80,7 +80,7 @@ public static class KeyboardShortcutManager
     private static void OnLongPressThresholdReached(object? sender, ElapsedEventArgs e)
     {
         if (!IsModifierPressed || !IsSpacePressed || _isLongPressActive) return;
-        
+
         _isLongPressActive = true;
         LongPressDown?.Invoke();
         _longPressHoldingEventTime?.Stop();
@@ -90,7 +90,7 @@ public static class KeyboardShortcutManager
     private static void OnLongPressHoldingThresholdReached(object? sender, ElapsedEventArgs e)
     {
         if (!IsModifierPressed || !IsSpacePressed || !_isLongPressActive) return;
-        
+
         LongPressHolding?.Invoke();
         _longPressHoldingEventTime?.Start();
     }
@@ -115,7 +115,7 @@ public static class KeyboardShortcutManager
             else if (isKeyUp && wasModifierPressed)
             {
                 ResetTimer();
-                
+
                 if (_isLongPressActive)
                 {
                     LongPressUp?.Invoke();
@@ -157,10 +157,7 @@ public static class KeyboardShortcutManager
             else
             {
                 IsSpacePressed = isKeyDown;
-                if (isKeyUp && wasSpacePressed)
-                {
-                    ResetTimer();
-                }
+                if (isKeyUp && wasSpacePressed) ResetTimer();
             }
         }
         else

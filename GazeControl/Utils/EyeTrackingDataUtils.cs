@@ -1,7 +1,4 @@
-﻿using GazeControl.EyeTrackingProvider;
-using GazeControl.Screen;
-
-namespace GazeControl.Utils;
+﻿namespace GazeControl.Utils;
 
 public static class EyeTrackingDataUtils
 {

@@ -18,7 +18,8 @@ public partial class MainWindow : Window
         InitializeComponent();
         InitializeGazeControl();
 
-        GlobalConfig.InitialZoomFactor = float.TryParse(ZoomFactorInput.Text, out var initialFactor) ? initialFactor : 2f;
+        GlobalConfig.InitialZoomFactor =
+            float.TryParse(ZoomFactorInput.Text, out var initialFactor) ? initialFactor : 2f;
         GlobalConfig.EnableCompensation = CompensationToggle.IsChecked == true;
         GlobalConfig.ZoomFactorSteps = float.TryParse(ZoomFactorStepInput.Text, out var step) ? step : 1f;
     }

@@ -1,6 +1,4 @@
-﻿using GazeControl.EyeTrackingProvider;
-
-namespace GazeControl.Calibration;
+﻿namespace GazeControl.Calibration;
 
 public interface ICalibrator
 {

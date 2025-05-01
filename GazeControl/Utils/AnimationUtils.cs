@@ -6,7 +6,7 @@ public static class AnimationUtils
     {
         return 1 - (float)Math.Pow(1 - t, 3);
     }
-    
+
     public static float Linear(float t)
     {
         return t;

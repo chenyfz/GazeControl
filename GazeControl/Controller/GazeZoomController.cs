@@ -4,26 +4,18 @@ namespace GazeControl.Controller;
 
 public class GazeZoomController : GazeController
 {
-    public override string ControllerName { get; set; } = "Gaze Zoom Controller";
-
-    private enum GazeZoomState
-    {
-        Idle, 
-        Holding,
-        Magnified
-    }
-    
     private readonly GazeDataManager _gazeData = new(8);
     private GazeZoomState _state = GazeZoomState.Idle;
+    public override string ControllerName { get; set; } = "Gaze Zoom Controller";
 
     protected override void OnEyeTrackingUpdate(ScreenPoint data)
     {
         base.OnEyeTrackingUpdate(data);
-        
+
         if (!EyeTrackingDataSource.Instance.TryGetStableGazePoint(
                 out var calibrated,
                 out var uncalibrated)) return;
-        
+
         switch (_state)
         {
             case GazeZoomState.Idle:
@@ -54,16 +46,23 @@ public class GazeZoomController : GazeController
     {
         throw new NotImplementedException();
     }
-    
+
     protected override void OnModifiersDown()
     {
         _state = GazeZoomState.Holding;
         App.ShowGazeVisualization = true;
     }
-    
+
     protected override void OnModifiersUp()
     {
         _state = GazeZoomState.Idle;
         App.ShowGazeVisualization = false;
+    }
+
+    private enum GazeZoomState
+    {
+        Idle,
+        Holding,
+        Magnified
     }
 }
