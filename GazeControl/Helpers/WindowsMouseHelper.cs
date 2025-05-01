@@ -12,16 +12,15 @@ public static class WindowsMouseHelper
     private static extern uint SendInput(uint nInputs, INPUT[] pInputs, int cbSize);
 
     [DllImport("user32.dll")]
-    private static extern bool SetCursorPos(int X, int Y);
+    private static extern bool SetCursorPos(int x, int y);
 
-    public static void MoveCursor(int physicalX, int physicalY)
+    public static void MoveCursor(ScreenPoint screenPoint)
     {
-        SetCursorPos(physicalX, physicalY);
+        SetCursorPos(screenPoint.PhysicalX, screenPoint.PhysicalY);
     }
 
-    public static void MoveCursorAndClick(int physicalX, int physicalY)
+    public static void Click()
     {
-        MoveCursor(physicalX, physicalY);
         MouseLeftDown();
         MouseLeftUp();
     }
