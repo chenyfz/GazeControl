@@ -26,7 +26,7 @@ public class EyeTrackingDataUtils
         var screenInfo = ScreenInfoManager.Instance.CurrentScreenInfo;
         return new EyeTrackingData
         {
-            Timestamp = new DateTime(),
+            Timestamp = DateTime.Now,
             PercentageX = xPercentage,
             PercentageY = yPercentage,
             LogicalX = (int)Math.Round(xPercentage * screenInfo.logicalScreenWidth),
@@ -81,13 +81,7 @@ public class EyeTrackingDataUtils
             PhysicalY = (int)(data.PhysicalY * scale)
         };
     }
-
-    public static int GetLogicalByPhysical(int logical)
-    {
-        var screenInfo = ScreenInfoManager.Instance.CurrentScreenInfo;
-        return (int) screenInfo.dpiScalingFactor * logical;
-    }
-
+    
     public static EyeTrackingData Average(IEnumerable<EyeTrackingData> data)
     {
         var eyeData = data.ToList();

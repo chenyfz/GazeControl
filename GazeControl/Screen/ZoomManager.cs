@@ -19,4 +19,6 @@ public abstract class ZoomManager
     public static int HistoryCorrectionPhysicalY{ get; set; }
     
     public static EyeTrackingData CorrectedGazePoint { get; set; }
+    
+    public static EyeTrackingData CurrentZoomGaze { get; set; }
 }

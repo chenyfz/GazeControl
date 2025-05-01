@@ -7,13 +7,10 @@ public class GazeDataManager(int maxCount)
 {
     private readonly Queue<EyeTrackingData> _historyCalibratedGaze = new();
     private readonly Queue<EyeTrackingData> _historyUncalibratedGaze = new();
-    private readonly Queue<EyeTrackingData> _historyCorrectedGaze = new();
     
     public EyeTrackingData LastAverageCalibratedGaze;
     public EyeTrackingData LastAverageUncalibratedGaze;
-
-    public EyeTrackingData LastCorrectedGaze = new();
-
+    
     public EyeTrackingData CalibratedGaze;
     public EyeTrackingData UncalibratedGaze;
 

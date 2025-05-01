@@ -49,21 +49,16 @@ public abstract class WindowsMagnificationHelper
         float startZoom,
         float targetZoom,
         int duration,
-        int startXFixate,
-        int startYFixate,
+        int startXOffset,
+        int startYOffset,
         int targetXFixate,
         int targetYFixate,
         CancellationToken token,
         Func<float, float>? easingFunction = null)
     {
-        if (Math.Abs(targetZoom - startZoom) < 0.001f)
-            return true;
+        if (Math.Abs(targetZoom - startZoom) < 0.001f) return true;
 
-        if (!_isInit)
-        {
-            MagInitialize();
-            _isInit = true;
-        }
+        if (!_isInit) { MagInitialize(); _isInit = true; }
 
         ZoomManager.ZoomFixatePhysicalX = targetXFixate;
         ZoomManager.ZoomFixatePhysicalY = targetYFixate;
@@ -72,6 +67,10 @@ public abstract class WindowsMagnificationHelper
         var steps = Math.Max(1, duration / FrameDelay);
 
         ZoomManager.ZoomLevelBeforeMagnification = startZoom;
+
+        var x = targetXFixate - startXOffset;
+        var y = targetYFixate - startYOffset;
+        
         for (var i = 0; i <= steps; i++)
         {
             if (token.IsCancellationRequested)
@@ -81,18 +80,12 @@ public abstract class WindowsMagnificationHelper
             var ease = easingFunction(t);
             var zoom = startZoom + (targetZoom - startZoom) * ease;
             ZoomManager.ZoomLevel = zoom;
-
-            var startZoomOffsetX = startXFixate - startXFixate / startZoom;
-            var startZoomOffsetY = startYFixate - startYFixate / startZoom;
-
-            var x = targetXFixate - startZoomOffsetX;
-            var y = targetYFixate - startZoomOffsetY;
-
+            
             var newZoomOffsetX = x - x / (zoom / startZoom);
             var newZoomOffsetY = y - y / (zoom / startZoom);
 
-            ZoomManager.ZoomOffsetX = (int)(startZoomOffsetX + newZoomOffsetX);
-            ZoomManager.ZoomOffsetY = (int)(startZoomOffsetY + newZoomOffsetY);
+            ZoomManager.ZoomOffsetX = (int)(startXOffset + newZoomOffsetX);
+            ZoomManager.ZoomOffsetY = (int)(startYOffset + newZoomOffsetY);
             
             MagSetFullscreenTransform(zoom, ZoomManager.ZoomOffsetX, ZoomManager.ZoomOffsetY);
 
