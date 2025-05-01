@@ -10,7 +10,7 @@ public class PolynomialMappingCalibrator : ICalibrator
     private const int GridCols = 5;
     private const int GridRows = 3;
 
-    private readonly Dictionary<(int, int), (EyeTrackingData estimated, EyeTrackingData actual)> _gridData = new();
+    private readonly Dictionary<(int, int), (ScreenPoint estimated, ScreenPoint actual)> _gridData = new();
     private Vector<double>? _polynomialParams;
 
     public PolynomialMappingCalibrator()
@@ -19,7 +19,7 @@ public class PolynomialMappingCalibrator : ICalibrator
         FitPolynomialModel();
     }
 
-    public void AddCalibrationData(EyeTrackingData estimatedPoint, EyeTrackingData actualPoint)
+    public void AddCalibrationData(ScreenPoint estimatedPoint, ScreenPoint actualPoint)
     {
         var (closestKey, _) = GetClosestGridKey(estimatedPoint.PercentageX, estimatedPoint.PercentageY);
 
@@ -37,7 +37,7 @@ public class PolynomialMappingCalibrator : ICalibrator
         FitPolynomialModel();
     }
 
-    public EyeTrackingData GetCalibratedGaze(EyeTrackingData point)
+    public ScreenPoint GetCalibratedGaze(ScreenPoint point)
     {
         if (_polynomialParams is not { Count: 12 })
             return point;
@@ -54,8 +54,7 @@ public class PolynomialMappingCalibrator : ICalibrator
         var calibratedY = _polynomialParams[6] + _polynomialParams[7] * x + _polynomialParams[8] * y
                           + _polynomialParams[9] * x2 + _polynomialParams[10] * xy + _polynomialParams[11] * y2;
 
-        return EyeTrackingDataUtils.ShiftByPercentage(point,
-            (float)(calibratedX - x), (float)(calibratedY - y));
+        return point + ScreenPoint.FromPercentage((float)(calibratedX - x), (float)(calibratedY - y));
     }
 
     private ((int, int)? key, double distance) GetClosestGridKey(double x, double y)
@@ -148,11 +147,7 @@ public class PolynomialMappingCalibrator : ICalibrator
             var x = (float)i / (GridCols - 1);
             var y = (float)j / (GridRows - 1);
 
-            var basePoint = new EyeTrackingData
-            {
-                PercentageX = x,
-                PercentageY = y
-            };
+            var basePoint = ScreenPoint.FromPercentage(x, y);
 
             _gridData[(i, j)] = (basePoint, basePoint);
         }

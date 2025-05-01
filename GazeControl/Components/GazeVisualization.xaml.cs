@@ -54,7 +54,7 @@ namespace GazeControl.Components
                 return;
             }
             
-            var renderGaze = Math.Abs(ZoomManager.ZoomLevel - 1) > 0.001f ? ZoomManager.CorrectedGazePoint : gaze;
+            var renderGaze = Math.Abs(ZoomManager.ZoomLevel - 1) > 0.001f ? ZoomManager.CorrectedScreenPointPoint : gaze;
                 
             GazeEllipse.Visibility = Visibility.Visible;
             CenterPoint.Visibility = Visibility.Visible;

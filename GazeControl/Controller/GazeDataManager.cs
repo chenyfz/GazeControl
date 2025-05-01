@@ -5,19 +5,19 @@ namespace GazeControl.Controller;
 
 public class GazeDataManager(int maxCount)
 {
-    private readonly Queue<EyeTrackingData> _historyCalibratedGaze = new();
-    private readonly Queue<EyeTrackingData> _historyUncalibratedGaze = new();
+    private readonly Queue<ScreenPoint> _historyCalibratedGaze = new();
+    private readonly Queue<ScreenPoint> _historyUncalibratedGaze = new();
     
-    public EyeTrackingData LastAverageCalibratedGaze;
-    public EyeTrackingData LastAverageUncalibratedGaze;
+    public ScreenPoint LastAverageCalibratedScreenPoint;
+    public ScreenPoint LastAverageUncalibratedScreenPoint;
     
-    public EyeTrackingData CalibratedGaze;
-    public EyeTrackingData UncalibratedGaze;
+    public ScreenPoint CalibratedScreenPoint;
+    public ScreenPoint UncalibratedScreenPoint;
 
-    public void UpdateGazeData(EyeTrackingData calibratedData, EyeTrackingData uncalibratedData)
+    public void UpdateGazeData(ScreenPoint calibratedData, ScreenPoint uncalibratedData)
     {
-        CalibratedGaze = calibratedData;
-        UncalibratedGaze = uncalibratedData;
+        CalibratedScreenPoint = calibratedData;
+        UncalibratedScreenPoint = uncalibratedData;
         
         EnqueueWithLimit(_historyCalibratedGaze, calibratedData);
         EnqueueWithLimit(_historyUncalibratedGaze, uncalibratedData);
@@ -25,15 +25,15 @@ public class GazeDataManager(int maxCount)
 
     public void UpdateAverageHistoryCalibratedGaze()
     {
-        LastAverageCalibratedGaze = EyeTrackingDataUtils.Average(_historyCalibratedGaze);
+        LastAverageCalibratedScreenPoint = EyeTrackingDataUtils.Average(_historyCalibratedGaze);
     }
 
     public void UpdateAverageHistoryUncalibratedGaze()
     {
-        LastAverageUncalibratedGaze = EyeTrackingDataUtils.Average(_historyUncalibratedGaze);
+        LastAverageUncalibratedScreenPoint = EyeTrackingDataUtils.Average(_historyUncalibratedGaze);
     }
 
-    private void EnqueueWithLimit(Queue<EyeTrackingData> queue, EyeTrackingData data)
+    private void EnqueueWithLimit(Queue<ScreenPoint> queue, ScreenPoint data)
     {
         if (queue.Count >= maxCount)
             queue.Dequeue();

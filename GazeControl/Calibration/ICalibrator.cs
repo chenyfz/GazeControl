@@ -4,7 +4,7 @@ namespace GazeControl.Calibration;
 
 public interface ICalibrator
 {
-    public void AddCalibrationData(EyeTrackingData estimatedPoint, EyeTrackingData actualPoint);
+    public void AddCalibrationData(ScreenPoint estimatedPoint, ScreenPoint actualPoint);
     public void Reset();
-    public EyeTrackingData GetCalibratedGaze(EyeTrackingData point);
+    public ScreenPoint GetCalibratedGaze(ScreenPoint point);
 }

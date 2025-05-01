@@ -16,7 +16,7 @@ public class TobiiEyeTracker5Provider : IEyeTrackingProvider
         ScreenInfoManager.Instance.OnScreenInfoChanged += InitTobiiGameIntegrationApi;
     }
 
-    public event Action<EyeTrackingData>? EyeTrackingUpdate;
+    public event Action<ScreenPoint>? EyeTrackingUpdate;
 
     public void Start()
     {
@@ -30,22 +30,8 @@ public class TobiiEyeTracker5Provider : IEyeTrackingProvider
             {
                 await Task.Delay(PollingInterval, token);
                 TobiiGameIntegrationApi.Update();
-
                 if (!TobiiGameIntegrationApi.TryGetLatestGazePoint(out var latestGazePoint)) continue;
-
-                var data = new EyeTrackingData
-                {
-                    Timestamp = DateTime.Now,
-                    // (-1, 1) -> (0, 1), related to left top corner
-                    PercentageX = (latestGazePoint.X + 1) / 2,
-                    PercentageY = (-latestGazePoint.Y + 1) / 2,
-                    // (-1, 1) -> (0, width or height)
-                    LogicalX = (int)Math.Round(_screenInfo.logicalScreenWidth * (latestGazePoint.X + 1) / 2),
-                    LogicalY = (int)Math.Round(_screenInfo.logicalScreenHeight * (-latestGazePoint.Y + 1) / 2),
-                    PhysicalX = (int)Math.Round(_screenInfo.physicalScreenWidth * (latestGazePoint.X + 1) / 2),
-                    PhysicalY = (int)Math.Round(_screenInfo.physicalScreenHeight * (-latestGazePoint.Y + 1) / 2)
-                };
-
+                var data = ScreenPoint.FromPercentage((latestGazePoint.X + 1) / 2, (-latestGazePoint.Y + 1) / 2);
                 EyeTrackingUpdate?.Invoke(data);
             }
         }, token);

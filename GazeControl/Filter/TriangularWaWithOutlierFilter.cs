@@ -7,16 +7,16 @@ public abstract class TriangularWaWithOutlierFilter : IFilter
     private const int WindowSize = 18;
     private const double SaccadeThreshold = 65;
 
-    public static EyeTrackingData Filter(List<EyeTrackingData> recentData)
+    public static ScreenPoint Filter(List<ScreenPoint> recentData)
     {
         var data = recentData.Count > WindowSize
             ? recentData.GetRange(recentData.Count - WindowSize, WindowSize)
-            : new List<EyeTrackingData>(recentData);
+            : [..recentData];
 
         var n = data.Count;
-        if (n < 3) return new EyeTrackingData();
+        if (n < 3) return ScreenPoint.FromPercentage(0f, 0f);
 
-        var filteredPoints = new List<(EyeTrackingData point, int weight)>();
+        var filteredPoints = new List<(ScreenPoint point, int weight)>();
         var weight = n;
 
         for (var i = 1; i < n - 1; i++)
@@ -40,21 +40,15 @@ public abstract class TriangularWaWithOutlierFilter : IFilter
         }
 
         double totalWeight = filteredPoints.Sum(p => p.weight);
-        if (totalWeight == 0) return new EyeTrackingData();
+        if (totalWeight == 0) return ScreenPoint.FromPercentage(0f, 0f);
 
-        return new EyeTrackingData
-        {
-            Timestamp = DateTime.Now,
-            PhysicalX = (int)(filteredPoints.Sum(p => p.point.PhysicalX * p.weight) / totalWeight),
-            PhysicalY = (int)(filteredPoints.Sum(p => p.point.PhysicalY * p.weight) / totalWeight),
-            PercentageX = (float)(filteredPoints.Sum(p => p.point.PercentageX * p.weight) / totalWeight),
-            PercentageY = (float)(filteredPoints.Sum(p => p.point.PercentageY * p.weight) / totalWeight),
-            LogicalX = (int)(filteredPoints.Sum(p => p.point.LogicalX * p.weight) / totalWeight),
-            LogicalY = (int)(filteredPoints.Sum(p => p.point.LogicalY * p.weight) / totalWeight)
-        };
+        return ScreenPoint.FromPercentage(
+            (float)(filteredPoints.Sum(p => p.point.PercentageX * p.weight) / totalWeight),
+            (float)(filteredPoints.Sum(p => p.point.PercentageY * p.weight) / totalWeight)
+        );
     }
 
-    private static double Distance(EyeTrackingData a, EyeTrackingData b)
+    private static double Distance(ScreenPoint a, ScreenPoint b)
     {
         double dx = a.PercentageX - b.PercentageX;
         double dy = a.PercentageY - b.PercentageY;

@@ -16,7 +16,7 @@ public class GazeZoomController : GazeController
     private readonly GazeDataManager _gazeData = new(8);
     private GazeZoomState _state = GazeZoomState.Idle;
 
-    protected override void OnEyeTrackingUpdate(EyeTrackingData data)
+    protected override void OnEyeTrackingUpdate(ScreenPoint data)
     {
         base.OnEyeTrackingUpdate(data);
         
@@ -40,17 +40,17 @@ public class GazeZoomController : GazeController
         }
     }
 
-    private void HandleMagnifiedState(EyeTrackingData calibrated, EyeTrackingData uncalibrated)
+    private void HandleMagnifiedState(ScreenPoint calibrated, ScreenPoint uncalibrated)
     {
         throw new NotImplementedException();
     }
 
-    private void HandleHoldingState(EyeTrackingData calibrated, EyeTrackingData uncalibrated)
+    private void HandleHoldingState(ScreenPoint calibrated, ScreenPoint uncalibrated)
     {
         throw new NotImplementedException();
     }
 
-    private void HandleIdleState(EyeTrackingData calibrated, EyeTrackingData uncalibrated)
+    private void HandleIdleState(ScreenPoint calibrated, ScreenPoint uncalibrated)
     {
         throw new NotImplementedException();
     }

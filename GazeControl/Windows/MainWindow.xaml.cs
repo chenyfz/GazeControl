@@ -2,6 +2,7 @@
 using System.Windows.Controls;
 using GazeControl.Config;
 using GazeControl.Controller;
+using GazeControl.Controller.ZoomPursuit;
 using GazeControl.EyeTrackingProvider;
 using GazeControl.Screen;
 

@@ -45,7 +45,7 @@ public abstract class GazeController : IGazeController
         Console.WriteLine(ControllerName + " Stoped");
     }
 
-    protected virtual void OnEyeTrackingUpdate(EyeTrackingData data)
+    protected virtual void OnEyeTrackingUpdate(ScreenPoint data)
     {
     }
 

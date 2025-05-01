@@ -10,14 +10,14 @@ public class EyeTrackingDataSource
     private const int StableWindowSize = 5;
     private const double MaxDistanceThreshold = 50;
     private static EyeTrackingDataSource? _instance;
-    private readonly ConcurrentQueue<EyeTrackingData> _dataQueue;
-    private EyeTrackingData _lastData;
+    private readonly ConcurrentQueue<ScreenPoint> _dataQueue;
+    private ScreenPoint _lastData;
     public ICalibrator Calibrator;
 
     private EyeTrackingDataSource()
     {
-        _dataQueue = new ConcurrentQueue<EyeTrackingData>();
-        _lastData = new EyeTrackingData();
+        _dataQueue = new ConcurrentQueue<ScreenPoint>();
+        _lastData = ScreenPoint.FromPercentage(0f, 0f);
         Calibrator = new PolynomialMappingCalibrator();
     }
 
@@ -30,9 +30,9 @@ public class EyeTrackingDataSource
         }
     }
 
-    public event Action<EyeTrackingData>? OnDataUpdated;
+    public event Action<ScreenPoint>? OnDataUpdated;
 
-    public void AddData(EyeTrackingData data)
+    public void AddData(ScreenPoint data)
     {
         _dataQueue.Enqueue(data);
         _lastData = data;
@@ -42,7 +42,7 @@ public class EyeTrackingDataSource
         OnDataUpdated?.Invoke(data);
     }
 
-    public bool TryGetStableGazePoint(out EyeTrackingData calibrated, out EyeTrackingData uncalibrated)
+    public bool TryGetStableGazePoint(out ScreenPoint calibrated, out ScreenPoint uncalibrated)
     {
         var recentData = _dataQueue.ToArray()
             .Reverse()
@@ -62,7 +62,7 @@ public class EyeTrackingDataSource
         return true;
     }
 
-    public EyeTrackingData? GetLatestData()
+    public ScreenPoint? GetLatestData()
     {
         return _dataQueue.TryPeek(out var data) ? Calibrator.GetCalibratedGaze(data) : null;
     }

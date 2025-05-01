@@ -4,5 +4,5 @@ namespace GazeControl.Filter;
 
 public interface IFilter
 {
-    static abstract EyeTrackingData Filter(List<EyeTrackingData> recentData);
+    static abstract ScreenPoint Filter(List<ScreenPoint> recentData);
 }

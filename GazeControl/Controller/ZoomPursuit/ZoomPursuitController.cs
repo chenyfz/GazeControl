@@ -4,7 +4,7 @@ using GazeControl.Helpers;
 using GazeControl.Screen;
 using GazeControl.Utils;
 
-namespace GazeControl.Controller;
+namespace GazeControl.Controller.ZoomPursuit;
 
 public class ZoomPursuitController : GazeController
 {
@@ -20,7 +20,7 @@ public class ZoomPursuitController : GazeController
     private readonly GazeDataManager _gazeData = new(8);
     private ZoomPursuitState _state = ZoomPursuitState.Idle;
 
-    protected override void OnEyeTrackingUpdate(EyeTrackingData data)
+    protected override void OnEyeTrackingUpdate(ScreenPoint data)
     {
         base.OnEyeTrackingUpdate(data);
         if (!EyeTrackingDataSource.Instance.TryGetStableGazePoint(out var calibrated, out var uncalibrated))
@@ -51,32 +51,30 @@ public class ZoomPursuitController : GazeController
 
     private void HandleHoldingState()
     {
-        WindowsMouseHelper.MoveCursor(_gazeData.CalibratedGaze.PhysicalX, _gazeData.CalibratedGaze.PhysicalY);
+        WindowsMouseHelper.MoveCursor(_gazeData.CalibratedScreenPoint.PhysicalX, _gazeData.CalibratedScreenPoint.PhysicalY);
     }
 
     private void HandleMagnifyState()
     {
-        var baseGaze = _gazeData.LastAverageCalibratedGaze;
+        var baseGaze = _gazeData.LastAverageCalibratedScreenPoint;
         var screenInfo = ScreenInfoManager.Instance.CurrentScreenInfo;
 
         var z = ZoomManager.ZoomLevel;
         var z0 = ZoomManager.ZoomLevelBeforeMagnification;
 
-        var currentGaze =
-            EyeTrackingDataUtils.ShiftByPhysicalPixels(_gazeData.CalibratedGaze,
-                (int) (ZoomManager.HistoryCorrectionPhysicalX / z), (int) (ZoomManager.HistoryCorrectionPhysicalY / z));
-        ZoomManager.CurrentCorrectionPhysicalX =
-            (int)(screenInfo.physicalScreenWidth * (currentGaze.PercentageX - ZoomManager.CurrentZoomGaze.PercentageX) / (z - z0 + 0.01f));
-        ZoomManager.CurrentCorrectionPhysicalY = 
-            (int)(screenInfo.physicalScreenHeight * (currentGaze.PercentageY - ZoomManager.CurrentZoomGaze.PercentageY) / (z - z0 + 0.01f));
+        var currentGaze = _gazeData.CalibratedScreenPoint + ScreenPoint.FromPhysical(
+            (int)(ZoomManager.HistoryCorrectionPhysicalX / z), (int)(ZoomManager.HistoryCorrectionPhysicalY / z));
         
-        ZoomManager.CorrectedGazePoint = EyeTrackingDataUtils.ShiftByPhysicalPixels(
-            baseGaze,
-            ZoomManager.CurrentCorrectionPhysicalX + ZoomManager.HistoryCorrectionPhysicalX,
-            ZoomManager.CurrentCorrectionPhysicalY + ZoomManager.HistoryCorrectionPhysicalY
-        );
+        ZoomManager.CurrentCorrectionPhysicalX =
+            (int)(screenInfo.physicalScreenWidth * (currentGaze.PercentageX - ZoomManager.CurrentZoomScreenPoint.PercentageX) / (z - z0 + 0.01f));
+        ZoomManager.CurrentCorrectionPhysicalY = 
+            (int)(screenInfo.physicalScreenHeight * (currentGaze.PercentageY - ZoomManager.CurrentZoomScreenPoint.PercentageY) / (z - z0 + 0.01f));
 
-        WindowsMouseHelper.MoveCursor(ZoomManager.CorrectedGazePoint.PhysicalX, ZoomManager.CorrectedGazePoint.PhysicalY);
+        ZoomManager.CorrectedScreenPointPoint = baseGaze + ScreenPoint.FromPhysical(
+            ZoomManager.CurrentCorrectionPhysicalX + ZoomManager.HistoryCorrectionPhysicalX,
+            ZoomManager.CurrentCorrectionPhysicalY + ZoomManager.HistoryCorrectionPhysicalY);
+
+        WindowsMouseHelper.MoveCursor(ZoomManager.CorrectedScreenPointPoint.PhysicalX, ZoomManager.CorrectedScreenPointPoint.PhysicalY);
     }
     
 
@@ -113,15 +111,15 @@ public class ZoomPursuitController : GazeController
         _gazeData.UpdateAverageHistoryCalibratedGaze();
         _gazeData.UpdateAverageHistoryUncalibratedGaze();
         
-        ZoomManager.CurrentZoomGaze = _gazeData.LastAverageCalibratedGaze;
+        ZoomManager.CurrentZoomScreenPoint = _gazeData.LastAverageCalibratedScreenPoint;
         
         _ = WindowsMagnificationHelper.Magnify(
             1f,
             GlobalConfig.InitialZoomFactor,
             0,
             0,
-            ZoomManager.CurrentZoomGaze.PhysicalX,
-            ZoomManager.CurrentZoomGaze.PhysicalY
+            ZoomManager.CurrentZoomScreenPoint.PhysicalX,
+            ZoomManager.CurrentZoomScreenPoint.PhysicalY
         );
         _state = ZoomPursuitState.Magnify;
     }
@@ -136,15 +134,15 @@ public class ZoomPursuitController : GazeController
         if (ZoomManager.ZoomLevel > 1f)
         {
             EyeTrackingDataSource.Instance.Calibrator.AddCalibrationData(
-                _gazeData.LastAverageUncalibratedGaze, 
-                ZoomManager.CorrectedGazePoint);
+                _gazeData.LastAverageUncalibratedScreenPoint, 
+                ZoomManager.CorrectedScreenPointPoint);
         }
         _state = KeyboardShortcutManager.IsModifierPressed ? ZoomPursuitState.Holding : ZoomPursuitState.Idle;
         MagnifyRecover();
         
         ClearCorrection();
 
-        ZoomManager.CorrectedGazePoint = new EyeTrackingData();
+        ZoomManager.CorrectedScreenPointPoint = ScreenPoint.FromPercentage(0f, 0f);
         ZoomManager.ZoomOffsetX = 0;
         ZoomManager.ZoomOffsetY = 0;
     }
@@ -153,9 +151,8 @@ public class ZoomPursuitController : GazeController
     {
         base.OnLongPressHolding();
 
-        ZoomManager.CurrentZoomGaze =
-            EyeTrackingDataUtils.GenerateByPhysicalPixels(ZoomManager.CorrectedGazePoint.PhysicalX,
-                ZoomManager.CorrectedGazePoint.PhysicalY);
+        ZoomManager.CurrentZoomScreenPoint = ScreenPoint.FromPhysical(ZoomManager.CorrectedScreenPointPoint.PhysicalX,
+                ZoomManager.CorrectedScreenPointPoint.PhysicalY);
                 
         ZoomManager.HistoryCorrectionPhysicalX += ZoomManager.CurrentCorrectionPhysicalX;
         ZoomManager.HistoryCorrectionPhysicalY += ZoomManager.CurrentCorrectionPhysicalY;
@@ -170,8 +167,8 @@ public class ZoomPursuitController : GazeController
             ZoomManager.ZoomLevel + GlobalConfig.ZoomFactorSteps,
             ZoomManager.ZoomOffsetX,
             ZoomManager.ZoomOffsetY,
-            ZoomManager.CurrentZoomGaze.PhysicalX,
-            ZoomManager.CurrentZoomGaze.PhysicalY
+            ZoomManager.CurrentZoomScreenPoint.PhysicalX,
+            ZoomManager.CurrentZoomScreenPoint.PhysicalY
         );
     }
     

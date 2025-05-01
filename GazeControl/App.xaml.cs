@@ -1,5 +1,4 @@
 ﻿using System.Windows;
-using GazeControl.Services;
 
 namespace GazeControl;
 
@@ -31,7 +30,6 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        Task.Run(WebController.StartWebServer);
 
         var main = new MainWindow();
         MainWindow = main;

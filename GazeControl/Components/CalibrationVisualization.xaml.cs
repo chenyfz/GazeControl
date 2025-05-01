@@ -73,7 +73,7 @@ public partial class CalibrationVisualization : UserControl, IDisposable
                 var fy = (int)((y + 0.5) / ArrowGridRows * h);
 
                 var calibrated = EyeTrackingDataSource.Instance.Calibrator.GetCalibratedGaze(
-                    EyeTrackingDataUtils.GenerateByLogicalPixels(fx, fy)
+                    ScreenPoint.FromLogical(fx, fy)
                 );
                 _arrows.Add(new Arrow
                 {

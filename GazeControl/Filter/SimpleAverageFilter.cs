@@ -5,7 +5,7 @@ namespace GazeControl.Filter;
 
 public abstract class SimpleAverageFilter : IFilter
 {
-    public static EyeTrackingData Filter(List<EyeTrackingData> recentData)
+    public static ScreenPoint Filter(List<ScreenPoint> recentData)
     {
         return EyeTrackingDataUtils.Average(recentData);
     }
