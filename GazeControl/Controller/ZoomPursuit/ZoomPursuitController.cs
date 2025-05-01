@@ -92,10 +92,8 @@ public class ZoomPursuitController : GazeController
         _ = WindowsMagnificationHelper.Magnify(
             1f,
             GlobalConfig.InitialZoomFactor,
-            0,
-            0,
-            ZoomState.ZoomFixationPoint.PhysicalX,
-            ZoomState.ZoomFixationPoint.PhysicalY
+            ScreenPoint.Zero(),
+            ZoomState.ZoomFixationPoint
         );
         _state = ZoomPursuitState.Magnify;
     }
@@ -122,7 +120,8 @@ public class ZoomPursuitController : GazeController
     {
         base.OnLongPressHolding();
 
-        ZoomState.ZoomFixationPoint = _data.Corrected;
+        _data.SnapshotCorrected();
+
         _data.HistoryCorrection += _data.CurrentCorrection;
         _data.CurrentCorrection = ScreenPoint.Zero();
 
@@ -131,10 +130,8 @@ public class ZoomPursuitController : GazeController
         _ = WindowsMagnificationHelper.Magnify(
             ZoomState.ZoomLevel,
             ZoomState.ZoomLevel + GlobalConfig.ZoomFactorSteps,
-            ZoomState.ZoomOffset.PhysicalX,
-            ZoomState.ZoomOffset.PhysicalY,
-            ZoomState.ZoomFixationPoint.PhysicalX,
-            ZoomState.ZoomFixationPoint.PhysicalY
+            ZoomState.ZoomFixationPoint,
+            _data.Corrected
         );
     }
 
