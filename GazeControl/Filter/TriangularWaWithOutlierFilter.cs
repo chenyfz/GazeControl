@@ -12,7 +12,7 @@ public abstract class TriangularWaWithOutlierFilter : IFilter
             : [..recentData];
 
         var n = data.Count;
-        if (n < 3) return ScreenPoint.FromPercentage(0f, 0f);
+        if (n < 3) return ScreenPoint.Zero();
 
         var filteredPoints = new List<(ScreenPoint point, int weight)>();
         var weight = n;
@@ -38,7 +38,7 @@ public abstract class TriangularWaWithOutlierFilter : IFilter
         }
 
         double totalWeight = filteredPoints.Sum(p => p.weight);
-        if (totalWeight == 0) return ScreenPoint.FromPercentage(0f, 0f);
+        if (totalWeight == 0) return ScreenPoint.Zero();
 
         return ScreenPoint.FromPercentage(
             (float)(filteredPoints.Sum(p => p.point.PercentageX * p.weight) / totalWeight),

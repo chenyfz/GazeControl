@@ -44,6 +44,11 @@ public class ScreenPoint
         return new ScreenPoint(px, py);
     }
 
+    public static ScreenPoint Zero()
+    {
+        return new ScreenPoint(0f, 0f);
+    }
+
     public static ScreenPoint operator +(ScreenPoint a, ScreenPoint b)
     {
         return new ScreenPoint(a.PercentageX + b.PercentageX, a.PercentageY + b.PercentageY);
@@ -57,6 +62,13 @@ public class ScreenPoint
     public static ScreenPoint operator *(ScreenPoint pt, float scale)
     {
         return new ScreenPoint(pt.PercentageX * scale, pt.PercentageY * scale);
+    }
+
+    public static ScreenPoint operator /(ScreenPoint pt, float scale)
+    {
+        if (scale == 0f)
+            throw new DivideByZeroException("Cannot divide ScreenPoint by zero scale.");
+        return new ScreenPoint(pt.PercentageX / scale, pt.PercentageY / scale);
     }
 
 

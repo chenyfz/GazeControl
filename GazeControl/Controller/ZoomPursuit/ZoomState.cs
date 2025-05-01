@@ -1,12 +1,11 @@
 ﻿namespace GazeControl.Controller.ZoomPursuit;
 
-public class ZoomState
+public abstract class ZoomState
 {
+    // Expose this as static for gaze visualization.
+    public static ScreenPoint RenderPointDuringZoom = ScreenPoint.Zero();
     public static float ZoomLevel { get; set; } = 1;
     public static float ZoomLevelBeforeMagnification { get; set; } = 1;
-    public static int ZoomFixatePhysicalX { get; set; }
-    public static int ZoomFixatePhysicalY { get; set; }
-
-    public static int ZoomOffsetX { get; set; }
-    public static int ZoomOffsetY { get; set; }
+    public static ScreenPoint ZoomFixationPoint { get; set; } = ScreenPoint.Zero();
+    public static ScreenPoint ZoomOffset { get; set; } = ScreenPoint.Zero();
 }

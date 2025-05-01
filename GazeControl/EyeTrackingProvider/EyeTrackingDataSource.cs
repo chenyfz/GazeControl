@@ -17,7 +17,7 @@ public class EyeTrackingDataSource
     private EyeTrackingDataSource()
     {
         _dataQueue = new ConcurrentQueue<ScreenPoint>();
-        _lastData = ScreenPoint.FromPercentage(0f, 0f);
+        _lastData = ScreenPoint.Zero();
         Calibrator = new PolynomialMappingCalibrator();
     }
 

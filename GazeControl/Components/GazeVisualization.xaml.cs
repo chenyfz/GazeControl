@@ -1,9 +1,9 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using GazeControl.Controller.ZoomPursuit;
 using GazeControl.EyeTrackingProvider;
 using GazeControl.Helpers;
-using GazeControl.Screen;
 
 namespace GazeControl.Components;
 
@@ -52,7 +52,7 @@ public partial class GazeVisualization : UserControl, IDisposable
             return;
         }
 
-        var renderGaze = Math.Abs(ZoomManager.ZoomLevel - 1) > 0.001f ? ZoomManager.CorrectedScreenPointPoint : gaze;
+        var renderGaze = Math.Abs(ZoomState.ZoomLevel - 1) > 0.001f ? ZoomState.RenderPointDuringZoom : gaze;
 
         GazeEllipse.Visibility = Visibility.Visible;
         CenterPoint.Visibility = Visibility.Visible;
