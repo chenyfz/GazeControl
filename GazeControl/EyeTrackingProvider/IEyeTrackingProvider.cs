@@ -1,4 +1,6 @@
-﻿namespace GazeControl.EyeTrackingProvider;
+﻿using GazeControl.Screen;
+
+namespace GazeControl.EyeTrackingProvider;
 
 public interface IEyeTrackingProvider
 {

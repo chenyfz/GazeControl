@@ -1,5 +1,6 @@
 ﻿using GazeControl.EyeTrackingProvider;
 using GazeControl.Helpers;
+using GazeControl.Screen;
 
 namespace GazeControl.Controller;
 

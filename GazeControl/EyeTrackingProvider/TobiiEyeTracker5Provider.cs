@@ -52,8 +52,8 @@ public class TobiiEyeTracker5Provider : IEyeTrackingProvider
         {
             Left = 0,
             Top = 0,
-            Right = _screenInfo.logicalScreenWidth,
-            Bottom = _screenInfo.logicalScreenHeight
+            Right = _screenInfo.LogicalScreenWidth,
+            Bottom = _screenInfo.LogicalScreenHeight
         });
     }
 }

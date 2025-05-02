@@ -1,4 +1,6 @@
-﻿namespace GazeControl.Controller.ZoomPursuit;
+﻿using GazeControl.Screen;
+
+namespace GazeControl.Controller.ZoomPursuit;
 
 public abstract class ZoomState
 {

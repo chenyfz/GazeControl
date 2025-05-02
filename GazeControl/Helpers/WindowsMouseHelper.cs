@@ -1,4 +1,5 @@
 ﻿using System.Runtime.InteropServices;
+using GazeControl.Screen;
 
 namespace GazeControl.Helpers;
 

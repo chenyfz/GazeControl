@@ -1,6 +1,7 @@
 ﻿using System.Runtime.InteropServices;
 using GazeControl.Config;
 using GazeControl.Controller.ZoomPursuit;
+using GazeControl.Screen;
 using GazeControl.Utils;
 
 namespace GazeControl.Helpers;

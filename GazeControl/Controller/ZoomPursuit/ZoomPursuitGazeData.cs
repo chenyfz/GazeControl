@@ -1,4 +1,5 @@
-﻿using GazeControl.Utils;
+﻿using GazeControl.Screen;
+using GazeControl.Utils;
 
 namespace GazeControl.Controller.ZoomPursuit;
 

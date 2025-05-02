@@ -34,8 +34,8 @@ public partial class OverlayWindow : Window, IDisposable
         var screenInfo = ScreenInfoManager.Instance.CurrentScreenInfo;
         Left = 0;
         Top = 0;
-        Width = screenInfo.logicalScreenWidth;
-        Height = screenInfo.logicalScreenHeight;
+        Width = screenInfo.LogicalScreenWidth;
+        Height = screenInfo.LogicalScreenHeight;
     }
 
     protected override void OnClosed(EventArgs e)

@@ -1,4 +1,6 @@
-﻿namespace GazeControl.Calibration;
+﻿using GazeControl.Screen;
+
+namespace GazeControl.Calibration;
 
 public interface ICalibrator
 {

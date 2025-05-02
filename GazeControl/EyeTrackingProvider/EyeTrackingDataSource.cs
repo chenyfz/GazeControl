@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using GazeControl.Calibration;
 using GazeControl.Filter;
+using GazeControl.Screen;
 
 namespace GazeControl.EyeTrackingProvider;
 

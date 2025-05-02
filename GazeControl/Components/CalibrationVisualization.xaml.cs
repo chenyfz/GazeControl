@@ -3,6 +3,7 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 using GazeControl.EyeTrackingProvider;
 using GazeControl.Helpers;
+using GazeControl.Screen;
 using GazeControl.Utils;
 
 namespace GazeControl.Components;
@@ -15,14 +16,14 @@ public struct Point(int x, int y)
 
 public struct Arrow
 {
-    public Point From { get; set; }
-    public Point To { get; set; }
+    public Point From { get; init; }
+    public Point To { get; init; }
 }
 
 public partial class CalibrationVisualization : UserControl, IDisposable
 {
-    public const double HEAD_SIZE = 8;
-    public const double STROKE = 2;
+    private const double HeadSize = 8;
+    private const double Stroke = 2;
     private readonly List<Arrow> _arrows = [];
 
     private bool _isShow;
@@ -35,8 +36,8 @@ public partial class CalibrationVisualization : UserControl, IDisposable
         GenerateAndDrawArrows();
     }
 
-    public int ArrowGridCols { get; set; } = 32;
-    public int ArrowGridRows { get; set; } = 18;
+    private int ArrowGridCols { get; set; } = 32;
+    private int ArrowGridRows { get; set; } = 18;
 
     public void Dispose()
     {
@@ -99,7 +100,7 @@ public partial class CalibrationVisualization : UserControl, IDisposable
                 X1 = arrow.From.X, Y1 = arrow.From.Y,
                 X2 = arrow.To.X, Y2 = arrow.To.Y,
                 Stroke = brush,
-                StrokeThickness = STROKE,
+                StrokeThickness = Stroke,
                 StrokeStartLineCap = PenLineCap.Round,
                 StrokeEndLineCap = PenLineCap.Round
             };
@@ -111,14 +112,14 @@ public partial class CalibrationVisualization : UserControl, IDisposable
             for (var sign = -1; sign <= 1; sign += 2)
             {
                 var angle = theta + sign * Math.PI / 6; // 30 degrees
-                var hx = arrow.To.X - HEAD_SIZE * Math.Cos(angle);
-                var hy = arrow.To.Y - HEAD_SIZE * Math.Sin(angle);
+                var hx = arrow.To.X - HeadSize * Math.Cos(angle);
+                var hy = arrow.To.Y - HeadSize * Math.Sin(angle);
                 var headLine = new Line
                 {
                     X1 = arrow.To.X, Y1 = arrow.To.Y,
                     X2 = hx, Y2 = hy,
                     Stroke = brush,
-                    StrokeThickness = STROKE,
+                    StrokeThickness = Stroke,
                     StrokeStartLineCap = PenLineCap.Round,
                     StrokeEndLineCap = PenLineCap.Round
                 };

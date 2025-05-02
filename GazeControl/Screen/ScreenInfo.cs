@@ -1,36 +1,35 @@
 ﻿namespace GazeControl.Screen;
 
-public struct ScreenInfo
+public readonly struct ScreenInfo
 {
-    public int logicalScreenWidth;
-    public int logicalScreenHeight;
-    public int physicalScreenWidth;
-    public int physicalScreenHeight;
-    public double dpiScalingFactor;
+    public readonly int LogicalScreenWidth;
+    public readonly int LogicalScreenHeight;
+    public readonly int PhysicalScreenWidth;
+    public readonly int PhysicalScreenHeight;
+    public readonly double DpiScalingFactor;
 
     public ScreenInfo(int logicalScreenWidth, int logicalScreenHeight, int physicalScreenWidth,
         int physicalScreenHeight)
     {
-        this.logicalScreenWidth = logicalScreenWidth;
-        this.logicalScreenHeight = logicalScreenHeight;
-        this.physicalScreenWidth = physicalScreenWidth;
-        this.physicalScreenHeight = physicalScreenHeight;
+        LogicalScreenWidth = logicalScreenWidth;
+        LogicalScreenHeight = logicalScreenHeight;
+        PhysicalScreenWidth = physicalScreenWidth;
+        PhysicalScreenHeight = physicalScreenHeight;
 
         if (Math.Abs((double)physicalScreenWidth / logicalScreenWidth -
-                     (double)physicalScreenHeight / logicalScreenHeight) > 0.0001)
-            // todo better error handling
+                     (double)physicalScreenHeight / logicalScreenHeight) > 0.01)
             Console.WriteLine("logic ratio does not equal to physical ratio");
 
-        dpiScalingFactor = (double)physicalScreenWidth / logicalScreenWidth;
+        DpiScalingFactor = (double)physicalScreenWidth / logicalScreenWidth;
     }
 
     public bool Equals(ScreenInfo other)
     {
-        return logicalScreenWidth == other.logicalScreenWidth &&
-               logicalScreenHeight == other.logicalScreenHeight &&
-               physicalScreenWidth == other.physicalScreenWidth &&
-               physicalScreenHeight == other.physicalScreenHeight &&
-               Math.Abs(dpiScalingFactor - other.dpiScalingFactor) < 0.0001;
+        return LogicalScreenWidth == other.LogicalScreenWidth &&
+               LogicalScreenHeight == other.LogicalScreenHeight &&
+               PhysicalScreenWidth == other.PhysicalScreenWidth &&
+               PhysicalScreenHeight == other.PhysicalScreenHeight &&
+               Math.Abs(DpiScalingFactor - other.DpiScalingFactor) < 0.0001;
     }
 
     public override bool Equals(object? obj)
@@ -40,7 +39,17 @@ public struct ScreenInfo
 
     public override int GetHashCode()
     {
-        return HashCode.Combine(logicalScreenWidth, logicalScreenHeight, physicalScreenWidth, physicalScreenHeight,
-            dpiScalingFactor);
+        return HashCode.Combine(LogicalScreenWidth, LogicalScreenHeight, PhysicalScreenWidth, PhysicalScreenHeight,
+            DpiScalingFactor);
+    }
+
+    public static bool operator ==(ScreenInfo left, ScreenInfo right)
+    {
+        return left.Equals(right);
+    }
+
+    public static bool operator !=(ScreenInfo left, ScreenInfo right)
+    {
+        return !(left == right);
     }
 }

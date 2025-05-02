@@ -1,4 +1,4 @@
-using GazeControl.Screen;
+namespace GazeControl.Screen;
 
 public class ScreenPoint
 {
@@ -11,11 +11,11 @@ public class ScreenPoint
     public float PercentageX { get; }
     public float PercentageY { get; }
 
-    public int LogicalX => (int)(PercentageX * ScreenInfoManager.Instance.CurrentScreenInfo.logicalScreenWidth);
-    public int LogicalY => (int)(PercentageY * ScreenInfoManager.Instance.CurrentScreenInfo.logicalScreenHeight);
+    public int LogicalX => (int)(PercentageX * ScreenInfoManager.Instance.CurrentScreenInfo.LogicalScreenWidth);
+    public int LogicalY => (int)(PercentageY * ScreenInfoManager.Instance.CurrentScreenInfo.LogicalScreenHeight);
 
-    public int PhysicalX => (int)(PercentageX * ScreenInfoManager.Instance.CurrentScreenInfo.physicalScreenWidth);
-    public int PhysicalY => (int)(PercentageY * ScreenInfoManager.Instance.CurrentScreenInfo.physicalScreenHeight);
+    public int PhysicalX => (int)(PercentageX * ScreenInfoManager.Instance.CurrentScreenInfo.PhysicalScreenWidth);
+    public int PhysicalY => (int)(PercentageY * ScreenInfoManager.Instance.CurrentScreenInfo.PhysicalScreenHeight);
 
     public static ScreenPoint FromPercentage(float percentageX, float percentageY)
     {
@@ -25,22 +25,22 @@ public class ScreenPoint
     public static ScreenPoint FromLogical(int logicalX, int logicalY)
     {
         var screenInfo = ScreenInfoManager.Instance.CurrentScreenInfo;
-        if (screenInfo.logicalScreenWidth == 0 || screenInfo.logicalScreenHeight == 0)
+        if (screenInfo.LogicalScreenWidth == 0 || screenInfo.LogicalScreenHeight == 0)
             throw new InvalidOperationException("ScreenInfo not set.");
 
-        var px = (float)logicalX / screenInfo.logicalScreenWidth;
-        var py = (float)logicalY / screenInfo.logicalScreenHeight;
+        var px = (float)logicalX / screenInfo.LogicalScreenWidth;
+        var py = (float)logicalY / screenInfo.LogicalScreenHeight;
         return new ScreenPoint(px, py);
     }
 
     public static ScreenPoint FromPhysical(int physicalX, int physicalY)
     {
         var screenInfo = ScreenInfoManager.Instance.CurrentScreenInfo;
-        if (screenInfo.physicalScreenWidth == 0 || screenInfo.physicalScreenHeight == 0)
+        if (screenInfo.PhysicalScreenWidth == 0 || screenInfo.PhysicalScreenHeight == 0)
             throw new InvalidOperationException("ScreenInfo not set.");
 
-        var px = (float)physicalX / screenInfo.physicalScreenWidth;
-        var py = (float)physicalY / screenInfo.physicalScreenHeight;
+        var px = (float)physicalX / screenInfo.PhysicalScreenWidth;
+        var py = (float)physicalY / screenInfo.PhysicalScreenHeight;
         return new ScreenPoint(px, py);
     }
 

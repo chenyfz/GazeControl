@@ -1,4 +1,6 @@
-﻿namespace GazeControl.Filter;
+﻿using GazeControl.Screen;
+
+namespace GazeControl.Filter;
 
 public abstract class TriangularWaWithOutlierFilter : IFilter
 {
