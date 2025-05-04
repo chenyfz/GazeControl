@@ -9,7 +9,7 @@ public class PolynomialMappingCalibrator : ICalibrator
     private const int GridCols = 5;
     private const int GridRows = 3;
 
-    private readonly Dictionary<(int, int), (ScreenPoint estimated, ScreenPoint actual)> _gridData = new();
+    private readonly Dictionary<(int, int), (ScreenPoint estimated, ScreenPoint actual, bool isUpdated)> _gridData = new();
     private Vector<double>? _polynomialParams;
 
     public PolynomialMappingCalibrator()
@@ -22,7 +22,10 @@ public class PolynomialMappingCalibrator : ICalibrator
     {
         var (closestKey, _) = GetClosestGridKey(estimatedPoint.PercentageX, estimatedPoint.PercentageY);
 
-        if (closestKey != null) _gridData[closestKey.Value] = (estimatedPoint, actualPoint);
+        if (closestKey != null)
+        {
+            _gridData[closestKey.Value] = (estimatedPoint, actualPoint, true);
+        }
 
         FitPolynomialModel();
         App.InvokeUpdateCalibrationVisualization();
@@ -61,35 +64,68 @@ public class PolynomialMappingCalibrator : ICalibrator
         var minDist = double.MaxValue;
         (int, int)? bestKey = null;
 
-        for (var i = 0; i <= GridCols; i++)
-        for (var j = 0; j <= GridRows; j++)
+        foreach(var kvp in _gridData)
         {
-            var gridX = (double)i / GridCols;
-            var gridY = (double)j / GridRows;
+             var gridX = kvp.Value.estimated.PercentageX; // Use the 'estimated' part of the stored point
+             var gridY = kvp.Value.estimated.PercentageY;
 
-            var dx = x - gridX;
-            var dy = y - gridY;
-            var dist = dx * dx + dy * dy;
+             var dx = x - gridX;
+             var dy = y - gridY;
+             var dist = dx * dx + dy * dy;
 
-            if (!(dist < minDist)) continue;
-            minDist = dist;
-            bestKey = (i, j);
+             if (!(dist < minDist)) continue;
+             minDist = dist;
+             bestKey = kvp.Key;
         }
+
+        // Fallback if _gridData is empty for some reason, though InitializeGrid prevents this
+        if (bestKey == null && !_gridData.Any()) {
+            for (var i = 0; i < GridCols; i++)
+            for (var j = 0; j < GridRows; j++)
+            {
+                var gridX_init = (double)i / (GridCols - 1);
+                var gridY_init = (double)j / (GridRows - 1);
+
+                var dx = x - gridX_init;
+                var dy = y - gridY_init;
+                var dist = dx * dx + dy * dy;
+
+                if (!(dist < minDist)) continue;
+                minDist = dist;
+                bestKey = (i, j);
+            }
+        }
+
 
         return (bestKey, minDist);
     }
 
+
     private void FitPolynomialModel()
     {
+        const double weightUpdated = 10.0;
+        const double weightInitial = 1.0;
+
         var dataList = _gridData.Values.ToList();
         var n = dataList.Count;
+
+        if (n < 6)
+        {
+             _polynomialParams = null;
+             return;
+        }
+
 
         var A = Matrix.Build.Dense(2 * n, 12);
         var b = Vector.Build.Dense(2 * n);
 
         for (var i = 0; i < n; i++)
         {
-            var (estimated, actual) = dataList[i];
+            var (estimated, actual, isUpdated) = dataList[i];
+
+            var weight = isUpdated ? weightUpdated : weightInitial;
+            var sqrtWeight = Math.Sqrt(weight);
+
             double x = estimated.PercentageX;
             double y = estimated.PercentageY;
 
@@ -100,46 +136,59 @@ public class PolynomialMappingCalibrator : ICalibrator
             double xPrime = actual.PercentageX;
             double yPrime = actual.PercentageY;
 
-            // Row for x'
-            A[2 * i, 0] = 1;
-            A[2 * i, 1] = x;
-            A[2 * i, 2] = y;
-            A[2 * i, 3] = x2;
-            A[2 * i, 4] = xy;
-            A[2 * i, 5] = y2;
-
+            A[2 * i, 0] = 1 * sqrtWeight;
+            A[2 * i, 1] = x * sqrtWeight;
+            A[2 * i, 2] = y * sqrtWeight;
+            A[2 * i, 3] = x2 * sqrtWeight;
+            A[2 * i, 4] = xy * sqrtWeight;
+            A[2 * i, 5] = y2 * sqrtWeight;
             A[2 * i, 6] = 0;
             A[2 * i, 7] = 0;
             A[2 * i, 8] = 0;
             A[2 * i, 9] = 0;
             A[2 * i, 10] = 0;
             A[2 * i, 11] = 0;
+            b[2 * i] = xPrime * sqrtWeight;
 
-            b[2 * i] = xPrime;
-
-            // Row for y'
             A[2 * i + 1, 0] = 0;
             A[2 * i + 1, 1] = 0;
             A[2 * i + 1, 2] = 0;
             A[2 * i + 1, 3] = 0;
             A[2 * i + 1, 4] = 0;
             A[2 * i + 1, 5] = 0;
-
-            A[2 * i + 1, 6] = 1;
-            A[2 * i + 1, 7] = x;
-            A[2 * i + 1, 8] = y;
-            A[2 * i + 1, 9] = x2;
-            A[2 * i + 1, 10] = xy;
-            A[2 * i + 1, 11] = y2;
-
-            b[2 * i + 1] = yPrime;
+            A[2 * i + 1, 6] = 1 * sqrtWeight;
+            A[2 * i + 1, 7] = x * sqrtWeight;
+            A[2 * i + 1, 8] = y * sqrtWeight;
+            A[2 * i + 1, 9] = x2 * sqrtWeight;
+            A[2 * i + 1, 10] = xy * sqrtWeight;
+            A[2 * i + 1, 11] = y2 * sqrtWeight;
+            b[2 * i + 1] = yPrime * sqrtWeight;
         }
 
-        _polynomialParams = A.Solve(b);
+        try
+        {
+             _polynomialParams = A.Svd().Solve(b);
+
+             if (_polynomialParams == null || _polynomialParams.Exists(double.IsNaN))
+             {
+                 _polynomialParams = null;
+             }
+        }
+        catch (System.NotFiniteNumberException) // Catch potential issues during SVD/Solve
+        {
+             _polynomialParams = null; // Indicate fitting failure
+             // Consider logging the error here
+        }
+        catch (System.ArgumentException) // Can happen if matrix is singular or has issues
+        {
+            _polynomialParams = null;
+            // Consider logging the error here
+        }
     }
 
     private void InitializeGrid()
     {
+        _gridData.Clear(); // Ensure grid is empty before initializing
         for (var i = 0; i < GridCols; i++)
         for (var j = 0; j < GridRows; j++)
         {
@@ -148,7 +197,7 @@ public class PolynomialMappingCalibrator : ICalibrator
 
             var basePoint = ScreenPoint.FromPercentage(x, y);
 
-            _gridData[(i, j)] = (basePoint, basePoint);
+            _gridData[(i, j)] = (basePoint, basePoint, false);
         }
     }
 }

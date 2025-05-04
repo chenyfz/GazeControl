@@ -24,7 +24,7 @@ public class ZoomPursuitGazeData(int queueSize)
     public void Update(ScreenPoint calibrated, ScreenPoint uncalibrated)
     {
         Calibrated = calibrated;
-        Uncalibrated = Uncalibrated;
+        Uncalibrated = uncalibrated;
         EnqueueWithLimit(_recentCalibrated, calibrated);
         EnqueueWithLimit(_recentUncalibrated, uncalibrated);
     }
