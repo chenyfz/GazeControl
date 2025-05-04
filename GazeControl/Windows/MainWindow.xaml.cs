@@ -3,6 +3,8 @@ using System.Windows;
 using System.Windows.Controls;
 using GazeControl.Config;
 using GazeControl.Controller;
+using GazeControl.Controller.ZoomCenter;
+using GazeControl.Controller.ZoomPad;
 using GazeControl.Controller.ZoomPursuit;
 using GazeControl.EyeTrackingProvider;
 using GazeControl.Screen;
@@ -50,8 +52,8 @@ public partial class MainWindow : Window
         _gazeControl = ControllerSelector.SelectedIndex switch
         {
             0 => new ZoomPursuitController(),
-            1 => new GazeNaiveController(),
-            2 => new GazeZoomController(),
+            1 => new ZoomCenterController(),
+            2 => new ZoomPadController(),
             _ => new ZoomPursuitController()
         };
 

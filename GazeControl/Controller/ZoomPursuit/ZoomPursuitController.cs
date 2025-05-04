@@ -17,6 +17,7 @@ public class ZoomPursuitController : GazeController
     private readonly ZoomPursuitGazeData _data = new(8);
     private ZoomPursuitState _state = ZoomPursuitState.Idle;
     public override string ControllerName { get; set; } = "Zoom Pursuit Controller";
+    public override bool ShowShortcutLog { get; set; } = true;
 
     protected override void OnEyeTrackingUpdate(ScreenPoint data)
     {

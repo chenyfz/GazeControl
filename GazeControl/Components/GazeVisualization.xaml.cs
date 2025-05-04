@@ -15,8 +15,8 @@ public partial class GazeVisualization : UserControl, IDisposable
     {
         InitializeComponent();
 
-        GazeEllipse.Width = 80;
-        GazeEllipse.Height = 80;
+        GazeEllipse.Width = 160;
+        GazeEllipse.Height = 160;
 
         WindowsCursorHelper.Backup();
         _showGazeVis = App.ShowGazeVisualization;

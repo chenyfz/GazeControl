@@ -1,0 +1,65 @@
+﻿using GazeControl.EyeTrackingProvider;
+using GazeControl.Helpers;
+using GazeControl.Screen;
+
+namespace GazeControl.Controller.ZoomCenter;
+
+internal enum ZoomCenterState
+{
+    Idle,
+    Holding,
+    Magnify
+}
+
+public class ZoomCenterController : GazeController
+{
+    private readonly ZoomCenterGazeData _data = new(8);
+    private ZoomCenterState _state = ZoomCenterState.Idle;
+
+    public override string ControllerName { get; set; } = "Zoom Center Controller";
+    public override bool ShowShortcutLog { get; set; } = true;
+    
+    protected override void OnEyeTrackingUpdate(ScreenPoint data)
+    {
+        base.OnEyeTrackingUpdate(data);
+        
+        if (!EyeTrackingDataSource.Instance.TryGetStableGazePoint(out var calibrated, out var uncalibrated)) return;
+        
+        _data.Update(calibrated, uncalibrated);
+        if (_state is not ZoomCenterState.Idle) WindowsMouseHelper.MoveCursor(_data.Calibrated);
+    }
+
+    protected override void OnModifiersDown()
+    {
+        base.OnModifiersDown();
+        _state = ZoomCenterState.Holding;
+        App.ShowGazeVisualization = true;
+    }
+
+    protected override void OnModifiersUp()
+    {
+        base.OnModifiersUp();
+        _state = ZoomCenterState.Idle;
+        App.ShowGazeVisualization = false;
+    }
+
+    protected override void OnShortPress()
+    {
+        base.OnShortPress();
+        WindowsMouseHelper.Click();
+    }
+
+    protected override void OnLongPressDown()
+    {
+        base.OnLongPressDown();
+        _data.SnapshotCalibrated();
+        
+        App.SetShowZoomCrop(true, _data.CalibratedSnapshot, 400);
+    }
+
+    protected override void OnLongPressUp()
+    {
+        base.OnLongPressUp();
+        App.HideZoomCrop();
+    }
+}

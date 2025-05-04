@@ -13,7 +13,8 @@
         Cursor="None"
         SnapsToDevicePixels="True">
     <Grid>
-        <components:GazeVisualization x:Name="GazeVisualizationControl" />
         <components:CalibrationVisualization x:Name="CalibrationVisualizationControl" />
+        <components:ZoomCrop x:Name="ZoomCropControl"></components:ZoomCrop>
+        <components:GazeVisualization x:Name="GazeVisualizationControl" />
     </Grid>
 </Window>

@@ -7,6 +7,7 @@ namespace GazeControl.Controller;
 public abstract class GazeController : IGazeController
 {
     public abstract string ControllerName { get; set; }
+    public abstract bool ShowShortcutLog { get; set; }
 
     public void Start()
     {
@@ -38,12 +39,12 @@ public abstract class GazeController : IGazeController
 
     protected virtual void OnStart()
     {
-        Console.WriteLine(ControllerName + " Started");
+        if (ShowShortcutLog) Console.WriteLine(ControllerName + " Started");
     }
 
     protected virtual void OnStop()
     {
-        Console.WriteLine(ControllerName + " Stoped");
+        if (ShowShortcutLog) Console.WriteLine(ControllerName + " Stoped");
     }
 
     protected virtual void OnEyeTrackingUpdate(ScreenPoint data)
@@ -52,31 +53,31 @@ public abstract class GazeController : IGazeController
 
     protected virtual void OnModifiersDown()
     {
-        Console.WriteLine(ControllerName + ": Modifier Down");
+        if (ShowShortcutLog) Console.WriteLine(ControllerName + ": Modifier Down");
     }
 
     protected virtual void OnModifiersUp()
     {
-        Console.WriteLine(ControllerName + ": Modifier Up");
+        if (ShowShortcutLog) Console.WriteLine(ControllerName + ": Modifier Up");
     }
 
     protected virtual void OnShortPress()
     {
-        Console.WriteLine(ControllerName + ": Short Pressed");
+        if (ShowShortcutLog) Console.WriteLine(ControllerName + ": Short Pressed");
     }
 
     protected virtual void OnLongPressDown()
     {
-        Console.WriteLine(ControllerName + ": Long Press Down");
+        if (ShowShortcutLog) Console.WriteLine(ControllerName + ": Long Press Down");
     }
 
     protected virtual void OnLongPressUp()
     {
-        Console.WriteLine(ControllerName + ": Long Press Up");
+        if (ShowShortcutLog) Console.WriteLine(ControllerName + ": Long Press Up");
     }
 
     protected virtual void OnLongPressHolding()
     {
-        Console.WriteLine(ControllerName + ": Long Press Holding");
+        if (ShowShortcutLog) Console.WriteLine(ControllerName + ": Long Press Holding");
     }
 }
