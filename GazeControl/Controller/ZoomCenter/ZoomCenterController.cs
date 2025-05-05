@@ -59,8 +59,26 @@ public class ZoomCenterController : GazeController
     }
 
     protected override void OnLongPressUp()
-    {
+    { 
         base.OnLongPressUp();
         App.HideZoomCrop();
+        var target = _data.Calibrated; 
+        var centerPoint = ScreenPoint.FromPercentage(0.5f, 0.5f);
+        if (!IsPointInCircle(target.PhysicalX, target.PhysicalY,
+                centerPoint.PhysicalX, centerPoint.PhysicalY,
+                ZoomCenterConfig.ImageSize / 2)) return;
+
+        var offset = (target - centerPoint) / ZoomCenterConfig.ZoomFactor;
+        WindowsMouseHelper.MoveCursor(_data.CalibratedSnapshot + offset);
+        WindowsMouseHelper.Click();
+        
+    }
+    
+    public static bool IsPointInCircle(int x, int y, float centerX, float centerY, int radius)
+    {
+        var dx = x - centerX;
+        var dy = y - centerY;
+        var distanceSquared = dx * dx + dy * dy;
+        return distanceSquared <= radius * radius;
     }
 }

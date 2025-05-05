@@ -3,7 +3,7 @@ namespace GazeControl.Controller.ZoomCenter;
 public static class ZoomCenterConfig
 {
     public const int CropSize = 400;
-    public const double ZoomFactor = 2.0;
+    public const float ZoomFactor = 2.0f;
     public const int BorderThickness = 2;
         
     public static int ImageSize => (int)(CropSize * ZoomFactor);
