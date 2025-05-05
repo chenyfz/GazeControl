@@ -1,4 +1,5 @@
-﻿using GazeControl.EyeTrackingProvider;
+﻿using GazeControl.Config;
+using GazeControl.EyeTrackingProvider;
 using GazeControl.Helpers;
 using GazeControl.Screen;
 
@@ -54,7 +55,7 @@ public class ZoomCenterController : GazeController
         base.OnLongPressDown();
         _data.SnapshotCalibrated();
         
-        App.SetShowZoomCrop(true, _data.CalibratedSnapshot, 400);
+        App.SetShowZoomCrop(true, _data.CalibratedSnapshot);
     }
 
     protected override void OnLongPressUp()

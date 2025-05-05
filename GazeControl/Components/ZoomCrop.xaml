@@ -13,18 +13,11 @@
         <Border x:Name="ImageBorder"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
-                Width="804"
-                Height="804"
-                BorderBrush="White" 
-                BorderThickness="2"
-                CornerRadius="402">
+                BorderBrush="White" >
             <Image x:Name="MagnifiedImage"
                    Stretch="Fill">
                 <Image.Clip>
-                    <!-- Fixed EllipseGeometry for 400x400 -->
-                    <EllipseGeometry RadiusX="400"
-                                     RadiusY="400"
-                                     Center="400,400" />
+                    <EllipseGeometry x:Name="ClipGeometry" />
                 </Image.Clip>
             </Image>
         </Border>
