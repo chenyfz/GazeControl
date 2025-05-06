@@ -1,4 +1,6 @@
-﻿using GazeControl.Config;
+﻿using GazeControl.Components.Crops;
+using GazeControl.Components.Gaze;
+using GazeControl.Config;
 using GazeControl.EyeTrackingProvider;
 using GazeControl.Helpers;
 using GazeControl.Screen;
@@ -35,14 +37,14 @@ public class ZoomCenterController : GazeController
     {
         base.OnModifiersDown();
         _state = ZoomCenterState.Holding;
-        App.ShowGazeVisualization = true;
+        GazeVisualizationEvent.ShowGazeVisualization = true;
     }
 
     protected override void OnModifiersUp()
     {
         base.OnModifiersUp();
         _state = ZoomCenterState.Idle;
-        App.ShowGazeVisualization = false;
+        GazeVisualizationEvent.ShowGazeVisualization = false;
     }
 
     protected override void OnShortPress()
@@ -56,14 +58,14 @@ public class ZoomCenterController : GazeController
         base.OnLongPressDown();
         _data.Snapshot();
         
-        App.SetShowZoomCrop(true, _data.GazeSnapshot);
+        ZoomCenterCropEvent.SetShow(true, _data.GazeSnapshot);
     }
 
     protected override void OnLongPressUp()
     { 
         base.OnLongPressUp();
         _state = ZoomCenterState.Locking;
-        App.HideZoomCrop();
+        ZoomCenterCropEvent.Hide();
         var target = _data.Gaze; 
         var centerPoint = ScreenPoint.FromPercentage(0.5f, 0.5f);
         if (!IsPointInCircle(target.LogicalX, target.LogicalX,

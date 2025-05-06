@@ -6,7 +6,7 @@ using GazeControl.Helpers;
 using GazeControl.Screen;
 using GazeControl.Utils;
 
-namespace GazeControl.Components;
+namespace GazeControl.Components.Calibration;
 
 public struct Point(int x, int y)
 {
@@ -31,7 +31,7 @@ public partial class CalibrationVisualization : UserControl, IDisposable
     public CalibrationVisualization()
     {
         InitializeComponent();
-        App.UpdateCalibrationVisualization += GenerateAndDrawArrows;
+        CalibrationVisualizationEvent.UpdateCalibrationVisualization += GenerateAndDrawArrows;
         KeyboardShortcutManager.ModifiedKeyDown += OnModifiedKeyDown;
         GenerateAndDrawArrows();
     }
@@ -41,7 +41,7 @@ public partial class CalibrationVisualization : UserControl, IDisposable
 
     public void Dispose()
     {
-        App.UpdateCalibrationVisualization -= GenerateAndDrawArrows;
+        CalibrationVisualizationEvent.UpdateCalibrationVisualization -= GenerateAndDrawArrows;
         KeyboardShortcutManager.ModifiedKeyDown -= OnModifiedKeyDown;
     }
 

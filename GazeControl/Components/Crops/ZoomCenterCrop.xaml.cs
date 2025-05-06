@@ -1,24 +1,25 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media.Imaging;
+using GazeControl.Components.Gaze;
 using GazeControl.Helpers;
 using GazeControl.Screen;
 using GazeControl.Controller.ZoomCenter;
 
-namespace GazeControl.Components;
+namespace GazeControl.Components.Crops;
 
-public partial class ZoomCrop : UserControl, IDisposable
+public partial class ZoomCenterCrop : UserControl, IDisposable
 {
     private bool _showZoomCrop;
 
-    public ZoomCrop()
+    public ZoomCenterCrop()
     {
         InitializeComponent();
         ApplyZoomConfig();
 
-        _showZoomCrop = App.ShowZoomCrop;
+        _showZoomCrop = ZoomCenterCropEvent.Show;
         UpdateZoomCropVisibility();
-        App.ShowZoomCropChanged += OnShowZoomCropChanged;
+        ZoomCenterCropEvent.ShowChanged += OnShowChanged;
     }
 
     private void ApplyZoomConfig()
@@ -38,10 +39,10 @@ public partial class ZoomCrop : UserControl, IDisposable
     
     public void Dispose()
     {
-        App.ShowZoomCropChanged -= OnShowZoomCropChanged;
+        ZoomCenterCropEvent.ShowChanged -= OnShowChanged;
     }
 
-    private void OnShowZoomCropChanged(bool show, ScreenPoint location)
+    private void OnShowChanged(bool show, ScreenPoint location)
     {
         Dispatcher.Invoke(async () =>
         {
@@ -49,7 +50,7 @@ public partial class ZoomCrop : UserControl, IDisposable
 
             if (show)
             {
-                App.ShowGazeVisualization = false;
+                GazeVisualizationEvent.ShowGazeVisualization = false;
 
                 await Task.Delay(64);
 
@@ -60,7 +61,7 @@ public partial class ZoomCrop : UserControl, IDisposable
                     location.PhysicalY - sizeWithDpiFactor / 2,
                     sizeWithDpiFactor, sizeWithDpiFactor);
                 ApplyBitmap(bmp);
-                App.ShowGazeVisualization = true;
+                GazeVisualizationEvent.ShowGazeVisualization = true;
             }
 
             UpdateZoomCropVisibility();

@@ -1,6 +1,7 @@
 ﻿using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using GazeControl.Components.Calibration;
 using GazeControl.Config;
 using GazeControl.Controller;
 using GazeControl.Controller.ZoomCenter;
@@ -69,7 +70,7 @@ public partial class MainWindow : Window
     private void OnResetCalibration(object sender, RoutedEventArgs e)
     {
         EyeTrackingDataSource.Instance.Calibrator.Reset();
-        App.InvokeUpdateCalibrationVisualization();
+        CalibrationVisualizationEvent.InvokeUpdateCalibrationVisualization();
     }
 
     protected override void OnClosed(EventArgs e)

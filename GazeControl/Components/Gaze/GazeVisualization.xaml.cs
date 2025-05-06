@@ -5,7 +5,7 @@ using GazeControl.Controller.ZoomPursuit;
 using GazeControl.EyeTrackingProvider;
 using GazeControl.Helpers;
 
-namespace GazeControl.Components;
+namespace GazeControl.Components.Gaze;
 
 public partial class GazeVisualization : UserControl, IDisposable
 {
@@ -19,15 +19,15 @@ public partial class GazeVisualization : UserControl, IDisposable
         GazeEllipse.Height = 160;
 
         WindowsCursorHelper.Backup();
-        _showGazeVis = App.ShowGazeVisualization;
+        _showGazeVis = GazeVisualizationEvent.ShowGazeVisualization;
         UpdateGazeVisibility();
-        App.ShowGazeVisualizationChanged += OnShowGazeVisualizationChanged;
+        GazeVisualizationEvent.ShowGazeVisualizationChanged += OnShowGazeVisualizationChanged;
         CompositionTarget.Rendering += OnRendering;
     }
 
     public void Dispose()
     {
-        App.ShowGazeVisualizationChanged -= OnShowGazeVisualizationChanged;
+        GazeVisualizationEvent.ShowGazeVisualizationChanged -= OnShowGazeVisualizationChanged;
         CompositionTarget.Rendering -= OnRendering;
         WindowsCursorHelper.Restore();
     }

@@ -1,4 +1,5 @@
-﻿using GazeControl.Config;
+﻿using GazeControl.Components.Gaze;
+using GazeControl.Config;
 using GazeControl.EyeTrackingProvider;
 using GazeControl.Helpers;
 using GazeControl.Screen;
@@ -62,14 +63,14 @@ public class ZoomPursuitController : GazeController
     {
         base.OnModifiersDown();
         _state = ZoomPursuitState.Holding;
-        App.ShowGazeVisualization = true;
+        GazeVisualizationEvent.ShowGazeVisualization = true;
     }
 
     protected override void OnModifiersUp()
     {
         base.OnModifiersUp();
         _state = ZoomPursuitState.Idle;
-        App.ShowGazeVisualization = false;
+        GazeVisualizationEvent.ShowGazeVisualization = false;
     }
 
     protected override void OnShortPress()

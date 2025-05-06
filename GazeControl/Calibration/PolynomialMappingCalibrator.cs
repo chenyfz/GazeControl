@@ -1,4 +1,5 @@
-﻿using GazeControl.Screen;
+﻿using GazeControl.Components.Calibration;
+using GazeControl.Screen;
 using MathNet.Numerics.LinearAlgebra;
 using MathNet.Numerics.LinearAlgebra.Double;
 
@@ -28,7 +29,7 @@ public class PolynomialMappingCalibrator : ICalibrator
         }
 
         FitPolynomialModel();
-        App.InvokeUpdateCalibrationVisualization();
+        CalibrationVisualizationEvent.InvokeUpdateCalibrationVisualization();
     }
 
     public void Reset()
