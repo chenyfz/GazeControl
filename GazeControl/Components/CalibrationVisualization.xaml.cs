@@ -48,9 +48,10 @@ public partial class CalibrationVisualization : UserControl, IDisposable
     private void OnModifiedKeyDown(int vkCode)
     {
         if (vkCode != KeyConsts.V) return;
-        Console.WriteLine("test");
         _isShow = !_isShow;
-        if (_isShow) DrawAllArrows();
+        Console.WriteLine("Show Calibration: " + _isShow);
+
+        if (_isShow) GenerateAndDrawArrows();
         else Clear();
     }
 

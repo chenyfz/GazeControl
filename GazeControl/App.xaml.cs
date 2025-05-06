@@ -43,6 +43,7 @@ public partial class App : Application
 
     public static void InvokeUpdateCalibrationVisualization()
     {
+        Console.WriteLine("Invoke Calibration Update");
         UpdateCalibrationVisualization?.Invoke();
     }
 

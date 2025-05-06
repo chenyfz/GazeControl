@@ -69,6 +69,7 @@ public partial class MainWindow : Window
     private void OnResetCalibration(object sender, RoutedEventArgs e)
     {
         EyeTrackingDataSource.Instance.Calibrator.Reset();
+        App.InvokeUpdateCalibrationVisualization();
     }
 
     protected override void OnClosed(EventArgs e)
