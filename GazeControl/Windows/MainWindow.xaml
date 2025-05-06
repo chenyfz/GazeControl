@@ -22,8 +22,8 @@
                   Grid.Row="0"
                   Margin="0,0,0,10"
                   SelectionChanged="OnControllerChanged">
-            <ComboBoxItem Content="Zoom Pursuit" />
-            <ComboBoxItem Content="Zoom Center (TD Control like)" IsSelected="True" />
+            <ComboBoxItem Content="Zoom Pursuit" IsSelected="True" />
+            <ComboBoxItem Content="Zoom Center (TD Control like)" />
             <ComboBoxItem Content="Zoom Pad (Windows Eye Control like)" />
         </ComboBox>
 

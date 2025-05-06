@@ -77,4 +77,9 @@ public class ScreenPoint
         return
             $"Percentage: ({PercentageX:F4}, {PercentageY:F4}) | Logical: ({LogicalX}, {LogicalY}) | Physical: ({PhysicalX}, {PhysicalY})";
     }
+
+    public int PhysicalLengthSquare()
+    {
+        return PhysicalX * PhysicalX + PhysicalY * PhysicalY;
+    }
 }

@@ -43,21 +43,20 @@ public class ZoomPursuitController : GazeController
     {
         var z = ZoomState.CurrentZoomLevel;
         var z0 = ZoomState.ZoomLevelBeforeMagnifying;
+        
+        if (Math.Abs(z - z0) < 0.01f) return;
 
         var baseGaze = Math.Abs(z0 - 1f) < 0.01f
             ? _data.CalibratedSnapshot
             : _data.CorrectedSnapshot;
-        var currentGaze = Math.Abs(z0 - 1f) < 0.01f
-            ? _data.Calibrated
-            : _data.Calibrated + _data.HistoryCorrection / z;
 
-        _data.CurrentCorrection = z - z0 > 0.2f ? (currentGaze - baseGaze) / (z - z0 + 0.01f) : ScreenPoint.Zero();
+        _data.CurrentCorrection = (_data.Calibrated - _data.CalibratedSnapshot) / (z - z0 + 0.01f);
+
         _data.UpdateCorrected(baseGaze + _data.CurrentCorrection);
 
         ZoomState.RenderPointDuringZoom = _data.Corrected;
         WindowsMouseHelper.MoveCursor(_data.Corrected);
     }
-
 
     protected override void OnModifiersDown()
     {
