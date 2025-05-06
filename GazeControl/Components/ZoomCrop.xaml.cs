@@ -53,10 +53,12 @@ public partial class ZoomCrop : UserControl, IDisposable
 
                 await Task.Delay(64);
 
+                var sizeWithDpiFactor = (int)(ZoomCenterConfig.CropSize * ScreenInfoManager.Instance.CurrentScreenInfo.DpiScalingFactor);
+
                 var bmp = WindowsCropZoomHelper.CaptureScreenArea(
-                    location.PhysicalX - ZoomCenterConfig.CropSize / 2,
-                    location.PhysicalY - ZoomCenterConfig.CropSize / 2,
-                    ZoomCenterConfig.CropSize, ZoomCenterConfig.CropSize);
+                    location.PhysicalX - sizeWithDpiFactor / 2,
+                    location.PhysicalY - sizeWithDpiFactor / 2,
+                    sizeWithDpiFactor, sizeWithDpiFactor);
                 ApplyBitmap(bmp);
                 App.ShowGazeVisualization = true;
             }

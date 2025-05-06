@@ -66,8 +66,8 @@ public class ZoomCenterController : GazeController
         App.HideZoomCrop();
         var target = _data.Gaze; 
         var centerPoint = ScreenPoint.FromPercentage(0.5f, 0.5f);
-        if (!IsPointInCircle(target.PhysicalX, target.PhysicalY,
-                centerPoint.PhysicalX, centerPoint.PhysicalY,
+        if (!IsPointInCircle(target.LogicalX, target.LogicalX,
+                centerPoint.LogicalX, centerPoint.LogicalX,
                 ZoomCenterConfig.ImageSize / 2)) return;
 
         var offset = (target - centerPoint) / ZoomCenterConfig.ZoomFactor;

@@ -6,6 +6,9 @@ public readonly struct ScreenInfo
     public readonly int LogicalScreenHeight;
     public readonly int PhysicalScreenWidth;
     public readonly int PhysicalScreenHeight;
+    /// <summary>
+    /// = Physical / Logical
+    /// </summary>
     public readonly double DpiScalingFactor;
 
     public ScreenInfo(int logicalScreenWidth, int logicalScreenHeight, int physicalScreenWidth,
