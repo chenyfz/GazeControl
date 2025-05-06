@@ -5,33 +5,21 @@ namespace GazeControl.Controller.ZoomCenter;
 
 public class ZoomCenterGazeData (int queueSize)
 {
-    private readonly Queue<ScreenPoint> _recentCalibrated = new();
-    private readonly Queue<ScreenPoint> _recentUncalibrated = new();
-
-    public ScreenPoint Calibrated = ScreenPoint.Zero();
-    public ScreenPoint CalibratedSnapshot = ScreenPoint.Zero();
+    private readonly Queue<ScreenPoint> _recentGaze = new();
     
-    public ScreenPoint Uncalibrated = ScreenPoint.Zero();
-    public ScreenPoint UncalibratedSnapshot = ScreenPoint.Zero();
+    public ScreenPoint Gaze = ScreenPoint.Zero();
+    public ScreenPoint GazeSnapshot = ScreenPoint.Zero();
     
-    public void Update(ScreenPoint calibrated, ScreenPoint uncalibrated)
+    public void Update(ScreenPoint uncalibrated)
     {
-        Calibrated = calibrated;
-        Uncalibrated = uncalibrated;
-        EnqueueWithLimit(_recentCalibrated, calibrated);
-        EnqueueWithLimit(_recentUncalibrated, uncalibrated);
+        Gaze = uncalibrated;
+        EnqueueWithLimit(_recentGaze, uncalibrated);
     }
     
-    public void SnapshotCalibrated()
+    public void Snapshot()
     {
-        CalibratedSnapshot = EyeTrackingDataUtils.Average(_recentCalibrated);
+        GazeSnapshot = EyeTrackingDataUtils.Average(_recentGaze);
     }
-
-    public void SnapshotUncalibrated()
-    {
-        UncalibratedSnapshot = EyeTrackingDataUtils.Average(_recentUncalibrated);
-    }
-
     
     private void EnqueueWithLimit(Queue<ScreenPoint> queue, ScreenPoint data)
     {

@@ -1,12 +1,8 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media.Imaging;
-using GazeControl.Config;
 using GazeControl.Helpers;
 using GazeControl.Screen;
-using System.Windows.Threading;
-using System.Threading.Tasks;
-using System.Windows.Media;
 using GazeControl.Controller.ZoomCenter;
 
 namespace GazeControl.Components;
@@ -35,7 +31,7 @@ public partial class ZoomCrop : UserControl, IDisposable
         ClipGeometry.RadiusX = ZoomCenterConfig.EllipseRadius;
         ClipGeometry.RadiusY = ZoomCenterConfig.EllipseRadius;
         ClipGeometry.Center = new System.Windows.Point(ZoomCenterConfig.EllipseRadius, ZoomCenterConfig.EllipseRadius);
-        
+
         MagnifiedImage.Width = ZoomCenterConfig.ImageSize;
         MagnifiedImage.Height = ZoomCenterConfig.ImageSize;
     }
@@ -71,7 +67,7 @@ public partial class ZoomCrop : UserControl, IDisposable
     
     private void UpdateZoomCropVisibility()
     {
-        this.Visibility = _showZoomCrop ? Visibility.Visible : Visibility.Collapsed;
+        Visibility = _showZoomCrop ? Visibility.Visible : Visibility.Collapsed;
     }
     
     private void ApplyBitmap(BitmapSource bmp)

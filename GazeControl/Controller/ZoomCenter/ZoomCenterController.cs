@@ -9,7 +9,7 @@ internal enum ZoomCenterState
 {
     Idle,
     Holding,
-    Magnify
+    Locking
 }
 
 public class ZoomCenterController : GazeController
@@ -24,10 +24,11 @@ public class ZoomCenterController : GazeController
     {
         base.OnEyeTrackingUpdate(data);
         
-        if (!EyeTrackingDataSource.Instance.TryGetStableGazePoint(out var calibrated, out var uncalibrated)) return;
+        if (!EyeTrackingDataSource.Instance.TryGetStableGazePoint(out _, out var uncalibrated)) return;
         
-        _data.Update(calibrated, uncalibrated);
-        if (_state is not ZoomCenterState.Idle) WindowsMouseHelper.MoveCursor(_data.Calibrated);
+        _data.Update(uncalibrated);
+        if (_state is ZoomCenterState.Locking) return;
+        if (_state is not ZoomCenterState.Idle) WindowsMouseHelper.MoveCursor(_data.Gaze);
     }
 
     protected override void OnModifiersDown()
@@ -53,28 +54,29 @@ public class ZoomCenterController : GazeController
     protected override void OnLongPressDown()
     {
         base.OnLongPressDown();
-        _data.SnapshotCalibrated();
+        _data.Snapshot();
         
-        App.SetShowZoomCrop(true, _data.CalibratedSnapshot);
+        App.SetShowZoomCrop(true, _data.GazeSnapshot);
     }
 
     protected override void OnLongPressUp()
     { 
         base.OnLongPressUp();
+        _state = ZoomCenterState.Locking;
         App.HideZoomCrop();
-        var target = _data.Calibrated; 
+        var target = _data.Gaze; 
         var centerPoint = ScreenPoint.FromPercentage(0.5f, 0.5f);
         if (!IsPointInCircle(target.PhysicalX, target.PhysicalY,
                 centerPoint.PhysicalX, centerPoint.PhysicalY,
                 ZoomCenterConfig.ImageSize / 2)) return;
 
         var offset = (target - centerPoint) / ZoomCenterConfig.ZoomFactor;
-        WindowsMouseHelper.MoveCursor(_data.CalibratedSnapshot + offset);
+        WindowsMouseHelper.MoveCursor(_data.GazeSnapshot + offset);
         WindowsMouseHelper.Click();
-        
+        _state = ZoomCenterState.Holding;
     }
     
-    public static bool IsPointInCircle(int x, int y, float centerX, float centerY, int radius)
+    private static bool IsPointInCircle(int x, int y, float centerX, float centerY, int radius)
     {
         var dx = x - centerX;
         var dy = y - centerY;
