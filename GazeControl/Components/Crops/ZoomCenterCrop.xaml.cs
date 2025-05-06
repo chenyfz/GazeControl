@@ -1,45 +1,44 @@
 ﻿using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Media.Imaging;
 using GazeControl.Components.Gaze;
+using GazeControl.Controller.ZoomCenter;
 using GazeControl.Helpers;
 using GazeControl.Screen;
-using GazeControl.Controller.ZoomCenter;
 
 namespace GazeControl.Components.Crops;
 
-public partial class ZoomCenterCrop : UserControl, IDisposable
+public partial class ZoomCenterCrop : IDisposable
 {
     private bool _showZoomCrop;
 
     public ZoomCenterCrop()
     {
         InitializeComponent();
-        ApplyZoomConfig();
+        ApplyZoomCenterConfig();
 
         _showZoomCrop = ZoomCenterCropEvent.Show;
         UpdateZoomCropVisibility();
         ZoomCenterCropEvent.ShowChanged += OnShowChanged;
     }
 
-    private void ApplyZoomConfig()
+    public void Dispose()
+    {
+        ZoomCenterCropEvent.ShowChanged -= OnShowChanged;
+    }
+
+    private void ApplyZoomCenterConfig()
     {
         ImageBorder.Width = ZoomCenterConfig.BorderSize;
         ImageBorder.Height = ZoomCenterConfig.BorderSize;
         ImageBorder.CornerRadius = new CornerRadius(ZoomCenterConfig.BorderRadius);
         ImageBorder.BorderThickness = new Thickness(ZoomCenterConfig.BorderThickness);
-        
+
         ClipGeometry.RadiusX = ZoomCenterConfig.EllipseRadius;
         ClipGeometry.RadiusY = ZoomCenterConfig.EllipseRadius;
-        ClipGeometry.Center = new System.Windows.Point(ZoomCenterConfig.EllipseRadius, ZoomCenterConfig.EllipseRadius);
+        ClipGeometry.Center = new Point(ZoomCenterConfig.EllipseRadius, ZoomCenterConfig.EllipseRadius);
 
         MagnifiedImage.Width = ZoomCenterConfig.ImageSize;
         MagnifiedImage.Height = ZoomCenterConfig.ImageSize;
-    }
-    
-    public void Dispose()
-    {
-        ZoomCenterCropEvent.ShowChanged -= OnShowChanged;
     }
 
     private void OnShowChanged(bool show, ScreenPoint location)
@@ -54,7 +53,8 @@ public partial class ZoomCenterCrop : UserControl, IDisposable
 
                 await Task.Delay(64);
 
-                var sizeWithDpiFactor = (int)(ZoomCenterConfig.CropSize * ScreenInfoManager.Instance.CurrentScreenInfo.DpiScalingFactor);
+                var sizeWithDpiFactor = (int)(ZoomCenterConfig.CropSize *
+                                              ScreenInfoManager.Instance.CurrentScreenInfo.DpiScalingFactor);
 
                 var bmp = WindowsCropZoomHelper.CaptureScreenArea(
                     location.PhysicalX - sizeWithDpiFactor / 2,
@@ -67,12 +67,12 @@ public partial class ZoomCenterCrop : UserControl, IDisposable
             UpdateZoomCropVisibility();
         });
     }
-    
+
     private void UpdateZoomCropVisibility()
     {
         Visibility = _showZoomCrop ? Visibility.Visible : Visibility.Collapsed;
     }
-    
+
     private void ApplyBitmap(BitmapSource bmp)
     {
         MagnifiedImage.Source = bmp;

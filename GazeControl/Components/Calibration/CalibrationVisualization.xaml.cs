@@ -36,8 +36,8 @@ public partial class CalibrationVisualization : UserControl, IDisposable
         GenerateAndDrawArrows();
     }
 
-    private int ArrowGridCols { get; set; } = 32;
-    private int ArrowGridRows { get; set; } = 18;
+    private int ArrowGridCols { get; } = 32;
+    private int ArrowGridRows { get; } = 18;
 
     public void Dispose()
     {

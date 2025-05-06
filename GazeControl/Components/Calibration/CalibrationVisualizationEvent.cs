@@ -10,5 +10,4 @@ public abstract class CalibrationVisualizationEvent
         Console.WriteLine("Invoke Calibration Update");
         UpdateCalibrationVisualization?.Invoke();
     }
-
 }

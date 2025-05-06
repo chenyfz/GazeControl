@@ -1,12 +1,11 @@
-﻿using System;
-using System.Drawing;
+﻿using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Windows;
-using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using PixelFormat = System.Drawing.Imaging.PixelFormat;
+using Size = System.Drawing.Size;
 
 namespace GazeControl.Helpers;
 
@@ -17,7 +16,7 @@ public abstract class WindowsCropZoomHelper
         var bitmap = new Bitmap(width, height, PixelFormat.Format32bppArgb);
         using (var g = Graphics.FromImage(bitmap))
         {
-            g.CopyFromScreen(x, y, 0, 0, new System.Drawing.Size(width, height), CopyPixelOperation.SourceCopy);
+            g.CopyFromScreen(x, y, 0, 0, new Size(width, height), CopyPixelOperation.SourceCopy);
         }
 
         var hBitmap = bitmap.GetHbitmap();
@@ -33,22 +32,20 @@ public abstract class WindowsCropZoomHelper
         const int height = 100;
         const int stride = width * 4;
         var pixels = new byte[height * stride];
-        
+
         for (var y = 0; y < height; y++)
+        for (var x = 0; x < width; x++)
         {
-            for (var x = 0; x < width; x++)
-            {
-                var index = y * stride + x * 4;
-                pixels[index] = 0;
-                pixels[index + 1] = 0;
-                pixels[index + 2] = 255;
-                pixels[index + 3] = 255; 
-            }
+            var index = y * stride + x * 4;
+            pixels[index] = 0;
+            pixels[index + 1] = 0;
+            pixels[index + 2] = 255;
+            pixels[index + 3] = 255;
         }
-        
+
         return BitmapSource.Create(
-            width, height, 96, 96, 
-            PixelFormats.Bgra32, null, 
+            width, height, 96, 96,
+            PixelFormats.Bgra32, null,
             pixels, stride);
     }
 

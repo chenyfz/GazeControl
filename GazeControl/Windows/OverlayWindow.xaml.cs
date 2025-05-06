@@ -3,7 +3,7 @@ using System.Windows.Interop;
 using GazeControl.Helpers;
 using GazeControl.Screen;
 
-namespace GazeControl;
+namespace GazeControl.Windows;
 
 public partial class OverlayWindow : Window, IDisposable
 {
@@ -17,6 +17,7 @@ public partial class OverlayWindow : Window, IDisposable
         GazeVisualizationControl.Dispose();
         CalibrationVisualizationControl.Dispose();
         ZoomCropControl.Dispose();
+        ZoomPadCropControl.Dispose();
     }
 
     protected override void OnSourceInitialized(EventArgs e)

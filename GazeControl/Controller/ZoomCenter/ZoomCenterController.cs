@@ -1,6 +1,5 @@
 ﻿using GazeControl.Components.Crops;
 using GazeControl.Components.Gaze;
-using GazeControl.Config;
 using GazeControl.EyeTrackingProvider;
 using GazeControl.Helpers;
 using GazeControl.Screen;
@@ -21,13 +20,13 @@ public class ZoomCenterController : GazeController
 
     public override string ControllerName { get; set; } = "Zoom Center Controller";
     public override bool ShowShortcutLog { get; set; } = true;
-    
+
     protected override void OnEyeTrackingUpdate(ScreenPoint data)
     {
         base.OnEyeTrackingUpdate(data);
-        
+
         if (!EyeTrackingDataSource.Instance.TryGetStableGazePoint(out _, out var uncalibrated)) return;
-        
+
         _data.Update(uncalibrated);
         if (_state is ZoomCenterState.Locking) return;
         if (_state is not ZoomCenterState.Idle) WindowsMouseHelper.MoveCursor(_data.Gaze);
@@ -57,16 +56,16 @@ public class ZoomCenterController : GazeController
     {
         base.OnLongPressDown();
         _data.Snapshot();
-        
+
         ZoomCenterCropEvent.SetShow(true, _data.GazeSnapshot);
     }
 
     protected override void OnLongPressUp()
-    { 
+    {
         base.OnLongPressUp();
         _state = ZoomCenterState.Locking;
         ZoomCenterCropEvent.Hide();
-        var target = _data.Gaze; 
+        var target = _data.Gaze;
         var centerPoint = ScreenPoint.FromPercentage(0.5f, 0.5f);
         if (!IsPointInCircle(target.LogicalX, target.LogicalX,
                 centerPoint.LogicalX, centerPoint.LogicalX,
@@ -77,7 +76,7 @@ public class ZoomCenterController : GazeController
         WindowsMouseHelper.Click();
         _state = ZoomCenterState.Holding;
     }
-    
+
     private static bool IsPointInCircle(int x, int y, float centerX, float centerY, int radius)
     {
         var dx = x - centerX;

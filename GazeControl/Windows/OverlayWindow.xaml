@@ -1,4 +1,4 @@
-﻿<Window x:Class="GazeControl.OverlayWindow"
+﻿<Window x:Class="GazeControl.Windows.OverlayWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:gazeVisualization="clr-namespace:GazeControl.Components.Gaze"
@@ -16,7 +16,8 @@
         SnapsToDevicePixels="True">
     <Grid>
         <calibration:CalibrationVisualization x:Name="CalibrationVisualizationControl" />
-        <crops:ZoomCenterCrop x:Name="ZoomCropControl"></crops:ZoomCenterCrop>
+        <crops:ZoomCenterCrop x:Name="ZoomCropControl" />
+        <crops:ZoomPadCrop x:Name="ZoomPadCropControl" />
         <gazeVisualization:GazeVisualization x:Name="GazeVisualizationControl" />
     </Grid>
 </Window>

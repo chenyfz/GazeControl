@@ -1,7 +1,5 @@
 ﻿using System.Windows;
-using System.Windows.Media.Imaging;
-using GazeControl.Config;
-using GazeControl.Screen;
+using GazeControl.Windows;
 
 namespace GazeControl;
 

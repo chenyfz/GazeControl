@@ -3,6 +3,7 @@
 public abstract class GazeVisualizationEvent
 {
     private static bool _showGazeVisualization;
+
     public static bool ShowGazeVisualization
     {
         get => _showGazeVisualization;
@@ -13,5 +14,6 @@ public abstract class GazeVisualizationEvent
             ShowGazeVisualizationChanged?.Invoke(_showGazeVisualization);
         }
     }
+
     public static event Action<bool>? ShowGazeVisualizationChanged;
 }

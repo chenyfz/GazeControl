@@ -21,7 +21,7 @@
         <PackageReference Include="SharpDX.Direct2D1" Version="4.2.0"/>
         <PackageReference Include="SharpDX.DXGI" Version="4.2.0"/>
         <PackageReference Include="SharpDX.Mathematics" Version="4.2.0"/>
-        <PackageReference Include="System.Drawing.Common" Version="9.0.4" />
+        <PackageReference Include="System.Drawing.Common" Version="9.0.4"/>
     </ItemGroup>
 
     <ItemGroup>
@@ -49,24 +49,24 @@
             <SubType>Designer</SubType>
         </Page>
         <Page Update="Components\GazeVisualization\GazeVisualization.xaml">
-          <Generator>MSBuild:Compile</Generator>
-          <XamlRuntime>Wpf</XamlRuntime>
-          <SubType>Designer</SubType>
+            <Generator>MSBuild:Compile</Generator>
+            <XamlRuntime>Wpf</XamlRuntime>
+            <SubType>Designer</SubType>
         </Page>
         <Page Update="Components\CalibrationVisualization\CalibrationVisualization.xaml">
-          <Generator>MSBuild:Compile</Generator>
-          <XamlRuntime>Wpf</XamlRuntime>
-          <SubType>Designer</SubType>
+            <Generator>MSBuild:Compile</Generator>
+            <XamlRuntime>Wpf</XamlRuntime>
+            <SubType>Designer</SubType>
         </Page>
         <Page Update="Components\Crops\ZoomCenterCrop.xaml">
-          <Generator>MSBuild:Compile</Generator>
-          <XamlRuntime>Wpf</XamlRuntime>
-          <SubType>Designer</SubType>
+            <Generator>MSBuild:Compile</Generator>
+            <XamlRuntime>Wpf</XamlRuntime>
+            <SubType>Designer</SubType>
         </Page>
         <Page Update="Components\Crops\ZoomPadCrop.xaml">
-          <Generator>MSBuild:Compile</Generator>
-          <XamlRuntime>Wpf</XamlRuntime>
-          <SubType>Designer</SubType>
+            <Generator>MSBuild:Compile</Generator>
+            <XamlRuntime>Wpf</XamlRuntime>
+            <SubType>Designer</SubType>
         </Page>
     </ItemGroup>
 

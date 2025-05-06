@@ -44,7 +44,7 @@ public class ZoomPursuitController : GazeController
     {
         var z = ZoomState.CurrentZoomLevel;
         var z0 = ZoomState.ZoomLevelBeforeMagnifying;
-        
+
         if (Math.Abs(z - z0) < 0.01f) return;
 
         var baseGaze = Math.Abs(z0 - 1f) < 0.01f
@@ -108,7 +108,7 @@ public class ZoomPursuitController : GazeController
             ZoomState.CurrentZoomLevel,
             ZoomState.CurrentZoomLevel + GlobalConfig.ZoomFactorSteps,
             ZoomState.ZoomOffset,
-            _data.Corrected
+            _data.CorrectedSnapshot
         );
     }
 

@@ -10,7 +10,7 @@ using GazeControl.Controller.ZoomPursuit;
 using GazeControl.EyeTrackingProvider;
 using GazeControl.Screen;
 
-namespace GazeControl;
+namespace GazeControl.Windows;
 
 public partial class MainWindow : Window
 {

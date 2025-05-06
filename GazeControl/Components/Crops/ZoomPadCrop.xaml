@@ -1,0 +1,63 @@
+﻿<UserControl x:Class="GazeControl.Components.Crops.ZoomPadCrop"
+             x:Name="ZoomCropControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d"
+             d:DesignHeight="300" d:DesignWidth="300"
+             Background="Transparent">
+    <Canvas Background="Transparent">
+        <Rectangle x:Name="BackgroundRect"
+                   Fill="#AA000000"
+                   RadiusX="20"
+                   RadiusY="20" />
+        <Border x:Name="ImageBorder"
+                BorderBrush="White"
+                Canvas.Left="{Binding (Canvas.Left), ElementName=CenterPoint}"
+                Canvas.Top="{Binding (Canvas.Top), ElementName=CenterPoint}">
+            <Image x:Name="MagnifiedImage"
+                   Stretch="Fill">
+                <Image.Clip>
+                    <EllipseGeometry x:Name="ClipGeometry" />
+                </Image.Clip>
+            </Image>
+        </Border>
+        <Rectangle x:Name="CenterPoint"
+                   Width="0"
+                   Height="0"
+                   Visibility="Collapsed" />
+        <Path x:Name="UpArrow"
+              Data="M -20,0 L 20,0 L 0,-20 Z"
+              Fill="White"
+              Cursor="Hand">
+            <Path.Effect>
+                <DropShadowEffect ShadowDepth="1" Color="Black" Opacity="0.7" BlurRadius="3" />
+            </Path.Effect>
+        </Path>
+        <Path x:Name="DownArrow"
+              Data="M -20,0 L 20,0 L 0,20 Z"
+              Fill="White"
+              Cursor="Hand">
+            <Path.Effect>
+                <DropShadowEffect ShadowDepth="1" Color="Black" Opacity="0.7" BlurRadius="3" />
+            </Path.Effect>
+        </Path>
+        <Path x:Name="LeftArrow"
+              Data="M 0,-20 L 0,20 L -20,0 Z"
+              Fill="White"
+              Cursor="Hand">
+            <Path.Effect>
+                <DropShadowEffect ShadowDepth="1" Color="Black" Opacity="0.7" BlurRadius="3" />
+            </Path.Effect>
+        </Path>
+        <Path x:Name="RightArrow"
+              Data="M 0,-20 L 0,20 L 20,0 Z"
+              Fill="White"
+              Cursor="Hand">
+            <Path.Effect>
+                <DropShadowEffect ShadowDepth="1" Color="Black" Opacity="0.7" BlurRadius="3" />
+            </Path.Effect>
+        </Path>
+    </Canvas>
+</UserControl>

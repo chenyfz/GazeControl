@@ -7,13 +7,12 @@
              mc:Ignorable="d"
              d:DesignHeight="300" d:DesignWidth="300">
     <Grid>
-        <Rectangle Fill="#AA000000">
-        </Rectangle>
+        <Rectangle Fill="#AA000000" />
 
         <Border x:Name="ImageBorder"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
-                BorderBrush="White" >
+                BorderBrush="White">
             <Image x:Name="MagnifiedImage"
                    Stretch="Fill">
                 <Image.Clip>

@@ -4,7 +4,6 @@ namespace GazeControl.Components.Crops;
 
 public abstract class ZoomCenterCropEvent
 {
-    
     public static bool Show { get; private set; }
 
     public static event Action<bool, ScreenPoint>? ShowChanged;
@@ -15,7 +14,7 @@ public abstract class ZoomCenterCropEvent
         Show = show;
         ShowChanged?.Invoke(show, location);
     }
-    
+
     public static void Hide()
     {
         Show = false;

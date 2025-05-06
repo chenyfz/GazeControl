@@ -10,7 +10,9 @@ public class PolynomialMappingCalibrator : ICalibrator
     private const int GridCols = 5;
     private const int GridRows = 3;
 
-    private readonly Dictionary<(int, int), (ScreenPoint estimated, ScreenPoint actual, bool isUpdated)> _gridData = new();
+    private readonly Dictionary<(int, int), (ScreenPoint estimated, ScreenPoint actual, bool isUpdated)> _gridData =
+        new();
+
     private Vector<double>? _polynomialParams;
 
     public PolynomialMappingCalibrator()
@@ -23,10 +25,7 @@ public class PolynomialMappingCalibrator : ICalibrator
     {
         var (closestKey, _) = GetClosestGridKey(estimatedPoint.PercentageX, estimatedPoint.PercentageY);
 
-        if (closestKey != null)
-        {
-            _gridData[closestKey.Value] = (estimatedPoint, actualPoint, true);
-        }
+        if (closestKey != null) _gridData[closestKey.Value] = (estimatedPoint, actualPoint, true);
 
         FitPolynomialModel();
         CalibrationVisualizationEvent.InvokeUpdateCalibrationVisualization();
@@ -65,22 +64,22 @@ public class PolynomialMappingCalibrator : ICalibrator
         var minDist = double.MaxValue;
         (int, int)? bestKey = null;
 
-        foreach(var kvp in _gridData)
+        foreach (var kvp in _gridData)
         {
-             var gridX = kvp.Value.estimated.PercentageX; // Use the 'estimated' part of the stored point
-             var gridY = kvp.Value.estimated.PercentageY;
+            var gridX = kvp.Value.estimated.PercentageX; // Use the 'estimated' part of the stored point
+            var gridY = kvp.Value.estimated.PercentageY;
 
-             var dx = x - gridX;
-             var dy = y - gridY;
-             var dist = dx * dx + dy * dy;
+            var dx = x - gridX;
+            var dy = y - gridY;
+            var dist = dx * dx + dy * dy;
 
-             if (!(dist < minDist)) continue;
-             minDist = dist;
-             bestKey = kvp.Key;
+            if (!(dist < minDist)) continue;
+            minDist = dist;
+            bestKey = kvp.Key;
         }
 
         // Fallback if _gridData is empty for some reason, though InitializeGrid prevents this
-        if (bestKey == null && !_gridData.Any()) {
+        if (bestKey == null && !_gridData.Any())
             for (var i = 0; i < GridCols; i++)
             for (var j = 0; j < GridRows; j++)
             {
@@ -95,7 +94,6 @@ public class PolynomialMappingCalibrator : ICalibrator
                 minDist = dist;
                 bestKey = (i, j);
             }
-        }
 
 
         return (bestKey, minDist);
@@ -112,8 +110,8 @@ public class PolynomialMappingCalibrator : ICalibrator
 
         if (n < 6)
         {
-             _polynomialParams = null;
-             return;
+            _polynomialParams = null;
+            return;
         }
 
 
@@ -168,19 +166,16 @@ public class PolynomialMappingCalibrator : ICalibrator
 
         try
         {
-             _polynomialParams = A.Svd().Solve(b);
+            _polynomialParams = A.Svd().Solve(b);
 
-             if (_polynomialParams == null || _polynomialParams.Exists(double.IsNaN))
-             {
-                 _polynomialParams = null;
-             }
+            if (_polynomialParams == null || _polynomialParams.Exists(double.IsNaN)) _polynomialParams = null;
         }
-        catch (System.NotFiniteNumberException) // Catch potential issues during SVD/Solve
+        catch (NotFiniteNumberException) // Catch potential issues during SVD/Solve
         {
-             _polynomialParams = null; // Indicate fitting failure
-             // Consider logging the error here
+            _polynomialParams = null; // Indicate fitting failure
+            // Consider logging the error here
         }
-        catch (System.ArgumentException) // Can happen if matrix is singular or has issues
+        catch (ArgumentException) // Can happen if matrix is singular or has issues
         {
             _polynomialParams = null;
             // Consider logging the error here
