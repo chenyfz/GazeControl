@@ -2,7 +2,7 @@
 
 public static class ZoomPadConfig
 {
-    public const int CropSize = 120;
+    public const int CropSize = 150;
     public const float ZoomFactor = 2.0f;
     public const int BorderThickness = 2;
 

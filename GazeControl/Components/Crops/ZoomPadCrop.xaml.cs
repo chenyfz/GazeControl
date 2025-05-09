@@ -1,6 +1,5 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
 using GazeControl.Components.Gaze;
 using GazeControl.Controller.ZoomPad;
 using GazeControl.Helpers;
@@ -10,7 +9,6 @@ namespace GazeControl.Components.Crops;
 
 public partial class ZoomPadCrop : IDisposable
 {
-    private const int MoveStep = 20;
     private ScreenPoint _currentLocation = ScreenPoint.Zero();
     private bool _showZoomCrop;
 
@@ -19,7 +17,6 @@ public partial class ZoomPadCrop : IDisposable
         InitializeComponent();
 
         ApplyZoomPadConfig();
-        SetupArrowEvents();
 
         _showZoomCrop = ZoomPadCropEvent.Show;
         UpdateZoomCropVisibility();
@@ -51,21 +48,6 @@ public partial class ZoomPadCrop : IDisposable
         MagnifiedImage.Height = ZoomPadConfig.ImageSize;
     }
 
-    private void SetupArrowEvents()
-    {
-        // 为箭头本身添加事件
-        UpArrow.MouseLeftButtonDown += (_, _) => ZoomPadCropEvent.MoveOffset(0, -MoveStep);
-        DownArrow.MouseLeftButtonDown += (_, _) => ZoomPadCropEvent.MoveOffset(0, MoveStep);
-        LeftArrow.MouseLeftButtonDown += (_, _) => ZoomPadCropEvent.MoveOffset(-MoveStep, 0);
-        RightArrow.MouseLeftButtonDown += (_, _) => ZoomPadCropEvent.MoveOffset(MoveStep, 0);
-        
-        // 为箭头容器添加事件
-        UpArrowContainer.MouseLeftButtonDown += (_, _) => ZoomPadCropEvent.MoveOffset(0, -MoveStep);
-        DownArrowContainer.MouseLeftButtonDown += (_, _) => ZoomPadCropEvent.MoveOffset(0, MoveStep);
-        LeftArrowContainer.MouseLeftButtonDown += (_, _) => ZoomPadCropEvent.MoveOffset(-MoveStep, 0);
-        RightArrowContainer.MouseLeftButtonDown += (_, _) => ZoomPadCropEvent.MoveOffset(MoveStep, 0);
-    }
-
     private void OnShowChanged(bool show, ScreenPoint location)
     {
         Dispatcher.Invoke(async () =>
@@ -95,41 +77,35 @@ public partial class ZoomPadCrop : IDisposable
         var backgroundWidth = BackgroundRect.Width;
         var backgroundHeight = BackgroundRect.Height;
 
-        // 放置主要边框和图像
         var imageBorderLeft = location.LogicalX - controlWidth / 2d;
         var imageBorderTop = location.LogicalY - controlHeight / 2d;
         Canvas.SetLeft(ImageBorder, imageBorderLeft);
         Canvas.SetTop(ImageBorder, imageBorderTop);
 
-        // 放置背景框
         var backgroundOffsetX = (backgroundWidth - controlWidth) / 2;
         var backgroundOffsetY = (backgroundHeight - controlHeight) / 2;
         Canvas.SetLeft(BackgroundRect, imageBorderLeft - backgroundOffsetX);
         Canvas.SetTop(BackgroundRect, imageBorderTop - backgroundOffsetY);
 
-        // 放置箭头
         ConfigureArrowPositions(location.LogicalX, location.LogicalY);
     }
 
     private void ConfigureArrowPositions(double centerX, double centerY)
     {
-        var offset = ZoomPadConfig.BorderSize / 2 + 30;
+        var distanceFromCenter = ZoomPadConfig.BorderSize / 2 + 10;
+        var arrowSize = 32;
 
-        // 上箭头容器
-        Canvas.SetLeft(UpArrowContainer, centerX - 20);
-        Canvas.SetTop(UpArrowContainer, centerY - offset - 20);
+        Canvas.SetLeft(UpArrowContainer, centerX - arrowSize / 2f);
+        Canvas.SetTop(UpArrowContainer, centerY - distanceFromCenter - arrowSize);
 
-        // 下箭头容器
-        Canvas.SetLeft(DownArrowContainer, centerX - 20);
-        Canvas.SetTop(DownArrowContainer, centerY + offset - 20);
+        Canvas.SetLeft(DownArrowContainer, centerX - arrowSize / 2f);
+        Canvas.SetTop(DownArrowContainer, centerY + distanceFromCenter);
 
-        // 左箭头容器
-        Canvas.SetLeft(LeftArrowContainer, centerX - offset - 20);
-        Canvas.SetTop(LeftArrowContainer, centerY - 20);
+        Canvas.SetLeft(LeftArrowContainer, centerX - distanceFromCenter - arrowSize);
+        Canvas.SetTop(LeftArrowContainer, centerY - arrowSize / 2f);
 
-        // 右箭头容器
-        Canvas.SetLeft(RightArrowContainer, centerX + offset - 20);
-        Canvas.SetTop(RightArrowContainer, centerY - 20);
+        Canvas.SetLeft(RightArrowContainer, centerX + distanceFromCenter);
+        Canvas.SetTop(RightArrowContainer, centerY - arrowSize / 2f);
     }
 
     private void OnOffsetChanged(int offsetX, int offsetY)
