@@ -5,59 +5,80 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              mc:Ignorable="d"
-             d:DesignHeight="300" d:DesignWidth="300"
              Background="Transparent">
-    <Canvas Background="Transparent">
-        <Rectangle x:Name="BackgroundRect"
-                   Fill="#AA000000"
-                   RadiusX="20"
-                   RadiusY="20" />
-        <Border x:Name="ImageBorder"
-                BorderBrush="White"
-                Canvas.Left="{Binding (Canvas.Left), ElementName=CenterPoint}"
-                Canvas.Top="{Binding (Canvas.Top), ElementName=CenterPoint}">
-            <Image x:Name="MagnifiedImage"
-                   Stretch="Fill">
-                <Image.Clip>
-                    <EllipseGeometry x:Name="ClipGeometry" />
-                </Image.Clip>
-            </Image>
-        </Border>
-        <Rectangle x:Name="CenterPoint"
-                   Width="0"
-                   Height="0"
-                   Visibility="Collapsed" />
-        <Path x:Name="UpArrow"
-              Data="M -20,0 L 20,0 L 0,-20 Z"
-              Fill="White"
-              Cursor="Hand">
-            <Path.Effect>
-                <DropShadowEffect ShadowDepth="1" Color="Black" Opacity="0.7" BlurRadius="3" />
-            </Path.Effect>
-        </Path>
-        <Path x:Name="DownArrow"
-              Data="M -20,0 L 20,0 L 0,20 Z"
-              Fill="White"
-              Cursor="Hand">
-            <Path.Effect>
-                <DropShadowEffect ShadowDepth="1" Color="Black" Opacity="0.7" BlurRadius="3" />
-            </Path.Effect>
-        </Path>
-        <Path x:Name="LeftArrow"
-              Data="M 0,-20 L 0,20 L -20,0 Z"
-              Fill="White"
-              Cursor="Hand">
-            <Path.Effect>
-                <DropShadowEffect ShadowDepth="1" Color="Black" Opacity="0.7" BlurRadius="3" />
-            </Path.Effect>
-        </Path>
-        <Path x:Name="RightArrow"
-              Data="M 0,-20 L 0,20 L 20,0 Z"
-              Fill="White"
-              Cursor="Hand">
-            <Path.Effect>
-                <DropShadowEffect ShadowDepth="1" Color="Black" Opacity="0.7" BlurRadius="3" />
-            </Path.Effect>
-        </Path>
-    </Canvas>
+    <Grid>
+        <Canvas x:Name="CropCanvas" Background="Transparent" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+            <Rectangle x:Name="BackgroundRect"
+                       Canvas.Left="0"
+                       Canvas.Top="0"
+                       Fill="#AA000000"/>
+            <Border x:Name="ImageBorder"
+                    Canvas.Left="0"
+                    Canvas.Top="0"
+                    BorderBrush="White">
+                <Image x:Name="MagnifiedImage"
+                       Stretch="Fill">
+                    <Image.Clip>
+                        <EllipseGeometry x:Name="ClipGeometry" />
+                    </Image.Clip>
+                </Image>
+            </Border>
+            
+            <Grid x:Name="UpArrowContainer" Canvas.Left="0" Canvas.Top="0">
+                <Ellipse Width="40" Height="40" Fill="#80000000" Stroke="White" StrokeThickness="1" />
+                <Path x:Name="UpArrow"
+                      Width="20" Height="20"
+                      Data="M 0,0 L 10,-15 L 20,0 Z"
+                      Fill="White"
+                      Stretch="Fill"
+                      Cursor="Hand">
+                    <Path.Effect>
+                        <DropShadowEffect ShadowDepth="1" Color="Black" Opacity="0.5" BlurRadius="2" />
+                    </Path.Effect>
+                </Path>
+            </Grid>
+            
+            <Grid x:Name="DownArrowContainer" Canvas.Left="0" Canvas.Top="0">
+                <Ellipse Width="40" Height="40" Fill="#80000000" Stroke="White" StrokeThickness="1" />
+                <Path x:Name="DownArrow"
+                      Width="20" Height="20"
+                      Data="M 0,15 L 10,0 L 20,15 Z"
+                      Fill="White"
+                      Stretch="Fill"
+                      Cursor="Hand">
+                    <Path.Effect>
+                        <DropShadowEffect ShadowDepth="1" Color="Black" Opacity="0.5" BlurRadius="2" />
+                    </Path.Effect>
+                </Path>
+            </Grid>
+            
+            <Grid x:Name="LeftArrowContainer" Canvas.Left="0" Canvas.Top="0">
+                <Ellipse Width="40" Height="40" Fill="#80000000" Stroke="White" StrokeThickness="1" />
+                <Path x:Name="LeftArrow"
+                      Width="20" Height="20" 
+                      Data="M 0,10 L 15,0 L 15,20 Z"
+                      Fill="White"
+                      Stretch="Fill"
+                      Cursor="Hand">
+                    <Path.Effect>
+                        <DropShadowEffect ShadowDepth="1" Color="Black" Opacity="0.5" BlurRadius="2" />
+                    </Path.Effect>
+                </Path>
+            </Grid>
+            
+            <Grid x:Name="RightArrowContainer" Canvas.Left="0" Canvas.Top="0">
+                <Ellipse Width="40" Height="40" Fill="#80000000" Stroke="White" StrokeThickness="1" />
+                <Path x:Name="RightArrow"
+                      Width="20" Height="20"
+                      Data="M 15,10 L 0,0 L 0,20 Z"
+                      Fill="White"
+                      Stretch="Fill"
+                      Cursor="Hand">
+                    <Path.Effect>
+                        <DropShadowEffect ShadowDepth="1" Color="Black" Opacity="0.5" BlurRadius="2" />
+                    </Path.Effect>
+                </Path>
+            </Grid>
+        </Canvas>
+    </Grid>
 </UserControl>
