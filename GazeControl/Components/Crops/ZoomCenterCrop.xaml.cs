@@ -55,8 +55,8 @@ public partial class ZoomCenterCrop : IDisposable
 
                 var sizeWithDpiFactor = (int)(ZoomCenterConfig.CropSize *
                                               ScreenInfoManager.Instance.CurrentScreenInfo.DpiScalingFactor);
-
-                var bmp = WindowsCropZoomHelper.CaptureScreenArea(
+                WindowsCropZoomHelper.CaptureFullScreenFrame();
+                var bmp = WindowsCropZoomHelper.CropCurrentFrame(
                     location.PhysicalX - sizeWithDpiFactor / 2,
                     location.PhysicalY - sizeWithDpiFactor / 2,
                     sizeWithDpiFactor, sizeWithDpiFactor);

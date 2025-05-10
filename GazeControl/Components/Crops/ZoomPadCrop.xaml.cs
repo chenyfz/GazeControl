@@ -9,25 +9,17 @@ namespace GazeControl.Components.Crops;
 
 public partial class ZoomPadCrop : IDisposable
 {
-    private ScreenPoint _currentLocation = ScreenPoint.Zero();
-    private bool _showZoomCrop;
-
     public ZoomPadCrop()
     {
         InitializeComponent();
-
         ApplyZoomPadConfig();
-
-        _showZoomCrop = ZoomPadCropEvent.Show;
-        UpdateZoomCropVisibility();
+        Visibility = Visibility.Collapsed;
         ZoomPadCropEvent.ShowChanged += OnShowChanged;
-        ZoomPadCropEvent.OffsetChanged += OnOffsetChanged;
     }
 
     public void Dispose()
     {
         ZoomPadCropEvent.ShowChanged -= OnShowChanged;
-        ZoomPadCropEvent.OffsetChanged -= OnOffsetChanged;
     }
 
     private void ApplyZoomPadConfig()
@@ -48,25 +40,30 @@ public partial class ZoomPadCrop : IDisposable
         MagnifiedImage.Height = ZoomPadConfig.ImageSize;
     }
 
-    private void OnShowChanged(bool show, ScreenPoint location)
+    private void OnShowChanged(bool show, ScreenPoint location, bool useBufferFrame)
     {
         Dispatcher.Invoke(async () =>
         {
-            _showZoomCrop = show;
-            _currentLocation = location;
-
-            if (show)
+            if (!useBufferFrame)
             {
-                ZoomPadCropEvent.ResetOffset();
-                GazeVisualizationEvent.ShowGazeVisualization = false;
-                PositionControlAtLocation(location);
-
                 await Task.Delay(64);
-                UpdateCapturedImage();
-                GazeVisualizationEvent.ShowGazeVisualization = true;
+                WindowsCropZoomHelper.CaptureFullScreenFrame();
             }
+            
+            Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+            if (!show) return;
+            
+            PositionControlAtLocation(location);
 
-            UpdateZoomCropVisibility();
+            var screenInfo = ScreenInfoManager.Instance.CurrentScreenInfo;
+            var sizeWithDpiFactor = (int)(ZoomPadConfig.CropSize * screenInfo.DpiScalingFactor);
+            
+            var bmp = WindowsCropZoomHelper.CropCurrentFrame(
+                location.PhysicalX - sizeWithDpiFactor / 2,
+                location.PhysicalY - sizeWithDpiFactor / 2,
+                sizeWithDpiFactor, sizeWithDpiFactor);
+
+            MagnifiedImage.Source = bmp;
         });
     }
 
@@ -87,61 +84,20 @@ public partial class ZoomPadCrop : IDisposable
         Canvas.SetLeft(BackgroundRect, imageBorderLeft - backgroundOffsetX);
         Canvas.SetTop(BackgroundRect, imageBorderTop - backgroundOffsetY);
 
-        ConfigureArrowPositions(location.LogicalX, location.LogicalY);
-    }
-
-    private void ConfigureArrowPositions(double centerX, double centerY)
-    {
+        // arrows
         var distanceFromCenter = ZoomPadConfig.BorderSize / 2 + 10;
-        var arrowSize = 32;
+        const int arrowSize = 32;
 
-        Canvas.SetLeft(UpArrowContainer, centerX - arrowSize / 2f);
-        Canvas.SetTop(UpArrowContainer, centerY - distanceFromCenter - arrowSize);
+        Canvas.SetLeft(UpArrowContainer, location.LogicalX - arrowSize / 2f);
+        Canvas.SetTop(UpArrowContainer, location.LogicalY - distanceFromCenter - arrowSize);
 
-        Canvas.SetLeft(DownArrowContainer, centerX - arrowSize / 2f);
-        Canvas.SetTop(DownArrowContainer, centerY + distanceFromCenter);
+        Canvas.SetLeft(DownArrowContainer, location.LogicalX - arrowSize / 2f);
+        Canvas.SetTop(DownArrowContainer, location.LogicalY + distanceFromCenter);
 
-        Canvas.SetLeft(LeftArrowContainer, centerX - distanceFromCenter - arrowSize);
-        Canvas.SetTop(LeftArrowContainer, centerY - arrowSize / 2f);
+        Canvas.SetLeft(LeftArrowContainer, location.LogicalX - distanceFromCenter - arrowSize);
+        Canvas.SetTop(LeftArrowContainer, location.LogicalY - arrowSize / 2f);
 
-        Canvas.SetLeft(RightArrowContainer, centerX + distanceFromCenter);
-        Canvas.SetTop(RightArrowContainer, centerY - arrowSize / 2f);
-    }
-
-    private void OnOffsetChanged(int offsetX, int offsetY)
-    {
-        if (!_showZoomCrop) return;
-        Dispatcher.Invoke(() =>
-        {
-            MoveControlWithOffset(offsetX, offsetY);
-            UpdateCapturedImage();
-        });
-    }
-
-    private void MoveControlWithOffset(int offsetX, int offsetY)
-    {
-        PositionControlAtLocation(ScreenPoint.FromLogical(
-            _currentLocation.LogicalX + offsetX,
-            _currentLocation.LogicalY + offsetY));
-    }
-
-    private void UpdateCapturedImage()
-    {
-        var screenInfo = ScreenInfoManager.Instance.CurrentScreenInfo;
-        var sizeWithDpiFactor = (int)(ZoomPadConfig.CropSize * screenInfo.DpiScalingFactor);
-        var offsetX = (int)(ZoomPadCropEvent.OffsetX * screenInfo.DpiScalingFactor);
-        var offsetY = (int)(ZoomPadCropEvent.OffsetY * screenInfo.DpiScalingFactor);
-
-        var bmp = WindowsCropZoomHelper.CaptureScreenArea(
-            _currentLocation.PhysicalX - sizeWithDpiFactor / 2 + offsetX,
-            _currentLocation.PhysicalY - sizeWithDpiFactor / 2 + offsetY,
-            sizeWithDpiFactor, sizeWithDpiFactor);
-
-        MagnifiedImage.Source = bmp;
-    }
-
-    private void UpdateZoomCropVisibility()
-    {
-        Visibility = _showZoomCrop ? Visibility.Visible : Visibility.Collapsed;
+        Canvas.SetLeft(RightArrowContainer, location.LogicalX + distanceFromCenter);
+        Canvas.SetTop(RightArrowContainer, location.LogicalY - arrowSize / 2f);
     }
 }

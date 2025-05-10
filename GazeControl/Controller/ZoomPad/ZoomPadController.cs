@@ -17,6 +17,8 @@ public class ZoomPadController : GazeController
 {
     private readonly ZoomPadGazeData _data = new(8);
     private ZoomPadState _state = ZoomPadState.Idle;
+    private const int ArrowControlDistanceThreshold = 40;
+    private const int MoveDistancePerGazeUpdate = 2;
     public override string ControllerName { get; set; } = "Zoom Pad Controller";
     public override bool ShowShortcutLog { get; set; } = true;
 
@@ -27,7 +29,37 @@ public class ZoomPadController : GazeController
         if (!EyeTrackingDataSource.Instance.TryGetStableGazePoint(out _, out var uncalibrated)) return;
 
         _data.Update(uncalibrated);
-        if (_state is not ZoomPadState.Idle) WindowsMouseHelper.MoveCursor(_data.Gaze);
+        switch (_state)
+        {
+            case ZoomPadState.Holding:
+                WindowsMouseHelper.MoveCursor(_data.Gaze);
+                break;
+            case ZoomPadState.Magnified:
+                HandleMagnifiedState();
+                break;
+            case ZoomPadState.Idle:
+                break;
+            default:
+                throw new ArgumentOutOfRangeException();
+        }
+    }
+
+    private void HandleMagnifiedState()
+    {
+        var distance = _data.Gaze - _data.ZoomCenterPoint;
+        var moveDirection = ScreenPoint.FromLogical(
+            Math.Abs(distance.LogicalX) > Math.Abs(distance.LogicalY) ? Math.Sign(distance.LogicalX) : 0,
+            Math.Abs(distance.LogicalX) <= Math.Abs(distance.LogicalY) ? Math.Sign(distance.LogicalY) : 0
+        );
+
+        if (Math.Abs(distance.LogicalX) <= ArrowControlDistanceThreshold &&
+            Math.Abs(distance.LogicalY) <= ArrowControlDistanceThreshold) return;
+
+        var moveVector = ScreenPoint.FromLogical(moveDirection.LogicalX * MoveDistancePerGazeUpdate,
+            moveDirection.LogicalY * MoveDistancePerGazeUpdate);
+        _data.SetZoomCenterPoint(_data.ZoomCenterPoint + moveVector);
+        
+        ZoomPadCropEvent.SetShow(true, _data.ZoomCenterPoint, true);
     }
 
     protected override void OnModifiersDown()
@@ -53,16 +85,20 @@ public class ZoomPadController : GazeController
     protected override void OnLongPressDown()
     {
         base.OnLongPressDown();
-        _data.Snapshot();
+        _data.SetZoomCenterPointByRecentData();
+        GazeVisualizationEvent.ShowGazeVisualization = false;
 
-        ZoomPadCropEvent.SetShow(true, _data.GazeSnapshot);
+        ZoomPadCropEvent.SetShow(true, _data.ZoomCenterPoint, false);
+        _state = ZoomPadState.Magnified;
     }
 
     protected override void OnLongPressUp()
     {
         base.OnLongPressUp();
 
-        ZoomPadCropEvent.SetShow(false, ScreenPoint.Zero());
+        ZoomPadCropEvent.Hide();
+        _state = KeyboardShortcutManager.IsModifierPressed ? ZoomPadState.Holding : ZoomPadState.Idle;
+        if (_state is ZoomPadState.Holding) GazeVisualizationEvent.ShowGazeVisualization = true;
     }
 
     protected override void OnLongPressHolding()

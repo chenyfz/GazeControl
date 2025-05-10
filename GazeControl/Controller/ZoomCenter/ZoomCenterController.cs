@@ -74,7 +74,7 @@ public class ZoomCenterController : GazeController
         var offset = (target - centerPoint) / ZoomCenterConfig.ZoomFactor;
         WindowsMouseHelper.MoveCursor(_data.GazeSnapshot + offset);
         WindowsMouseHelper.Click();
-        _state = ZoomCenterState.Holding;
+        _state = KeyboardShortcutManager.IsModifierPressed ? ZoomCenterState.Holding : ZoomCenterState.Idle;
     }
 
     private static bool IsPointInCircle(int x, int y, float centerX, float centerY, int radius)
