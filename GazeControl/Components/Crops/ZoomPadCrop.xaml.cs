@@ -1,6 +1,5 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
-using GazeControl.Components.Gaze;
 using GazeControl.Controller.ZoomPad;
 using GazeControl.Helpers;
 using GazeControl.Screen;
@@ -49,15 +48,15 @@ public partial class ZoomPadCrop : IDisposable
                 await Task.Delay(64);
                 WindowsCropZoomHelper.CaptureFullScreenFrame();
             }
-            
+
             Visibility = show ? Visibility.Visible : Visibility.Collapsed;
             if (!show) return;
-            
+
             PositionControlAtLocation(location);
 
             var screenInfo = ScreenInfoManager.Instance.CurrentScreenInfo;
             var sizeWithDpiFactor = (int)(ZoomPadConfig.CropSize * screenInfo.DpiScalingFactor);
-            
+
             var bmp = WindowsCropZoomHelper.CropCurrentFrame(
                 location.PhysicalX - sizeWithDpiFactor / 2,
                 location.PhysicalY - sizeWithDpiFactor / 2,

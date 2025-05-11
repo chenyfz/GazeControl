@@ -14,12 +14,14 @@ public abstract class WindowsMagnificationHelper
 
     public static void Start()
     {
-        if (!MagInitialize()) Console.WriteLine("[Windows Magnification Helper]: Error: Mag is not initialized correctly.");
+        if (!MagInitialize())
+            Console.WriteLine("[Windows Magnification Helper]: Error: Mag is not initialized correctly.");
     }
-    
+
     public static void Stop()
     {
-        if (!MagUninitialize()) Console.WriteLine("[Windows Magnification Helper]: Error: Mag is not uninitialized correctly.");
+        if (!MagUninitialize())
+            Console.WriteLine("[Windows Magnification Helper]: Error: Mag is not uninitialized correctly.");
     }
 
     public static async Task Magnify(float startZoom, float targetZoom,
@@ -87,7 +89,7 @@ public abstract class WindowsMagnificationHelper
             {
                 MagSetFullscreenTransform(zoom, ZoomState.ZoomOffset.PhysicalX, ZoomState.ZoomOffset.PhysicalY);
             });
-            
+
             try
             {
                 await Task.Delay(FrameDelay, token).ConfigureAwait(false);

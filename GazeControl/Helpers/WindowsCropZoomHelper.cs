@@ -2,7 +2,6 @@
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
-using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using GazeControl.Screen;
 using PixelFormat = System.Drawing.Imaging.PixelFormat;
@@ -17,10 +16,12 @@ public abstract class WindowsCropZoomHelper
     public static void CaptureFullScreenFrame()
     {
         var screenInfo = ScreenInfoManager.Instance.CurrentScreenInfo;
-        _currentFrame = new Bitmap(screenInfo.PhysicalScreenWidth, screenInfo.PhysicalScreenHeight, PixelFormat.Format32bppArgb);
+        _currentFrame = new Bitmap(screenInfo.PhysicalScreenWidth, screenInfo.PhysicalScreenHeight,
+            PixelFormat.Format32bppArgb);
 
         using var g = Graphics.FromImage(_currentFrame);
-        g.CopyFromScreen(0, 0, 0, 0, new Size(screenInfo.PhysicalScreenWidth, screenInfo.PhysicalScreenHeight), CopyPixelOperation.SourceCopy);
+        g.CopyFromScreen(0, 0, 0, 0, new Size(screenInfo.PhysicalScreenWidth, screenInfo.PhysicalScreenHeight),
+            CopyPixelOperation.SourceCopy);
     }
 
     public static BitmapSource CropCurrentFrame(int x, int y, int width, int height)

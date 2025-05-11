@@ -15,10 +15,10 @@ internal enum ZoomPadState
 
 public class ZoomPadController : GazeController
 {
-    private readonly ZoomPadGazeData _data = new(8);
-    private ZoomPadState _state = ZoomPadState.Idle;
     private const int ArrowControlDistanceThreshold = 100;
     private const int MoveDistancePerGazeUpdate = 2;
+    private readonly ZoomPadGazeData _data = new(8);
+    private ZoomPadState _state = ZoomPadState.Idle;
     public override string ControllerName { get; set; } = "Zoom Pad Controller";
     public override bool ShowShortcutLog { get; set; } = true;
 
@@ -98,7 +98,7 @@ public class ZoomPadController : GazeController
 
         WindowsMouseHelper.Click();
         ZoomPadCropEvent.Hide();
-        
+
         _state = KeyboardShortcutManager.IsModifierPressed ? ZoomPadState.Holding : ZoomPadState.Idle;
         if (_state is ZoomPadState.Holding) GazeVisualizationEvent.ShowGazeVisualization = true;
     }

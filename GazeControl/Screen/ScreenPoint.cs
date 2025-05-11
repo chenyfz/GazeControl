@@ -11,11 +11,17 @@ public class ScreenPoint
     public float PercentageX { get; }
     public float PercentageY { get; }
 
-    public int LogicalX => (int)Math.Round(PercentageX * ScreenInfoManager.Instance.CurrentScreenInfo.LogicalScreenWidth);
-    public int LogicalY => (int)Math.Round(PercentageY * ScreenInfoManager.Instance.CurrentScreenInfo.LogicalScreenHeight);
+    public int LogicalX =>
+        (int)Math.Round(PercentageX * ScreenInfoManager.Instance.CurrentScreenInfo.LogicalScreenWidth);
 
-    public int PhysicalX => (int)Math.Round(PercentageX * ScreenInfoManager.Instance.CurrentScreenInfo.PhysicalScreenWidth);
-    public int PhysicalY => (int)Math.Round(PercentageY * ScreenInfoManager.Instance.CurrentScreenInfo.PhysicalScreenHeight);
+    public int LogicalY =>
+        (int)Math.Round(PercentageY * ScreenInfoManager.Instance.CurrentScreenInfo.LogicalScreenHeight);
+
+    public int PhysicalX =>
+        (int)Math.Round(PercentageX * ScreenInfoManager.Instance.CurrentScreenInfo.PhysicalScreenWidth);
+
+    public int PhysicalY =>
+        (int)Math.Round(PercentageY * ScreenInfoManager.Instance.CurrentScreenInfo.PhysicalScreenHeight);
 
     public static ScreenPoint FromPercentage(float percentageX, float percentageY)
     {
