@@ -14,15 +14,15 @@ namespace GazeControl.Windows;
 
 public partial class MainWindow : Window
 {
-    private IGazeController? _gazeControl;
+    private IGazeController _gazeControl = null!;
     private IEyeTrackingProvider? _provider;
 
     public MainWindow()
     {
         InitializeComponent();
-        InitializeGazeControl();
+        InitializeProvider();
 
-        var inputText = ZoomFactorInput.Text.Replace(',', '.'); // 将逗号替换为小数点
+        var inputText = ZoomFactorInput.Text.Replace(',', '.');
         GlobalConfig.InitialZoomFactor =
             float.TryParse(inputText, NumberStyles.Float, CultureInfo.InvariantCulture, out var initialFactor)
                 ? initialFactor
@@ -36,20 +36,16 @@ public partial class MainWindow : Window
                 : 0.5f;
     }
 
-    private void InitializeGazeControl()
+    private void InitializeProvider()
     {
         ScreenInfoManager.Instance.UpdateScreenInfo();
         _provider = new TobiiEyeTracker5Provider();
         _provider.Start();
         _provider.EyeTrackingUpdate += EyeTrackingDataSource.Instance.AddData;
-
-        InitializeSelectedController();
     }
 
     private void InitializeSelectedController()
     {
-        _gazeControl?.Stop();
-
         _gazeControl = ControllerSelector.SelectedIndex switch
         {
             0 => new ZoomPursuitController(),
@@ -77,7 +73,7 @@ public partial class MainWindow : Window
     {
         base.OnClosed(e);
 
-        _gazeControl?.Stop();
+        _gazeControl.Stop();
         _provider?.Stop();
 
         Application.Current.Shutdown();

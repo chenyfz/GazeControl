@@ -7,7 +7,7 @@ public abstract class CalibrationVisualizationEvent
 
     public static void InvokeUpdateCalibrationVisualization()
     {
-        Console.WriteLine("Invoke Calibration Update");
+        Console.WriteLine("[Calibration Visualization Event]: Invoke Calibration Update");
         UpdateCalibrationVisualization?.Invoke();
     }
 }

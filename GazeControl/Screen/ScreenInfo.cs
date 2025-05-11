@@ -21,8 +21,8 @@ public readonly struct ScreenInfo
         PhysicalScreenHeight = physicalScreenHeight;
 
         if (Math.Abs((double)physicalScreenWidth / logicalScreenWidth -
-                     (double)physicalScreenHeight / logicalScreenHeight) > 0.01)
-            Console.WriteLine("logic ratio does not equal to physical ratio");
+                     (double)physicalScreenHeight / logicalScreenHeight) > 0.05)
+            Console.WriteLine("[Screen Info]: Warning: Logic ratio does not equal to physical ratio");
 
         DpiScalingFactor = (double)physicalScreenWidth / logicalScreenWidth;
     }

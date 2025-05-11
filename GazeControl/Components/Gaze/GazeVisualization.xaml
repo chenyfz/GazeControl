@@ -8,12 +8,12 @@
              mc:Ignorable="d"
              d:DesignHeight="300" d:DesignWidth="300">
     <Canvas>
-        <Ellipse x:Name="GazeEllipse" Fill="Transparent" Stroke="#80FF0000" StrokeThickness="4" Visibility="Collapsed">
+        <Ellipse x:Name="GazeEllipse" Fill="Transparent" Stroke="#80FF0000" StrokeThickness="2" Visibility="Collapsed">
             <Ellipse.RenderTransform>
                 <TranslateTransform />
             </Ellipse.RenderTransform>
         </Ellipse>
-        <Ellipse x:Name="CenterPoint" Fill="#80FF0000" Width="4" Height="4" Visibility="Collapsed">
+        <Ellipse x:Name="CenterPoint" Fill="#80FF0000" Width="2" Height="2" Visibility="Collapsed">
             <Ellipse.RenderTransform>
                 <TranslateTransform />
             </Ellipse.RenderTransform>

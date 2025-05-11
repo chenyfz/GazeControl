@@ -56,14 +56,14 @@ public static class WindowsCursorHelper
     {
         if (!File.Exists(path))
         {
-            Console.WriteLine($"Cursor file not found: {path}");
+            Console.WriteLine($"[Windows Cursor Helper]: Cursor file not found: {path}");
             return;
         }
 
         var hCursor = LoadCursorFromFile(path);
         if (hCursor == IntPtr.Zero)
         {
-            Console.WriteLine("Failed to load .cur file");
+            Console.WriteLine("[Windows Cursor Helper]: Failed to load .cur file");
             return;
         }
 
@@ -74,7 +74,9 @@ public static class WindowsCursorHelper
     public static void Restore()
     {
         var ok = SystemParametersInfo(SPI_SETCURSORS, 0, IntPtr.Zero, SPIF_UPDATEINIFILE | SPIF_SENDCHANGE);
-        Console.WriteLine(ok ? "Restored system cursor set" : $"Failed to restore, code={Marshal.GetLastWin32Error()}");
+        var code = Marshal.GetLastWin32Error();
+        Console.WriteLine(
+            $"[Windows Cursor Helper]: {(ok && code is not 0 ? "Restored system cursor set" : $"Failed to restore, code={code}")}");
 
         foreach (var (id, hCursor) in BackupCursors)
             SetSystemCursor(hCursor, id);

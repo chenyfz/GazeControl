@@ -22,6 +22,6 @@ public partial class App : Application
     {
         base.OnExit(e);
         OverlayWindow?.Close();
-        Console.WriteLine("exit");
+        Console.WriteLine("[App]: Exit");
     }
 }

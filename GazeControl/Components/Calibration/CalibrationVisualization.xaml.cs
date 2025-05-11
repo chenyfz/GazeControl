@@ -49,7 +49,7 @@ public partial class CalibrationVisualization : UserControl, IDisposable
     {
         if (vkCode != KeyConsts.V) return;
         _isShow = !_isShow;
-        Console.WriteLine("Show Calibration: " + _isShow);
+        Console.WriteLine("[Calibration Visualization]: Show Calibration is set to " + _isShow);
 
         if (_isShow) GenerateAndDrawArrows();
         else Clear();
