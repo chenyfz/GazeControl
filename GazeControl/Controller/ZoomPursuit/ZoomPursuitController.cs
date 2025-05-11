@@ -40,6 +40,18 @@ public class ZoomPursuitController : GazeController
         }
     }
 
+    protected override void OnStart()
+    {
+        base.OnStart();
+        WindowsMagnificationHelper.Start();
+    }
+
+    protected override void OnStop()
+    {
+        base.OnStop();
+        WindowsMagnificationHelper.Stop();
+    }
+
     private void HandleMagnifyState()
     {
         var z = ZoomState.CurrentZoomLevel;

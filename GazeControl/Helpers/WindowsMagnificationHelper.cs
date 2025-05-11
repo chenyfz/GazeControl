@@ -1,4 +1,5 @@
 ﻿using System.Runtime.InteropServices;
+using System.Windows;
 using GazeControl.Config;
 using GazeControl.Controller.ZoomPursuit;
 using GazeControl.Screen;
@@ -10,7 +11,16 @@ public abstract class WindowsMagnificationHelper
 {
     private const int FrameDelay = 8;
     private static CancellationTokenSource? _cts;
-    private static bool _isInit;
+
+    public static void Start()
+    {
+        if (!MagInitialize()) Console.WriteLine("Error: Mag is not initialized correctly.");
+    }
+    
+    public static void Stop()
+    {
+        if (!MagUninitialize()) Console.WriteLine("Error: Mag is not uninitialized correctly.");
+    }
 
     public static async Task Magnify(float startZoom, float targetZoom,
         ScreenPoint startOffset, ScreenPoint targetFixation,
@@ -35,13 +45,8 @@ public abstract class WindowsMagnificationHelper
         var startZoom = ZoomState.CurrentZoomLevel;
 
         var duration = (int)(Math.Max(1, GlobalConfig.InitialZoomFactor) * 100);
-        var completed = await AnimateZoom(startZoom, 1f, duration, ZoomState.ZoomOffset,
+        await AnimateZoom(startZoom, 1f, duration, ZoomState.ZoomOffset,
             ZoomState.ZoomFixationPoint, token, easingFunction).ConfigureAwait(false);
-        if (completed || token.IsCancellationRequested)
-        {
-            MagUninitialize();
-            _isInit = false;
-        }
     }
 
     private static async Task<bool> AnimateZoom(
@@ -54,12 +59,6 @@ public abstract class WindowsMagnificationHelper
         Func<float, float>? easingFunction = null)
     {
         if (Math.Abs(targetZoom - startZoom) < 0.001f) return true;
-
-        if (!_isInit)
-        {
-            MagInitialize();
-            _isInit = true;
-        }
 
         ZoomState.ZoomFixationPoint = targetFixation;
 
@@ -84,8 +83,11 @@ public abstract class WindowsMagnificationHelper
 
             ZoomState.ZoomOffset = startOffset + newZoomOffset;
 
-            MagSetFullscreenTransform(zoom, ZoomState.ZoomOffset.PhysicalX, ZoomState.ZoomOffset.PhysicalY);
-
+            await Application.Current.Dispatcher.InvokeAsync(() =>
+            {
+                MagSetFullscreenTransform(zoom, ZoomState.ZoomOffset.PhysicalX, ZoomState.ZoomOffset.PhysicalY);
+            });
+            
             try
             {
                 await Task.Delay(FrameDelay, token).ConfigureAwait(false);
