@@ -19,37 +19,40 @@ public class IMotionsProvider: IEyeTrackingProvider
     public event Action<ScreenPoint>? EyeTrackingUpdate;
     public void Start()
     {
-        _ = StartListening();
+        StartListening();
     }
 
     public void Stop() { }
     
-    public async Task StartListening(string host = "127.0.0.1", int port = 8088)
+    public void StartListening(string host = "127.0.0.1", int port = 8088)
     {
-        try
+        Task.Run(async () =>
         {
-            using var client = new TcpClient();
-            await client.ConnectAsync(host, port);
-            Console.WriteLine("Connected to IMotions Event Forwarding API");
-
-            using var stream = client.GetStream();
-            using var reader = new StreamReader(stream, Encoding.UTF8);
-
-            while (!reader.EndOfStream)
+            try
             {
-                var line = await reader.ReadLineAsync();
-                if (string.IsNullOrEmpty(line)) continue;
-                var gazeData = JsonSerializer.Deserialize<IMotionsEvent>(line);
-                if (gazeData != null)
+                using var client = new TcpClient();
+                await client.ConnectAsync(host, port);
+                Console.WriteLine("Connected to IMotions Event Forwarding API");
+
+                using var stream = client.GetStream();
+                using var reader = new StreamReader(stream, Encoding.UTF8);
+
+                while (!reader.EndOfStream)
                 {
-                    EyeTrackingUpdate?.Invoke(GenerateScreenPointBasedOnEventData(gazeData));
+                    var line = await reader.ReadLineAsync();
+                    if (string.IsNullOrEmpty(line)) continue;
+                    var gazeData = JsonSerializer.Deserialize<IMotionsEvent>(line);
+                    if (gazeData != null)
+                    {
+                        EyeTrackingUpdate?.Invoke(GenerateScreenPointBasedOnEventData(gazeData));
+                    }
                 }
             }
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Error: {ex.Message}");
-        }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error: {ex.Message}");
+            }
+        });
     }
 
     private ScreenPoint GenerateScreenPointBasedOnEventData(IMotionsEvent e)

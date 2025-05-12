@@ -14,7 +14,7 @@ namespace GazeControl.Windows;
 
 public partial class MainWindow : Window
 {
-    private IGazeController _gazeControl = null!;
+    private IGazeController? _gazeControl;
     private IEyeTrackingProvider? _provider;
 
     public MainWindow()
@@ -46,6 +46,7 @@ public partial class MainWindow : Window
 
     private void InitializeSelectedController()
     {
+        _gazeControl?.Stop();
         _gazeControl = ControllerSelector.SelectedIndex switch
         {
             0 => new ZoomPursuitController(),
@@ -73,7 +74,7 @@ public partial class MainWindow : Window
     {
         base.OnClosed(e);
 
-        _gazeControl.Stop();
+        _gazeControl?.Stop();
         _provider?.Stop();
 
         Application.Current.Shutdown();
