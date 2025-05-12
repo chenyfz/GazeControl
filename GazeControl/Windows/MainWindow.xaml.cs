@@ -8,8 +8,6 @@ using GazeControl.Controller.ZoomCenter;
 using GazeControl.Controller.ZoomPad;
 using GazeControl.Controller.ZoomPursuit;
 using GazeControl.EyeTrackingProvider;
-using GazeControl.EyeTrackingProvider.IMotions;
-using GazeControl.EyeTrackingProvider.TobiiEyeTracker5;
 using GazeControl.Screen;
 
 namespace GazeControl.Windows;

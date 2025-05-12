@@ -1,7 +1,7 @@
 ﻿using GazeControl.Screen;
 using Tobii.GameIntegration.Net;
 
-namespace GazeControl.EyeTrackingProvider.TobiiEyeTracker5;
+namespace GazeControl.EyeTrackingProvider;
 
 // API from: https://developer.tobii.com/pc-gaming/develop/tobii-game-integration/
 public class TobiiEyeTracker5Provider : IEyeTrackingProvider
