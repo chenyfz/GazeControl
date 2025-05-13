@@ -18,6 +18,7 @@ public abstract class GazeController : IGazeController
         KeyboardShortcutManager.LongPressDown += OnLongPressDown;
         KeyboardShortcutManager.LongPressUp += OnLongPressUp;
         KeyboardShortcutManager.LongPressHolding += OnLongPressHolding;
+        KeyboardShortcutManager.ModifiedSpaceDown += OnModifiedSpaceDown;
         KeyboardShortcutManager.Start();
 
         OnStart();
@@ -32,6 +33,7 @@ public abstract class GazeController : IGazeController
         KeyboardShortcutManager.LongPressDown -= OnLongPressDown;
         KeyboardShortcutManager.LongPressUp -= OnLongPressUp;
         KeyboardShortcutManager.LongPressHolding -= OnLongPressHolding;
+        KeyboardShortcutManager.ModifiedSpaceDown -= OnModifiedSpaceDown;
         KeyboardShortcutManager.Stop();
 
         OnStop();
@@ -59,6 +61,11 @@ public abstract class GazeController : IGazeController
     protected virtual void OnModifiersUp()
     {
         if (ShowShortcutLog) Console.WriteLine($"[{ControllerName}]: Modifier Up");
+    }
+
+    protected virtual void OnModifiedSpaceDown()
+    {
+        if (ShowShortcutLog) Console.WriteLine($"[{ControllerName}]: Modifier and Space Down");
     }
 
     protected virtual void OnShortPress()

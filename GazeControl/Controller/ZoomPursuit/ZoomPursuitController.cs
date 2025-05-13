@@ -1,4 +1,5 @@
 ﻿using GazeControl.Components.Gaze;
+using GazeControl.Components.Visuals;
 using GazeControl.Config;
 using GazeControl.EyeTrackingProvider;
 using GazeControl.Helpers;
@@ -63,12 +64,23 @@ public class ZoomPursuitController : GazeController
             ? _data.CalibratedSnapshot
             : _data.CorrectedSnapshot;
 
-        _data.CurrentCorrection = (_data.Calibrated - _data.CalibratedSnapshot) / (z - z0 + 0.01f);
+        var offset = _data.Calibrated - _data.CalibratedSnapshot;
+        if (offset.LogicalLengthSquare() > 300 * 300)
+        {
+            var currentGazeScreenPoint = _data.Calibrated / ZoomState.CurrentZoomLevel + ZoomState.ZoomOffset;
+            ZoomState.RenderPointDuringZoom = currentGazeScreenPoint;
+            ZoomState.CancelMode = true;
+            WindowsMouseHelper.MoveCursor(currentGazeScreenPoint);
+        }
+        else
+        {
+            _data.CurrentCorrection = offset / (z - z0 + 0.01f);
+            _data.UpdateCorrected(baseGaze + _data.CurrentCorrection);
 
-        _data.UpdateCorrected(baseGaze + _data.CurrentCorrection);
-
-        ZoomState.RenderPointDuringZoom = _data.Corrected;
-        WindowsMouseHelper.MoveCursor(_data.Corrected);
+            ZoomState.RenderPointDuringZoom = _data.Corrected;
+            ZoomState.CancelMode = false;
+            WindowsMouseHelper.MoveCursor(_data.Corrected);
+        }
     }
 
     protected override void OnModifiersDown()
@@ -85,10 +97,19 @@ public class ZoomPursuitController : GazeController
         GazeVisualizationEvent.ShowGazeVisualization = false;
     }
 
+
+    protected override void OnModifiedSpaceDown()
+    {
+        base.OnModifiedSpaceDown();
+
+        CancelMaskEvent.SetShow(true, _data.Calibrated, 900);
+    }
+
     protected override void OnShortPress()
     {
         base.OnShortPress();
         WindowsMouseHelper.Click();
+        CancelMaskEvent.Hide();
     }
 
     protected override void OnLongPressDown()
@@ -127,18 +148,24 @@ public class ZoomPursuitController : GazeController
     protected override void OnLongPressUp()
     {
         base.OnLongPressUp();
-        WindowsMouseHelper.Click();
-        _data.SnapshotCorrected();
 
-        if (ZoomState.CurrentZoomLevel > 1f) // todo: think a better condition
-            EyeTrackingDataSource.Instance.Calibrator.AddCalibrationData(
-                _data.UncalibratedSnapshot,
-                _data.Corrected);
+        if (!ZoomState.CancelMode)
+        {
+            WindowsMouseHelper.Click();
+            _data.SnapshotCorrected();
+            if (ZoomState.CurrentZoomLevel > 1f) // todo: think a better condition
+                EyeTrackingDataSource.Instance.Calibrator.AddCalibrationData(
+                    _data.UncalibratedSnapshot,
+                    _data.Corrected);
+        }
+        
         _state = KeyboardShortcutManager.IsModifierPressed ? ZoomPursuitState.Holding : ZoomPursuitState.Idle;
         MagnifyRecover();
-
         _data.ClearCorrection();
+        
         ZoomState.ZoomOffset = ScreenPoint.Zero();
+        ZoomState.CancelMode = false;
+        CancelMaskEvent.Hide();
     }
 
     private void MagnifyRecover()

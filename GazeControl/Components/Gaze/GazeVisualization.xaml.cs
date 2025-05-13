@@ -44,6 +44,7 @@ public partial class GazeVisualization : UserControl, IDisposable
     private void OnRendering(object? sender, EventArgs e)
     {
         if (!_showGazeVis) return;
+        // if (ZoomState.CancelMode) return;
 
         if (!EyeTrackingDataSource.Instance.TryGetStableGazePoint(out var gaze, out _))
         {

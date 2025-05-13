@@ -88,4 +88,9 @@ public class ScreenPoint
     {
         return PhysicalX * PhysicalX + PhysicalY * PhysicalY;
     }
+
+    public int LogicalLengthSquare()
+    {
+        return LogicalX * LogicalX + LogicalY * LogicalY;
+    }
 }

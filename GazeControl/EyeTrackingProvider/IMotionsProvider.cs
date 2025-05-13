@@ -6,7 +6,8 @@ using GazeControl.Screen;
 
 namespace GazeControl.EyeTrackingProvider;
 
-internal class IMotionsEvent {
+internal class IMotionsEvent
+{
     public float GazeLeftX { get; set; }
     public float GazeLeftY { get; set; }
 
@@ -14,16 +15,19 @@ internal class IMotionsEvent {
     public float GazeRightY { get; set; }
 }
 
-public class IMotionsProvider: IEyeTrackingProvider
+public class IMotionsProvider : IEyeTrackingProvider
 {
     public event Action<ScreenPoint>? EyeTrackingUpdate;
+
     public void Start()
     {
         StartListening();
     }
 
-    public void Stop() { }
-    
+    public void Stop()
+    {
+    }
+
     public void StartListening(string host = "127.0.0.1", int port = 8088)
     {
         Task.Run(async () =>
@@ -42,10 +46,7 @@ public class IMotionsProvider: IEyeTrackingProvider
                     var line = await reader.ReadLineAsync();
                     if (string.IsNullOrEmpty(line)) continue;
                     var gazeData = JsonSerializer.Deserialize<IMotionsEvent>(line);
-                    if (gazeData != null)
-                    {
-                        EyeTrackingUpdate?.Invoke(GenerateScreenPointBasedOnEventData(gazeData));
-                    }
+                    if (gazeData != null) EyeTrackingUpdate?.Invoke(GenerateScreenPointBasedOnEventData(gazeData));
                 }
             }
             catch (Exception ex)
@@ -58,6 +59,7 @@ public class IMotionsProvider: IEyeTrackingProvider
     private ScreenPoint GenerateScreenPointBasedOnEventData(IMotionsEvent e)
     {
         // todo make sure it is logical or physical
-        return ScreenPoint.FromPhysical((int)(0.5 * (e.GazeLeftX + e.GazeRightX)), (int)(0.5 * (e.GazeLeftY + e.GazeRightY)));
+        return ScreenPoint.FromPhysical((int)(0.5 * (e.GazeLeftX + e.GazeRightX)),
+            (int)(0.5 * (e.GazeLeftY + e.GazeRightY)));
     }
 }

@@ -1,9 +1,10 @@
 ﻿<Window x:Class="GazeControl.Windows.OverlayWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:gazeVisualization="clr-namespace:GazeControl.Components.Gaze"
+        xmlns:gaze="clr-namespace:GazeControl.Components.Gaze"
         xmlns:calibration="clr-namespace:GazeControl.Components.Calibration"
         xmlns:crops="clr-namespace:GazeControl.Components.Crops"
+        xmlns:visuals="clr-namespace:GazeControl.Components.Visuals"
         Title="Overlay"
         WindowStyle="None"
         WindowStartupLocation="Manual"
@@ -18,6 +19,7 @@
         <calibration:CalibrationVisualization x:Name="CalibrationVisualizationControl" />
         <crops:ZoomCenterCrop x:Name="ZoomCropControl" />
         <crops:ZoomPadCrop x:Name="ZoomPadCropControl" />
-        <gazeVisualization:GazeVisualization x:Name="GazeVisualizationControl" />
+        <visuals:CancelMask x:Name="RadialMaskControl" />
+        <gaze:GazeVisualization x:Name="GazeVisualizationControl" />
     </Grid>
 </Window>

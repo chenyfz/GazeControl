@@ -26,6 +26,7 @@ public static class KeyboardShortcutManager
     public static event Action? LongPressHolding;
     public static event Action<int>? ModifiedKeyDown;
     public static event Action<int>? ModifiedKeyUp;
+    public static event Action? ModifiedSpaceDown;
 
     public static void Start()
     {
@@ -137,6 +138,7 @@ public static class KeyboardShortcutManager
                     IsSpacePressed = true;
                     ResetTimer();
                     _longPressTimer?.Start();
+                    ModifiedSpaceDown?.Invoke();
                 }
                 else if (isKeyUp && wasSpacePressed)
                 {

@@ -25,12 +25,12 @@ public abstract class TriangularWaWithOutlierFilter : IFilter
             var curr = data[i];
             var next = data[i + 1];
 
-            var distPrev = Distance(curr, prev);
-            var distNext = Distance(curr, next);
+            var distPrevSquare = (curr - prev).LogicalLengthSquare();
+            var distNextSquare = (curr - next).LogicalLengthSquare();
 
-            if (distPrev > SaccadeThreshold)
+            if (distPrevSquare > SaccadeThreshold * SaccadeThreshold)
             {
-                if (distNext < SaccadeThreshold) continue;
+                if (distNextSquare < SaccadeThreshold * SaccadeThreshold) continue;
                 filteredPoints.Add((curr, 1));
                 continue;
             }
@@ -46,12 +46,5 @@ public abstract class TriangularWaWithOutlierFilter : IFilter
             (float)(filteredPoints.Sum(p => p.point.PercentageX * p.weight) / totalWeight),
             (float)(filteredPoints.Sum(p => p.point.PercentageY * p.weight) / totalWeight)
         );
-    }
-
-    private static double Distance(ScreenPoint a, ScreenPoint b)
-    {
-        double dx = a.PercentageX - b.PercentageX;
-        double dy = a.PercentageY - b.PercentageY;
-        return Math.Sqrt(dx * dx + dy * dy);
     }
 }

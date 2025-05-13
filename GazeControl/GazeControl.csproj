@@ -30,12 +30,12 @@
 
     <ItemGroup>
         <None Remove="Resources\cursor.cur"/>
-        <Content Include="bin\Debug\net9.0-windows\Tobii.GameIntegration.Net.dll" />
-        <Content Include="bin\Debug\net9.0-windows\tobii_gameintegration_x64.dll" />
+        <Content Include="bin\Debug\net9.0-windows\Tobii.GameIntegration.Net.dll"/>
+        <Content Include="bin\Debug\net9.0-windows\tobii_gameintegration_x64.dll"/>
         <Content Include="Resources\cursor.cur">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </Content>
-        <None Include="bin\Debug\net9.0-windows\Tobii.GameIntegration.Net.dll" />
+        <None Include="bin\Debug\net9.0-windows\Tobii.GameIntegration.Net.dll"/>
         <None Include="bin\Debug\net9.0-windows\tobii_gameintegration_x64.dll"/>
         <None Include="bin\Debug\net9.0-windows\tobii_gameintegration_x86.dll"/>
     </ItemGroup>
