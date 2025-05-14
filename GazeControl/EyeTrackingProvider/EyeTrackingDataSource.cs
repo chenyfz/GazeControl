@@ -7,9 +7,7 @@ namespace GazeControl.EyeTrackingProvider;
 
 public class EyeTrackingDataSource
 {
-    private const int MaxQueueSize = 100;
-    private const int StableWindowSize = 5;
-    private const double MaxDistanceThreshold = 50;
+    private const int WindowSize = 36;
     private static EyeTrackingDataSource? _instance;
     private readonly ConcurrentQueue<ScreenPoint> _dataQueue;
     private ScreenPoint _lastData;
@@ -38,7 +36,7 @@ public class EyeTrackingDataSource
         _dataQueue.Enqueue(data);
         _lastData = data;
 
-        while (_dataQueue.Count > MaxQueueSize) _dataQueue.TryDequeue(out _);
+        while (_dataQueue.Count > WindowSize) _dataQueue.TryDequeue(out _);
 
         OnDataUpdated?.Invoke(data);
     }
@@ -47,7 +45,7 @@ public class EyeTrackingDataSource
     {
         var recentData = _dataQueue.ToArray()
             .Reverse()
-            .Take(StableWindowSize)
+            .Take(WindowSize)
             .ToList();
 
         if (recentData.Count == 0)
@@ -61,15 +59,5 @@ public class EyeTrackingDataSource
         calibrated = Calibrator.GetCalibratedGaze(uncalibrated);
 
         return true;
-    }
-
-    public ScreenPoint? GetLatestData()
-    {
-        return _dataQueue.TryPeek(out var data) ? Calibrator.GetCalibratedGaze(data) : null;
-    }
-
-    public void Clear()
-    {
-        while (_dataQueue.TryDequeue(out _)) ;
     }
 }

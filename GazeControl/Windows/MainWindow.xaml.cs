@@ -39,7 +39,7 @@ public partial class MainWindow : Window
     private void InitializeProvider()
     {
         ScreenInfoManager.Instance.UpdateScreenInfo();
-        _provider = new TobiiEyeTracker5Provider();
+        _provider = new IMotionsProvider();
         _provider.Start();
         _provider.EyeTrackingUpdate += EyeTrackingDataSource.Instance.AddData;
     }

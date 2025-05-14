@@ -4,8 +4,8 @@ namespace GazeControl.Filter;
 
 public abstract class TriangularWaWithOutlierFilter : IFilter
 {
-    private const int WindowSize = 18;
-    private const double SaccadeThreshold = 65;
+    private const int WindowSize = 36;
+    private const double SaccadeThreshold = 100;
 
     public static ScreenPoint Filter(List<ScreenPoint> recentData)
     {
