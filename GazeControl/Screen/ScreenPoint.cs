@@ -93,4 +93,9 @@ public class ScreenPoint
     {
         return LogicalX * LogicalX + LogicalY * LogicalY;
     }
+
+    public double LogicalLength()
+    {
+        return Math.Sqrt(LogicalLengthSquare());
+    }
 }

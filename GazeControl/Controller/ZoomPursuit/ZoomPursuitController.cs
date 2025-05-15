@@ -158,11 +158,11 @@ public class ZoomPursuitController : GazeController
                     _data.UncalibratedSnapshot,
                     _data.Corrected);
         }
-        
+
         _state = KeyboardShortcutManager.IsModifierPressed ? ZoomPursuitState.Holding : ZoomPursuitState.Idle;
         MagnifyRecover();
         _data.ClearCorrection();
-        
+
         ZoomState.ZoomOffset = ScreenPoint.Zero();
         ZoomState.CancelMode = false;
         CancelMaskEvent.Hide();

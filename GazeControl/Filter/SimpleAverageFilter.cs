@@ -3,9 +3,9 @@ using GazeControl.Utils;
 
 namespace GazeControl.Filter;
 
-public abstract class SimpleAverageFilter : IFilter
+public class SimpleAverageFilter : IFilter
 {
-    public static ScreenPoint Filter(List<ScreenPoint> recentData)
+    public ScreenPoint Filter(List<ScreenPoint> recentData)
     {
         return EyeTrackingDataUtils.Average(recentData);
     }

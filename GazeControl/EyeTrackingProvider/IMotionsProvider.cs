@@ -17,8 +17,8 @@ internal class IMotionsEvent
 
 public class IMotionsProvider : IEyeTrackingProvider
 {
+    private IMotionsEvent? _bufferedEvent;
     public event Action<ScreenPoint>? EyeTrackingUpdate;
-    private IMotionsEvent? _bufferedEvent = null;
 
     public void Start()
     {
@@ -49,7 +49,7 @@ public class IMotionsProvider : IEyeTrackingProvider
                     var gazeData = JsonSerializer.Deserialize<IMotionsEvent>(line);
 
                     if (gazeData == null) continue;
-                    
+
                     // for bad data, just continue using the data from last good data
                     if (gazeData.GazeLeftX is 0 or -1 && gazeData.GazeLeftY is 0 or -1 && _bufferedEvent is not null)
                         gazeData = _bufferedEvent;

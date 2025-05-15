@@ -7,17 +7,19 @@ namespace GazeControl.EyeTrackingProvider;
 
 public class EyeTrackingDataSource
 {
-    private const int WindowSize = 36;
+    private const int DataQueueCapacity = 36;
     private static EyeTrackingDataSource? _instance;
     private readonly ConcurrentQueue<ScreenPoint> _dataQueue;
+    private readonly IFilter _gazeFilter;
+    public readonly ICalibrator Calibrator;
     private ScreenPoint _lastData;
-    public ICalibrator Calibrator;
 
     private EyeTrackingDataSource()
     {
         _dataQueue = new ConcurrentQueue<ScreenPoint>();
         _lastData = ScreenPoint.Zero();
         Calibrator = new PolynomialMappingCalibrator();
+        _gazeFilter = new WaAndSaccadeDetectFilter();
     }
 
     public static EyeTrackingDataSource Instance
@@ -36,17 +38,14 @@ public class EyeTrackingDataSource
         _dataQueue.Enqueue(data);
         _lastData = data;
 
-        while (_dataQueue.Count > WindowSize) _dataQueue.TryDequeue(out _);
+        while (_dataQueue.Count > DataQueueCapacity) _dataQueue.TryDequeue(out _);
 
         OnDataUpdated?.Invoke(data);
     }
 
     public bool TryGetStableGazePoint(out ScreenPoint calibrated, out ScreenPoint uncalibrated)
     {
-        var recentData = _dataQueue.ToArray()
-            .Reverse()
-            .Take(WindowSize)
-            .ToList();
+        var recentData = _dataQueue.ToList();
 
         if (recentData.Count == 0)
         {
@@ -55,7 +54,7 @@ public class EyeTrackingDataSource
             return false;
         }
 
-        uncalibrated = TriangularWaWithOutlierFilter.Filter(recentData);
+        uncalibrated = _gazeFilter.Filter(recentData);
         calibrated = Calibrator.GetCalibratedGaze(uncalibrated);
 
         return true;

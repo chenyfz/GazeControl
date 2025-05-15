@@ -1,10 +1,9 @@
-﻿using System;
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media.Animation;
-using GazeControl.Screen;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using GazeControl.Controller.ZoomPursuit;
+using GazeControl.Screen;
 
 namespace GazeControl.Components.Visuals;
 
@@ -32,21 +31,22 @@ public partial class CancelMask : UserControl, IDisposable
         Dispatcher.Invoke(() =>
         {
             var centerPointForBrush = new Point(center.PercentageX, center.PercentageY);
-            
+
             MaskBrush.Center = centerPointForBrush;
             MaskBrush.GradientOrigin = centerPointForBrush;
-            
+
             var screenInfo = ScreenInfoManager.Instance.CurrentScreenInfo;
-            
+
             MaskBrush.RadiusX = (double)logicalRadius / screenInfo.LogicalScreenWidth;
             MaskBrush.RadiusY = (double)logicalRadius / screenInfo.LogicalScreenHeight;
-            
+
             var animation = new DoubleAnimation
             {
                 To = showMask ? 1.0 : 0.0,
                 Duration = TimeSpan.FromMilliseconds(500),
                 FillBehavior = FillBehavior.HoldEnd,
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+                EasingFunction = showMask ? new CubicEase { EasingMode = EasingMode.EaseInOut } : new CubicEase{ EasingMode = EasingMode.EaseOut },
+                BeginTime = showMask ? TimeSpan.FromMilliseconds(48) : TimeSpan.FromMilliseconds(0)
             };
 
             RootControl.BeginAnimation(OpacityProperty, animation);
@@ -65,14 +65,14 @@ public partial class CancelMask : UserControl, IDisposable
     {
         if (CancelText == null) return;
 
-        var currentGazePoint = ZoomState.RenderPointDuringZoom; 
+        var currentGazePoint = ZoomState.RenderPointDuringZoom;
 
         if (ZoomState.CancelMode)
         {
             var transform = (TranslateTransform)CancelText.RenderTransform;
             transform.X = currentGazePoint.LogicalX - _textOffsetX;
             transform.Y = currentGazePoint.LogicalY - _textOffsetY;
-  
+
             CancelText.Visibility = Visibility.Visible;
         }
         else

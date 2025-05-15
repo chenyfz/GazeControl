@@ -15,9 +15,6 @@ public partial class GazeVisualization : UserControl, IDisposable
     {
         InitializeComponent();
 
-        GazeEllipse.Width = 160;
-        GazeEllipse.Height = 160;
-
         WindowsCursorHelper.Backup();
         _showGazeVis = GazeVisualizationEvent.ShowGazeVisualization;
         UpdateGazeVisibility();
@@ -44,41 +41,42 @@ public partial class GazeVisualization : UserControl, IDisposable
     private void OnRendering(object? sender, EventArgs e)
     {
         if (!_showGazeVis) return;
-        // if (ZoomState.CancelMode) return;
 
         if (!EyeTrackingDataSource.Instance.TryGetStableGazePoint(out var gaze, out _))
         {
-            GazeEllipse.Visibility = Visibility.Collapsed;
-            CenterPoint.Visibility = Visibility.Collapsed;
+            GazeGroup.Visibility = Visibility.Collapsed;
+            CenterPointGroup.Visibility = Visibility.Collapsed;
             return;
         }
 
         var renderGaze = Math.Abs(ZoomState.CurrentZoomLevel - 1) > 0.001f ? ZoomState.RenderPointDuringZoom : gaze;
 
-        GazeEllipse.Visibility = Visibility.Visible;
-        CenterPoint.Visibility = Visibility.Visible;
+        GazeGroup.Visibility = Visibility.Visible;
+        CenterPointGroup.Visibility = Visibility.Visible;
 
-        var transform = (TranslateTransform)GazeEllipse.RenderTransform;
-        transform.X = renderGaze.LogicalX - GazeEllipse.Width / 2;
-        transform.Y = renderGaze.LogicalY - GazeEllipse.Height / 2;
+        var transformGazeGroup = (TranslateTransform)GazeGroup.RenderTransform;
+        // Center the GazeGroup based on GazeEllipseOuter's dimensions, as GazeEllipseOuter is at (0,0) within GazeGroup
+        transformGazeGroup.X = renderGaze.LogicalX - GazeEllipseOuter.Width / 2;
+        transformGazeGroup.Y = renderGaze.LogicalY - GazeEllipseOuter.Height / 2;
 
-        var centerTransform = (TranslateTransform)CenterPoint.RenderTransform;
-        centerTransform.X = renderGaze.LogicalX - CenterPoint.Width / 2;
-        centerTransform.Y = renderGaze.LogicalY - CenterPoint.Height / 2;
+        var transformCenterGroup = (TranslateTransform)CenterPointGroup.RenderTransform;
+        // Center the CenterPointGroup based on CenterPointOuterWhite's dimensions, as CenterPointOuterWhite is at (0,0) within CenterPointGroup
+        transformCenterGroup.X = renderGaze.LogicalX - CenterPointOuterWhite.Width / 2;
+        transformCenterGroup.Y = renderGaze.LogicalY - CenterPointOuterWhite.Height / 2;
     }
 
     private void UpdateGazeVisibility()
     {
         if (_showGazeVis)
         {
-            GazeEllipse.Visibility = Visibility.Visible;
-            CenterPoint.Visibility = Visibility.Visible;
+            GazeGroup.Visibility = Visibility.Visible;
+            CenterPointGroup.Visibility = Visibility.Visible;
             WindowsCursorHelper.ReplaceWithDot();
         }
         else
         {
-            GazeEllipse.Visibility = Visibility.Collapsed;
-            CenterPoint.Visibility = Visibility.Collapsed;
+            GazeGroup.Visibility = Visibility.Collapsed;
+            CenterPointGroup.Visibility = Visibility.Collapsed;
             WindowsCursorHelper.Restore();
         }
     }

@@ -25,7 +25,7 @@
             <TextBlock x:Name="CancelText"
                        Text="RELEASE TO CANCEL"
                        FontWeight="Bold"
-                       Foreground="White" 
+                       Foreground="White"
                        HorizontalAlignment="Center"
                        VerticalAlignment="Center"
                        Visibility="Hidden">
