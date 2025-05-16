@@ -45,7 +45,9 @@ public partial class CancelMask : UserControl, IDisposable
                 To = showMask ? 1.0 : 0.0,
                 Duration = TimeSpan.FromMilliseconds(500),
                 FillBehavior = FillBehavior.HoldEnd,
-                EasingFunction = showMask ? new CubicEase { EasingMode = EasingMode.EaseInOut } : new CubicEase{ EasingMode = EasingMode.EaseOut },
+                EasingFunction = showMask
+                    ? new CubicEase { EasingMode = EasingMode.EaseInOut }
+                    : new CubicEase { EasingMode = EasingMode.EaseOut },
                 BeginTime = showMask ? TimeSpan.FromMilliseconds(48) : TimeSpan.FromMilliseconds(0)
             };
 

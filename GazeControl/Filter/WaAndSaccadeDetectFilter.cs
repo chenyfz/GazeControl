@@ -36,10 +36,13 @@ public class WaAndSaccadeDetectFilter : IFilter
         if (data.Count == 0) return ScreenPoint.Zero();
 
         var curr = data[^1];
-        var velDeg = data.Count >= 2
-            ? (curr - data[^2]).LogicalLength()
-              * _cfg.PxToDeg * _cfg.SamplingHz
-            : 0;
+        var velDeg = 0.0;
+
+        if (data.Count >= 2)
+        {
+            var prev = data[^2];
+            velDeg = (curr - prev).LogicalLength() * _cfg.PxToDeg * _cfg.SamplingHz;
+        }
 
         UpdateVelocityHistory(velDeg);
         var thr = ComputeAdaptiveThreshold();
@@ -51,7 +54,7 @@ public class WaAndSaccadeDetectFilter : IFilter
         else UpdateCoolDown();
 
         if (_state == EyeState.Sacc)
-            return curr; // zero-latency shortcut
+            return curr;
 
         /* ----------  fixation path ---------- */
         PushFixationSample(curr);
@@ -72,12 +75,11 @@ public class WaAndSaccadeDetectFilter : IFilter
         double[] velHistSnapshot;
         lock (_velHist)
         {
-            // if history too short, fall back to BaseVel
             if (_velHist.Count < 10) return _cfg.BaseVelDeg;
-            velHistSnapshot = _velHist.ToArray(); // Create snapshot inside lock
+            velHistSnapshot = _velHist.ToArray();
         }
 
-        var mad = MedianAbsoluteDeviation(velHistSnapshot); // Pass the snapshot
+        var mad = MedianAbsoluteDeviation(velHistSnapshot);
         return Math.Max(_cfg.BaseVelDeg, _cfg.MadFactor * mad);
     }
 
@@ -114,6 +116,8 @@ public class WaAndSaccadeDetectFilter : IFilter
             sumY += list[i].PercentageY * w;
         }
 
+        if (tot == 0) return ScreenPoint.Zero();
+
         return ScreenPoint.FromPercentage(
             (float)(sumX / tot), (float)(sumY / tot));
     }
@@ -121,11 +125,13 @@ public class WaAndSaccadeDetectFilter : IFilter
     private static double MedianAbsoluteDeviation(IEnumerable<double> seq)
     {
         var arr = seq.ToArray();
-        if (arr.Length == 0) return 0;
+        if (arr.Length is 0 or 1) return 0;
+
         Array.Sort(arr);
         var med = arr[arr.Length / 2];
         var dev = arr.Select(v => Math.Abs(v - med)).ToArray();
         Array.Sort(dev);
+
         return dev[dev.Length / 2] * 1.4826;
     }
 

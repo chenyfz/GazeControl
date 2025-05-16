@@ -1,9 +1,7 @@
 ﻿using GazeControl.EyeTrackingProvider;
 using GazeControl.Screen;
-using GazeControl.Utils;
 
 namespace GazeControl.Services;
-
 
 public class PercentagePoint
 {
