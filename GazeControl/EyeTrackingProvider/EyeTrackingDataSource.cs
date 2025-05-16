@@ -35,6 +35,12 @@ public class EyeTrackingDataSource
 
     public void AddData(ScreenPoint data)
     {
+        if (data == null)
+        {
+            // 可以选择记录这个事件，例如使用 Console.WriteLine 或日志框架
+            // Console.WriteLine("Warning: Attempted to add null ScreenPoint to EyeTrackingDataSource. Skipping.");
+            return; // 不将 null 添加到队列
+        }
         _dataQueue.Enqueue(data);
         _lastData = data;
 

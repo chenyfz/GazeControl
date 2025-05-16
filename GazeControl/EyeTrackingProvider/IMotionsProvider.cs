@@ -8,10 +8,11 @@ namespace GazeControl.EyeTrackingProvider;
 
 internal class IMotionsEvent
 {
-    public float GazeLeftX { get; set; }
-    public float GazeLeftY { get; set; }
-    public float GazeRightX { get; set; }
-    public float GazeRightY { get; set; }
+    public string SampleName { get; init; }
+    public float GazeLeftX { get; init; }
+    public float GazeLeftY { get; init; }
+    public float GazeRightX { get; init; }
+    public float GazeRightY { get; init; }
 }
 
 public class IMotionsProvider : IEyeTrackingProvider
@@ -33,7 +34,7 @@ public class IMotionsProvider : IEyeTrackingProvider
         _isRunning = false;
     }
 
-    public void StartListening(string host = "127.0.0.1", int port = 8088)
+    private void StartListening(string host = "127.0.0.1", int port = 8088)
     {
         Task.Run(async () =>
         {
@@ -80,7 +81,7 @@ public class IMotionsProvider : IEyeTrackingProvider
                         continue;
                     }
 
-                    if (gazeData == null) continue;
+                    if (gazeData is not { SampleName: "EyeData" }) continue;
 
                     var isInvalidData = gazeData.GazeLeftX is 0 or -1 && gazeData.GazeLeftY is 0 or -1;
 
@@ -99,7 +100,7 @@ public class IMotionsProvider : IEyeTrackingProvider
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error: {ex.Message}");
+                Console.WriteLine($"[IMotions Provider] Error: {ex.Message}");
             }
             finally
             {

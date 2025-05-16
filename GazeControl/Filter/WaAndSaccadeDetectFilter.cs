@@ -20,6 +20,7 @@ public class WaAndSaccadeDetectFilter : IFilter
     private readonly Queue<double> _velHist;
     private int _cool;
     private EyeState _state = EyeState.Fix;
+    private readonly object _filterLock = new object();
 
     public WaAndSaccadeDetectFilter(Config? cfg = null)
     {
@@ -33,32 +34,35 @@ public class WaAndSaccadeDetectFilter : IFilter
     /// </summary>
     public ScreenPoint Filter(List<ScreenPoint> data)
     {
-        if (data.Count == 0) return ScreenPoint.Zero();
-
-        var curr = data[^1];
-        var velDeg = 0.0;
-
-        if (data.Count >= 2)
+        lock (_filterLock)
         {
-            var prev = data[^2];
-            velDeg = (curr - prev).LogicalLength() * _cfg.PxToDeg * _cfg.SamplingHz;
+            if (data.Count == 0) return ScreenPoint.Zero();
+
+            var curr = data[^1];
+            var velDeg = 0.0;
+
+            if (data.Count >= 2)
+            {
+                var prev = data[^2];
+                velDeg = (curr - prev).LogicalLength() * _cfg.PxToDeg * _cfg.SamplingHz;
+            }
+
+            UpdateVelocityHistory(velDeg);
+            var thr = ComputeAdaptiveThreshold();
+
+            /* ----------  state machine ---------- */
+            var isSacc = velDeg > thr;
+
+            if (isSacc) EnterSaccade();
+            else UpdateCoolDown();
+
+            if (_state == EyeState.Sacc)
+                return curr;
+
+            /* ----------  fixation path ---------- */
+            PushFixationSample(curr);
+            return TriangularSmooth(_fixBuf);
         }
-
-        UpdateVelocityHistory(velDeg);
-        var thr = ComputeAdaptiveThreshold();
-
-        /* ----------  state machine ---------- */
-        var isSacc = velDeg > thr;
-
-        if (isSacc) EnterSaccade();
-        else UpdateCoolDown();
-
-        if (_state == EyeState.Sacc)
-            return curr;
-
-        /* ----------  fixation path ---------- */
-        PushFixationSample(curr);
-        return TriangularSmooth(_fixBuf);
     }
 
     private void UpdateVelocityHistory(double vel)
@@ -104,7 +108,7 @@ public class WaAndSaccadeDetectFilter : IFilter
 
     private static ScreenPoint TriangularSmooth(IEnumerable<ScreenPoint> buf)
     {
-        var list = buf.ToList();
+        var list = buf.Where(p => p != null).ToList();
         var n = list.Count;
         if (n == 0) return ScreenPoint.Zero();
 
@@ -136,9 +140,9 @@ public class WaAndSaccadeDetectFilter : IFilter
     }
 
     public record Config(
-        int Window = 15, // smoother window length (frames)
+        int Window = 36, // smoother window length (frames)
         double BaseVelDeg = 45, // static part of velocity threshold (deg/s)
-        double PxToDeg = 0.03, // device-specific px→deg factor
+        double PxToDeg = 0.06, // device-specific px→deg factor
         double SamplingHz = 60, // eye-tracker sampling rate
         int CoolDownFrames = 2, // frames kept in saccade state
         double MadFactor = 6); // adaptive k: threshold = max(Base, k*MAD)
