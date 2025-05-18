@@ -6,6 +6,7 @@
 *.user
 *.sln.docstates
 GazeControl/Tobii
+**/appsettings.Local.json
 
 # Build results
 
