@@ -1,6 +1,6 @@
 ﻿using GazeControl.Screen;
 
-namespace GazeControl.Components.Visuals;
+namespace GazeControl.UserControls.Visuals;
 
 public abstract class CancelMaskEvent
 {

@@ -6,7 +6,7 @@ using GazeControl.Helpers;
 using GazeControl.Screen;
 using GazeControl.Utils;
 
-namespace GazeControl.Components.Calibration;
+namespace GazeControl.UserControls.Calibration;
 
 public struct Point(int x, int y)
 {

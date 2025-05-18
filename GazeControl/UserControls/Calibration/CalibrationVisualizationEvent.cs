@@ -1,4 +1,4 @@
-﻿namespace GazeControl.Components.Calibration;
+﻿namespace GazeControl.UserControls.Calibration;
 
 public abstract class CalibrationVisualizationEvent
 {

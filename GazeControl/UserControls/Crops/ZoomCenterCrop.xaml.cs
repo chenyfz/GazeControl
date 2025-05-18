@@ -1,11 +1,10 @@
 ﻿using System.Windows;
 using System.Windows.Media.Imaging;
-using GazeControl.Components.Gaze;
-using GazeControl.Controller.ZoomCenter;
 using GazeControl.Helpers;
 using GazeControl.Screen;
+using GazeControl.UserControls.Gaze;
 
-namespace GazeControl.Components.Crops;
+namespace GazeControl.UserControls.Crops;
 
 public partial class ZoomCenterCrop : IDisposable
 {
@@ -15,6 +14,7 @@ public partial class ZoomCenterCrop : IDisposable
     {
         InitializeComponent();
         ApplyZoomCenterConfig();
+        App.AppSettingsUpdated += ApplyZoomCenterConfig;
 
         _showZoomCrop = ZoomCenterCropEvent.Show;
         UpdateZoomCropVisibility();
@@ -28,17 +28,18 @@ public partial class ZoomCenterCrop : IDisposable
 
     private void ApplyZoomCenterConfig()
     {
-        ImageBorder.Width = ZoomCenterConfig.BorderSize;
-        ImageBorder.Height = ZoomCenterConfig.BorderSize;
-        ImageBorder.CornerRadius = new CornerRadius(ZoomCenterConfig.BorderRadius);
-        ImageBorder.BorderThickness = new Thickness(ZoomCenterConfig.BorderThickness);
+        var zoomParams = App.AppSettings.ZoomCenterParameters;
+        ImageBorder.Width = zoomParams.BorderSize;
+        ImageBorder.Height = zoomParams.BorderSize;
+        ImageBorder.CornerRadius = new CornerRadius(zoomParams.BorderRadius);
+        ImageBorder.BorderThickness = new Thickness(zoomParams.BorderThickness);
 
-        ClipGeometry.RadiusX = ZoomCenterConfig.EllipseRadius;
-        ClipGeometry.RadiusY = ZoomCenterConfig.EllipseRadius;
-        ClipGeometry.Center = new Point(ZoomCenterConfig.EllipseRadius, ZoomCenterConfig.EllipseRadius);
+        ClipGeometry.RadiusX = zoomParams.EllipseRadius;
+        ClipGeometry.RadiusY = zoomParams.EllipseRadius;
+        ClipGeometry.Center = new Point(zoomParams.EllipseRadius, zoomParams.EllipseRadius);
 
-        MagnifiedImage.Width = ZoomCenterConfig.ImageSize;
-        MagnifiedImage.Height = ZoomCenterConfig.ImageSize;
+        MagnifiedImage.Width = zoomParams.ImageSize;
+        MagnifiedImage.Height = zoomParams.ImageSize;
     }
 
     private void OnShowChanged(bool show, ScreenPoint location)
@@ -53,7 +54,8 @@ public partial class ZoomCenterCrop : IDisposable
 
                 await Task.Delay(64);
 
-                var sizeWithDpiFactor = (int)(ZoomCenterConfig.CropSize *
+                var cropSize = App.AppSettings.ZoomCenterParameters.CropSize;
+                var sizeWithDpiFactor = (int)(cropSize *
                                               ScreenInfoManager.Instance.CurrentScreenInfo.DpiScalingFactor);
                 WindowsCropZoomHelper.CaptureFullScreenFrame();
                 var bmp = WindowsCropZoomHelper.CropCurrentFrame(

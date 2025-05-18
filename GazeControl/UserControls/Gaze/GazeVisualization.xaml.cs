@@ -5,7 +5,7 @@ using GazeControl.Controller.ZoomPursuit;
 using GazeControl.EyeTrackingProvider;
 using GazeControl.Helpers;
 
-namespace GazeControl.Components.Gaze;
+namespace GazeControl.UserControls.Gaze;
 
 public partial class GazeVisualization : UserControl, IDisposable
 {

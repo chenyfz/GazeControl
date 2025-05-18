@@ -15,12 +15,12 @@ namespace GazeControl.Filter;
 public class WaAndSaccadeDetectFilter : IFilter
 {
     private readonly Config _cfg;
+    private readonly object _filterLock = new();
 
     private readonly Queue<ScreenPoint> _fixBuf; // holds only fixation samples
     private readonly Queue<double> _velHist;
     private int _cool;
     private EyeState _state = EyeState.Fix;
-    private readonly object _filterLock = new object();
 
     public WaAndSaccadeDetectFilter(Config? cfg = null)
     {
@@ -44,7 +44,7 @@ public class WaAndSaccadeDetectFilter : IFilter
             if (data.Count >= 2)
             {
                 var prev = data[^2];
-                velDeg = (curr - prev).LogicalLength() * _cfg.PxToDeg * _cfg.SamplingHz;
+                velDeg = (curr - prev).LogicalLength() * _cfg.DegreePerPhysicalPx * _cfg.SamplingHz;
             }
 
             UpdateVelocityHistory(velDeg);
@@ -142,7 +142,7 @@ public class WaAndSaccadeDetectFilter : IFilter
     public record Config(
         int Window = 36, // smoother window length (frames)
         double BaseVelDeg = 45, // static part of velocity threshold (deg/s)
-        double PxToDeg = 0.06, // device-specific px→deg factor
+        double DegreePerPhysicalPx = 0.06, // device-specific px→deg factor
         double SamplingHz = 60, // eye-tracker sampling rate
         int CoolDownFrames = 2, // frames kept in saccade state
         double MadFactor = 6); // adaptive k: threshold = max(Base, k*MAD)

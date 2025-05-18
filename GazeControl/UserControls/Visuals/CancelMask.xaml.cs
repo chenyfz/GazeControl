@@ -5,7 +5,7 @@ using System.Windows.Media.Animation;
 using GazeControl.Controller.ZoomPursuit;
 using GazeControl.Screen;
 
-namespace GazeControl.Components.Visuals;
+namespace GazeControl.UserControls.Visuals;
 
 public partial class CancelMask : UserControl, IDisposable
 {

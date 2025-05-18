@@ -1,9 +1,8 @@
-﻿using GazeControl.Components.Gaze;
-using GazeControl.Components.Visuals;
-using GazeControl.Config;
-using GazeControl.EyeTrackingProvider;
+﻿using GazeControl.EyeTrackingProvider;
 using GazeControl.Helpers;
 using GazeControl.Screen;
+using GazeControl.UserControls.Gaze;
+using GazeControl.UserControls.Visuals;
 
 namespace GazeControl.Controller.ZoomPursuit;
 
@@ -45,12 +44,19 @@ public class ZoomPursuitController : GazeController
     {
         base.OnStart();
         WindowsMagnificationHelper.Start();
+        App.AppSettingsUpdated += OnAppSettingsUpdated;
     }
+
 
     protected override void OnStop()
     {
         base.OnStop();
         WindowsMagnificationHelper.Stop();
+    }
+
+    private static void OnAppSettingsUpdated()
+    {
+        if (!App.AppSettings.ZoomPursuitParameters.EnableCalibration) EyeTrackingDataSource.Instance.Calibrator.Reset();
     }
 
     private void HandleMagnifyState()
@@ -120,7 +126,7 @@ public class ZoomPursuitController : GazeController
 
         _ = WindowsMagnificationHelper.Magnify(
             1f,
-            GlobalConfig.InitialZoomFactor,
+            App.AppSettings.ZoomPursuitParameters.InitialZoomFactor,
             ScreenPoint.Zero(),
             _data.CalibratedSnapshot
         );
@@ -139,7 +145,7 @@ public class ZoomPursuitController : GazeController
 
         _ = WindowsMagnificationHelper.Magnify(
             ZoomState.CurrentZoomLevel,
-            ZoomState.CurrentZoomLevel + GlobalConfig.ZoomFactorSteps,
+            ZoomState.CurrentZoomLevel + App.AppSettings.ZoomPursuitParameters.ZoomFactorSteps,
             ZoomState.ZoomOffset,
             _data.CorrectedSnapshot
         );
@@ -153,7 +159,8 @@ public class ZoomPursuitController : GazeController
         {
             WindowsMouseHelper.Click();
             _data.SnapshotCorrected();
-            if (ZoomState.CurrentZoomLevel > 1f) // todo: think a better condition
+            if (ZoomState.CurrentZoomLevel > 1f &&
+                App.AppSettings.ZoomPursuitParameters.EnableCalibration) // todo: think a better condition
                 EyeTrackingDataSource.Instance.Calibrator.AddCalibrationData(
                     _data.UncalibratedSnapshot,
                     _data.Corrected);

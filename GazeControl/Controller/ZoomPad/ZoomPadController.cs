@@ -1,8 +1,8 @@
-﻿using GazeControl.Components.Crops;
-using GazeControl.Components.Gaze;
-using GazeControl.EyeTrackingProvider;
+﻿using GazeControl.EyeTrackingProvider;
 using GazeControl.Helpers;
 using GazeControl.Screen;
+using GazeControl.UserControls.Crops;
+using GazeControl.UserControls.Gaze;
 
 namespace GazeControl.Controller.ZoomPad;
 
@@ -15,8 +15,6 @@ internal enum ZoomPadState
 
 public class ZoomPadController : GazeController
 {
-    private const int ArrowControlDistanceThreshold = 100;
-    private const int MoveDistancePerGazeUpdate = 2;
     private readonly ZoomPadGazeData _data = new(8);
     private ZoomPadState _state = ZoomPadState.Idle;
     public override string ControllerName { get; set; } = "Zoom Pad Controller";
@@ -52,11 +50,13 @@ public class ZoomPadController : GazeController
             Math.Abs(distance.LogicalX) <= Math.Abs(distance.LogicalY) ? Math.Sign(distance.LogicalY) : 0
         );
 
-        if (Math.Abs(distance.LogicalX) <= ArrowControlDistanceThreshold &&
-            Math.Abs(distance.LogicalY) <= ArrowControlDistanceThreshold) return;
+        var arrowControlDistanceThreshold = App.AppSettings.ZoomPadParameters.ArrowControlDistanceThreshold;
+        if (Math.Abs(distance.LogicalX) <= arrowControlDistanceThreshold &&
+            Math.Abs(distance.LogicalY) <= arrowControlDistanceThreshold) return;
 
-        var moveVector = ScreenPoint.FromLogical(moveDirection.LogicalX * MoveDistancePerGazeUpdate,
-            moveDirection.LogicalY * MoveDistancePerGazeUpdate);
+        var movementByLogicalPxPerUpdate = App.AppSettings.ZoomPadParameters.MovementByLogicalPxPerUpdate;
+        var moveVector = ScreenPoint.FromLogical(moveDirection.LogicalX * movementByLogicalPxPerUpdate,
+            moveDirection.LogicalY * movementByLogicalPxPerUpdate);
         _data.SetZoomCenterPoint(_data.ZoomCenterPoint + moveVector);
         WindowsMouseHelper.MoveCursor(_data.ZoomCenterPoint);
         ZoomPadCropEvent.SetShow(true, _data.ZoomCenterPoint, true);

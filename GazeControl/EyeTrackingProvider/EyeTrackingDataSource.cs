@@ -10,8 +10,8 @@ public class EyeTrackingDataSource
     private const int DataQueueCapacity = 36;
     private static EyeTrackingDataSource? _instance;
     private readonly ConcurrentQueue<ScreenPoint> _dataQueue;
-    private readonly IFilter _gazeFilter;
     public readonly ICalibrator Calibrator;
+    private IFilter _gazeFilter = null!;
     private ScreenPoint _lastData;
 
     private EyeTrackingDataSource()
@@ -19,7 +19,8 @@ public class EyeTrackingDataSource
         _dataQueue = new ConcurrentQueue<ScreenPoint>();
         _lastData = ScreenPoint.Zero();
         Calibrator = new PolynomialMappingCalibrator();
-        _gazeFilter = new WaAndSaccadeDetectFilter();
+        InitFilter();
+        App.AppSettingsUpdated += InitFilter;
     }
 
     public static EyeTrackingDataSource Instance
@@ -31,16 +32,23 @@ public class EyeTrackingDataSource
         }
     }
 
+    private void InitFilter()
+    {
+        _gazeFilter = new WaAndSaccadeDetectFilter(new WaAndSaccadeDetectFilter.Config(
+            App.AppSettings.Filter.WindowSize,
+            App.AppSettings.Filter.BaseSaccadeVelocityDegPerSecond,
+            ScreenInfoManager.Instance.CurrentScreenInfo.DegreePerPhysicalPx,
+            App.AppSettings.EyeTracker.SamplingHz,
+            App.AppSettings.Filter.CoolDownFrame,
+            App.AppSettings.Filter.MadFactor)
+        );
+    }
+
     public event Action<ScreenPoint>? OnDataUpdated;
 
     public void AddData(ScreenPoint data)
     {
-        if (data == null)
-        {
-            // 可以选择记录这个事件，例如使用 Console.WriteLine 或日志框架
-            // Console.WriteLine("Warning: Attempted to add null ScreenPoint to EyeTrackingDataSource. Skipping.");
-            return; // 不将 null 添加到队列
-        }
+        if (data == null) return;
         _dataQueue.Enqueue(data);
         _lastData = data;
 

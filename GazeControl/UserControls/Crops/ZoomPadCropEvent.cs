@@ -1,6 +1,6 @@
 ﻿using GazeControl.Screen;
 
-namespace GazeControl.Components.Crops;
+namespace GazeControl.UserControls.Crops;
 
 public abstract class ZoomPadCropEvent
 {

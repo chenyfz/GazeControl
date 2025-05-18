@@ -1,8 +1,8 @@
-﻿using GazeControl.Components.Crops;
-using GazeControl.Components.Gaze;
-using GazeControl.EyeTrackingProvider;
+﻿using GazeControl.EyeTrackingProvider;
 using GazeControl.Helpers;
 using GazeControl.Screen;
+using GazeControl.UserControls.Crops;
+using GazeControl.UserControls.Gaze;
 
 namespace GazeControl.Controller.ZoomCenter;
 
@@ -69,9 +69,9 @@ public class ZoomCenterController : GazeController
         var centerPoint = ScreenPoint.FromPercentage(0.5f, 0.5f);
         if (!IsPointInCircle(target.LogicalX, target.LogicalX,
                 centerPoint.LogicalX, centerPoint.LogicalX,
-                ZoomCenterConfig.ImageSize / 2)) return;
+                App.AppSettings.ZoomCenterParameters.ImageSize / 2)) return;
 
-        var offset = (target - centerPoint) / ZoomCenterConfig.ZoomFactor;
+        var offset = (target - centerPoint) / App.AppSettings.ZoomCenterParameters.ZoomFactor;
         WindowsMouseHelper.MoveCursor(_data.GazeSnapshot + offset);
         WindowsMouseHelper.Click();
         _state = KeyboardShortcutManager.IsModifierPressed ? ZoomCenterState.Holding : ZoomCenterState.Idle;

@@ -75,8 +75,8 @@ public static class WindowsCursorHelper
     {
         var ok = SystemParametersInfo(SPI_SETCURSORS, 0, IntPtr.Zero, SPIF_UPDATEINIFILE | SPIF_SENDCHANGE);
         var code = Marshal.GetLastWin32Error();
-        Console.WriteLine(
-            $"[Windows Cursor Helper]: {(ok && code is not 0 ? "Restored system cursor set" : $"Failed to restore, code={code}")}");
+        if (ok && code is not 0)
+            Console.WriteLine($"[Windows Cursor Helper]: Failed to restore, code={code})");
 
         foreach (var (id, hCursor) in BackupCursors)
             SetSystemCursor(hCursor, id);

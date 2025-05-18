@@ -1,73 +1,218 @@
 ﻿using System.Globalization;
+using System.IO;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Windows;
 using System.Windows.Controls;
-using GazeControl.Components.Calibration;
-using GazeControl.Config;
 using GazeControl.Controller;
 using GazeControl.Controller.ZoomCenter;
 using GazeControl.Controller.ZoomPad;
 using GazeControl.Controller.ZoomPursuit;
 using GazeControl.EyeTrackingProvider;
 using GazeControl.Screen;
+using GazeControl.UserControls.Calibration;
+using GazeControl.Utils;
 
 namespace GazeControl.Windows;
 
 public partial class MainWindow : Window
 {
     private IGazeController? _gazeControl;
+    private bool _isInitializing;
     private IEyeTrackingProvider? _provider;
 
     public MainWindow()
     {
         InitializeComponent();
+
+        try
+        {
+            LoadSettingsToUserInterface();
+            InitializeProvider();
+            InitializeSelectedController();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Error initializing application: {ex.Message}\\n\\nStackTrace: {ex.StackTrace}",
+                "Initialization Error", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+
+        App.AppSettingsUpdated += OnAppSettingsUpdated;
+        _isInitializing = false;
+    }
+
+    private void OnAppSettingsUpdated()
+    {
+        if (_isInitializing) return;
+
+        try
+        {
+            var configPath = Path.Combine(AppContext.BaseDirectory, "appsettings.json");
+            var options = new JsonSerializerOptions
+            {
+                WriteIndented = true,
+                DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+            };
+            var jsonString = JsonSerializer.Serialize(App.AppSettings, options);
+            File.WriteAllText(configPath, jsonString);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Failed to save configuration file: {ex.Message}", "Error", MessageBoxButton.OK,
+                MessageBoxImage.Error);
+        }
+
+        InitializeSelectedController();
         InitializeProvider();
-
-        var inputText = ZoomFactorInput.Text.Replace(',', '.');
-        GlobalConfig.InitialZoomFactor =
-            float.TryParse(inputText, NumberStyles.Float, CultureInfo.InvariantCulture, out var initialFactor)
-                ? initialFactor
-                : 1.5f;
-
-        GlobalConfig.EnableCompensation = CompensationToggle.IsChecked == true;
-        GlobalConfig.ZoomFactorSteps =
-            float.TryParse(ZoomFactorStepInput.Text.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture,
-                out var step)
-                ? step
-                : 0.5f;
     }
 
     private void InitializeProvider()
     {
-        ScreenInfoManager.Instance.UpdateScreenInfo();
-        _provider = new IMotionsProvider();
-        _provider.Start();
-        _provider.EyeTrackingUpdate += EyeTrackingDataSource.Instance.AddData;
+        try
+        {
+            ScreenInfoManager.Instance.UpdateScreenInfo();
+            _provider?.Dispose();
+
+            _provider = GetEyeTrackingProviderByName(App.AppSettings.EyeTracker.Name);
+            _provider.Start();
+            _provider.EyeTrackingUpdate += EyeTrackingDataSource.Instance.AddData;
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Failed to initialize eye tracking provider: {ex.Message}",
+                "Provider Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private void LoadSettingsToUserInterface()
+    {
+        _isInitializing = true;
+
+        switch (App.AppSettings.Controller)
+        {
+            case "Zoom Pursuit":
+                ControllerZoomPursuitRadio.IsChecked = true;
+                break;
+            case "Zoom Center":
+                ControllerZoomCenterRadio.IsChecked = true;
+                break;
+            case "Zoom Pad":
+                ControllerZoomPadRadio.IsChecked = true;
+                break;
+            default:
+                ControllerZoomPursuitRadio.IsChecked = true;
+                break;
+        }
+
+        ZoomPursuitInitialZoomFactorInput.Text =
+            App.AppSettings.ZoomPursuitParameters.InitialZoomFactor.ToString(CultureInfo.InvariantCulture);
+        ZoomPursuitZoomFactorStepsInput.Text =
+            App.AppSettings.ZoomPursuitParameters.ZoomFactorSteps.ToString(CultureInfo.InvariantCulture);
+        ZoomPursuitEnableCalibrationCheckbox.IsChecked = App.AppSettings.ZoomPursuitParameters.EnableCalibration;
+
+        ZoomCenterZoomFactorInput.Text =
+            App.AppSettings.ZoomCenterParameters.ZoomFactor.ToString(CultureInfo.InvariantCulture);
+        ZoomCenterCropSizeInput.Text = App.AppSettings.ZoomCenterParameters.CropSize.ToString();
+        ZoomCenterBorderThicknessInput.Text = App.AppSettings.ZoomCenterParameters.BorderThickness.ToString();
+
+        ZoomPadZoomFactorInput.Text =
+            App.AppSettings.ZoomPadParameters.ZoomFactor.ToString(CultureInfo.InvariantCulture);
+        ZoomPadCropSizeInput.Text = App.AppSettings.ZoomPadParameters.CropSize.ToString();
+        ZoomPadBorderThicknessInput.Text = App.AppSettings.ZoomPadParameters.BorderThickness.ToString();
+        ZoomPadMovementPerUpdateInput.Text = App.AppSettings.ZoomPadParameters.MovementByLogicalPxPerUpdate.ToString();
+        ZoomPadArrowThresholdInput.Text = App.AppSettings.ZoomPadParameters.ArrowControlDistanceThreshold.ToString();
+
+        ScreenWidthInput.Text = App.AppSettings.Screen.WidthCm.ToString(CultureInfo.InvariantCulture);
+        ScreenHeightInput.Text = App.AppSettings.Screen.HeightCm.ToString(CultureInfo.InvariantCulture);
+        ScreenViewDistanceInput.Text = App.AppSettings.Screen.ViewDistanceCm.ToString(CultureInfo.InvariantCulture);
+
+        FilterBaseSaccadeVelocityInput.Text =
+            App.AppSettings.Filter.BaseSaccadeVelocityDegPerSecond.ToString(CultureInfo.InvariantCulture);
+        FilterWindowSizeInput.Text = App.AppSettings.Filter.WindowSize.ToString();
+        FilterMadFactorInput.Text = App.AppSettings.Filter.MadFactor.ToString(CultureInfo.InvariantCulture);
+        FilterCoolDownFrameInput.Text = App.AppSettings.Filter.CoolDownFrame.ToString();
+
+        switch (App.AppSettings.EyeTracker.Name)
+        {
+            case "Tobii Eye Tracker 5":
+                EyeTrackerTobiiRadio.IsChecked = true;
+                break;
+            case "iMotions":
+                EyeTrackerIMotionsRadio.IsChecked = true;
+                break;
+            default:
+                EyeTrackerTobiiRadio.IsChecked = true;
+                break;
+        }
+
+        EyeTrackerSamplingHzInput.Text = App.AppSettings.EyeTracker.SamplingHz.ToString();
+
+        _isInitializing = false;
     }
 
     private void InitializeSelectedController()
     {
-        _gazeControl?.Stop();
-        _gazeControl = ControllerSelector.SelectedIndex switch
+        try
         {
-            0 => new ZoomPursuitController(),
-            1 => new ZoomCenterController(),
-            2 => new ZoomPadController(),
-            _ => new ZoomPursuitController()
-        };
+            _gazeControl?.Stop();
+            var controllerType = App.AppSettings.Controller;
 
-        _gazeControl.Start();
+            _gazeControl = controllerType switch
+            {
+                "Zoom Pursuit" => new ZoomPursuitController(),
+                "Zoom Center" => new ZoomCenterController(),
+                "Zoom Pad" => new ZoomPadController(),
+                _ => new ZoomPursuitController()
+            };
+
+            _gazeControl.Start();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Failed to initialize controller: {ex.Message}",
+                "Controller Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
     }
 
-    private void OnControllerChanged(object sender, SelectionChangedEventArgs e)
+    private void OnControllerRadioButtonChecked(object sender, RoutedEventArgs e)
     {
-        if (e.AddedItems.Count == 0) return;
-        InitializeSelectedController();
+        if (_isInitializing || sender is not RadioButton { IsChecked: true } radioButton) return;
+
+        var controllerType = "Zoom Pursuit";
+        if (radioButton == ControllerZoomPursuitRadio) controllerType = "Zoom Pursuit";
+        else if (radioButton == ControllerZoomPadRadio) controllerType = "Zoom Pad";
+        else if (radioButton == ControllerZoomCenterRadio) controllerType = "Zoom Center";
+
+        if (App.AppSettings.Controller == controllerType) return;
+        App.AppSettings.Controller = controllerType;
+        App.NotifySettingsUpdated();
+    }
+
+    private void OnEyeTrackerRadioButtonChecked(object sender, RoutedEventArgs e)
+    {
+        if (_isInitializing || sender is not RadioButton { IsChecked: true } radioButton) return;
+
+        var selectedTrackerName = string.Empty;
+        if (radioButton == EyeTrackerIMotionsRadio) selectedTrackerName = "iMotions";
+        else if (radioButton == EyeTrackerTobiiRadio) selectedTrackerName = "Tobii Eye Tracker 5";
+
+        if (string.IsNullOrEmpty(selectedTrackerName) || App.AppSettings.EyeTracker.Name == selectedTrackerName) return;
+        App.AppSettings.EyeTracker.Name = selectedTrackerName;
+        App.NotifySettingsUpdated();
     }
 
     private void OnResetCalibration(object sender, RoutedEventArgs e)
     {
-        EyeTrackingDataSource.Instance.Calibrator.Reset();
-        CalibrationVisualizationEvent.InvokeUpdateCalibrationVisualization();
+        try
+        {
+            EyeTrackingDataSource.Instance.Calibrator.Reset();
+            CalibrationVisualizationEvent.InvokeUpdateCalibrationVisualization();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Failed to reset calibration: {ex.Message}",
+                "Calibration Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
     }
 
     protected override void OnClosed(EventArgs e)
@@ -77,25 +222,76 @@ public partial class MainWindow : Window
         _gazeControl?.Stop();
         _provider?.Stop();
 
+        App.AppSettingsUpdated -= OnAppSettingsUpdated;
+
         Application.Current.Shutdown();
     }
 
-    private void OnZoomFactorChanged(object sender, TextChangedEventArgs e)
+    private void OnSaveSettings(object sender, RoutedEventArgs e)
     {
-        var inputText = ZoomFactorInput.Text.Replace(',', '.');
-        if (float.TryParse(inputText, NumberStyles.Float, CultureInfo.InvariantCulture, out var factor) && factor > 0)
-            GlobalConfig.InitialZoomFactor = factor;
+        if (_isInitializing) return;
+
+        var zpParams = App.AppSettings.ZoomPursuitParameters;
+        zpParams.InitialZoomFactor =
+            InputUtils.GetFloatFromInput(ZoomPursuitInitialZoomFactorInput, zpParams.InitialZoomFactor, true);
+        zpParams.ZoomFactorSteps =
+            InputUtils.GetFloatFromInput(ZoomPursuitZoomFactorStepsInput, zpParams.ZoomFactorSteps, true);
+        zpParams.EnableCalibration = ZoomPursuitEnableCalibrationCheckbox.IsChecked ?? true;
+        App.AppSettings.ZoomPursuitParameters = zpParams;
+
+        var zcParams = App.AppSettings.ZoomCenterParameters;
+        zcParams.ZoomFactor = InputUtils.GetFloatFromInput(ZoomCenterZoomFactorInput, zcParams.ZoomFactor, true);
+        zcParams.CropSize = InputUtils.GetIntFromInput(ZoomCenterCropSizeInput, zcParams.CropSize, positiveOnly: true);
+        zcParams.BorderThickness =
+            InputUtils.GetIntFromInput(ZoomCenterBorderThicknessInput, zcParams.BorderThickness, true);
+        App.AppSettings.ZoomCenterParameters = zcParams;
+
+        var zpdParams = App.AppSettings.ZoomPadParameters;
+        zpdParams.ZoomFactor = InputUtils.GetFloatFromInput(ZoomPadZoomFactorInput, zpdParams.ZoomFactor, true);
+        zpdParams.CropSize = InputUtils.GetIntFromInput(ZoomPadCropSizeInput, zpdParams.CropSize, positiveOnly: true);
+        zpdParams.BorderThickness =
+            InputUtils.GetIntFromInput(ZoomPadBorderThicknessInput, zpdParams.BorderThickness, true);
+        zpdParams.MovementByLogicalPxPerUpdate = InputUtils.GetIntFromInput(ZoomPadMovementPerUpdateInput,
+            zpdParams.MovementByLogicalPxPerUpdate, positiveOnly: true);
+        zpdParams.ArrowControlDistanceThreshold = InputUtils.GetIntFromInput(ZoomPadArrowThresholdInput,
+            zpdParams.ArrowControlDistanceThreshold, positiveOnly: true);
+        App.AppSettings.ZoomPadParameters = zpdParams;
+
+        var screenSettings = App.AppSettings.Screen;
+        screenSettings.WidthCm = InputUtils.GetDoubleFromInput(ScreenWidthInput, screenSettings.WidthCm, true);
+        screenSettings.HeightCm = InputUtils.GetDoubleFromInput(ScreenHeightInput, screenSettings.HeightCm, true);
+        screenSettings.ViewDistanceCm =
+            InputUtils.GetDoubleFromInput(ScreenViewDistanceInput, screenSettings.ViewDistanceCm, true);
+        App.AppSettings.Screen = screenSettings;
+
+        var filterSettings = App.AppSettings.Filter;
+        filterSettings.BaseSaccadeVelocityDegPerSecond = InputUtils.GetDoubleFromInput(FilterBaseSaccadeVelocityInput,
+            filterSettings.BaseSaccadeVelocityDegPerSecond, true);
+        filterSettings.WindowSize =
+            InputUtils.GetIntFromInput(FilterWindowSizeInput, filterSettings.WindowSize, positiveOnly: true);
+        filterSettings.MadFactor = InputUtils.GetDoubleFromInput(FilterMadFactorInput, filterSettings.MadFactor, true);
+        filterSettings.CoolDownFrame =
+            InputUtils.GetIntFromInput(FilterCoolDownFrameInput, filterSettings.CoolDownFrame, true);
+        App.AppSettings.Filter = filterSettings;
+
+        var eyeTrackerSettings = App.AppSettings.EyeTracker;
+        eyeTrackerSettings.SamplingHz = InputUtils.GetIntFromInput(EyeTrackerSamplingHzInput,
+            eyeTrackerSettings.SamplingHz, positiveOnly: true);
+        App.AppSettings.EyeTracker = eyeTrackerSettings;
+
+        App.NotifySettingsUpdated();
+
+        MessageBox.Show("Settings applied and saved.", "Settings Saved", MessageBoxButton.OK,
+            MessageBoxImage.Information);
     }
 
-    private void OnZoomFactorStepChanged(object sender, TextChangedEventArgs e)
+    private static IEyeTrackingProvider GetEyeTrackingProviderByName(string name)
     {
-        var inputText = ZoomFactorInput.Text.Replace(',', '.');
-        if (float.TryParse(inputText, NumberStyles.Float, CultureInfo.InvariantCulture, out var factor) && factor > 0)
-            GlobalConfig.ZoomFactorSteps = factor;
-    }
-
-    private void OnCompensationToggled(object sender, RoutedEventArgs e)
-    {
-        GlobalConfig.EnableCompensation = CompensationToggle.IsChecked == true;
+        return name.Trim() switch
+        {
+            "Tobii Eye Tracker 5" => new TobiiEyeTracker5Provider(),
+            "iMotions" => new IMotionsProvider(),
+            _ => throw new ArgumentException($"Invalid eye tracking provider name: {name}", nameof(name))
+        };
     }
 }

@@ -1,6 +1,5 @@
 ﻿using System.Runtime.InteropServices;
 using System.Windows;
-using GazeControl.Config;
 using GazeControl.Controller.ZoomPursuit;
 using GazeControl.Screen;
 using GazeControl.Utils;
@@ -46,7 +45,7 @@ public abstract class WindowsMagnificationHelper
 
         var startZoom = ZoomState.CurrentZoomLevel;
 
-        var duration = (int)(Math.Max(1, GlobalConfig.InitialZoomFactor) * 100);
+        var duration = (int)(Math.Max(1, App.AppSettings.ZoomPursuitParameters.InitialZoomFactor) * 100);
         await AnimateZoom(startZoom, 1f, duration, ZoomState.ZoomOffset,
             ZoomState.ZoomFixationPoint, token, easingFunction).ConfigureAwait(false);
     }

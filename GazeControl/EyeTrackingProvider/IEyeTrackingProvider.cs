@@ -2,7 +2,7 @@
 
 namespace GazeControl.EyeTrackingProvider;
 
-public interface IEyeTrackingProvider
+public interface IEyeTrackingProvider : IDisposable
 {
     public event Action<ScreenPoint> EyeTrackingUpdate;
 

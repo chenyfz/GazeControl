@@ -1,4 +1,4 @@
-﻿namespace GazeControl.Components.Gaze;
+﻿namespace GazeControl.UserControls.Gaze;
 
 public abstract class GazeVisualizationEvent
 {

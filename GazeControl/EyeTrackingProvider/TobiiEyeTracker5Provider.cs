@@ -4,10 +4,11 @@ using Tobii.GameIntegration.Net;
 namespace GazeControl.EyeTrackingProvider;
 
 // API from: https://developer.tobii.com/pc-gaming/develop/tobii-game-integration/
-public class TobiiEyeTracker5Provider : IEyeTrackingProvider
+public class TobiiEyeTracker5Provider : IEyeTrackingProvider, IDisposable
 {
     private const int PollingInterval = 1000 / 240;
     private CancellationTokenSource? _cts;
+    private bool _disposed;
     private ScreenInfo _screenInfo;
 
     public TobiiEyeTracker5Provider()
@@ -20,6 +21,7 @@ public class TobiiEyeTracker5Provider : IEyeTrackingProvider
 
     public void Start()
     {
+        if (_disposed) throw new ObjectDisposedException(nameof(TobiiEyeTracker5Provider));
         if (_cts != null) return;
 
         _cts = new CancellationTokenSource();
@@ -44,6 +46,12 @@ public class TobiiEyeTracker5Provider : IEyeTrackingProvider
         _cts = null;
     }
 
+    public void Dispose()
+    {
+        Dispose(true);
+        GC.SuppressFinalize(this);
+    }
+
     private void InitTobiiGameIntegrationApi(ScreenInfo screenInfo)
     {
         _screenInfo = screenInfo;
@@ -55,5 +63,19 @@ public class TobiiEyeTracker5Provider : IEyeTrackingProvider
             Right = _screenInfo.LogicalScreenWidth,
             Bottom = _screenInfo.LogicalScreenHeight
         });
+    }
+
+    protected virtual void Dispose(bool disposing)
+    {
+        if (!_disposed)
+        {
+            if (disposing)
+            {
+                Stop();
+                ScreenInfoManager.Instance.OnScreenInfoChanged -= InitTobiiGameIntegrationApi;
+            }
+
+            _disposed = true;
+        }
     }
 }

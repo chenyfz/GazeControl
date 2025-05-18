@@ -1,10 +1,9 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
-using GazeControl.Controller.ZoomPad;
 using GazeControl.Helpers;
 using GazeControl.Screen;
 
-namespace GazeControl.Components.Crops;
+namespace GazeControl.UserControls.Crops;
 
 public partial class ZoomPadCrop : IDisposable
 {
@@ -12,6 +11,8 @@ public partial class ZoomPadCrop : IDisposable
     {
         InitializeComponent();
         ApplyZoomPadConfig();
+        App.AppSettingsUpdated += ApplyZoomPadConfig;
+
         Visibility = Visibility.Collapsed;
         ZoomPadCropEvent.ShowChanged += OnShowChanged;
     }
@@ -23,20 +24,21 @@ public partial class ZoomPadCrop : IDisposable
 
     private void ApplyZoomPadConfig()
     {
-        ImageBorder.Width = ZoomPadConfig.BorderSize;
-        ImageBorder.Height = ZoomPadConfig.BorderSize;
-        ImageBorder.BorderThickness = new Thickness(ZoomPadConfig.BorderThickness);
-        ImageBorder.CornerRadius = new CornerRadius(ZoomPadConfig.BorderRadius);
+        var zoomParams = App.AppSettings.ZoomPadParameters;
+        ImageBorder.Width = zoomParams.BorderSize;
+        ImageBorder.Height = zoomParams.BorderSize;
+        ImageBorder.BorderThickness = new Thickness(zoomParams.BorderThickness);
+        ImageBorder.CornerRadius = new CornerRadius(zoomParams.BorderRadius);
 
-        BackgroundRect.Width = ZoomPadConfig.BorderSize + 120;
-        BackgroundRect.Height = ZoomPadConfig.BorderSize + 120;
+        BackgroundRect.Width = zoomParams.BorderSize + 120;
+        BackgroundRect.Height = zoomParams.BorderSize + 120;
 
-        ClipGeometry.RadiusX = ZoomPadConfig.EllipseRadius;
-        ClipGeometry.RadiusY = ZoomPadConfig.EllipseRadius;
-        ClipGeometry.Center = new Point(ZoomPadConfig.EllipseRadius, ZoomPadConfig.EllipseRadius);
+        ClipGeometry.RadiusX = zoomParams.EllipseRadius;
+        ClipGeometry.RadiusY = zoomParams.EllipseRadius;
+        ClipGeometry.Center = new Point(zoomParams.EllipseRadius, zoomParams.EllipseRadius);
 
-        MagnifiedImage.Width = ZoomPadConfig.ImageSize;
-        MagnifiedImage.Height = ZoomPadConfig.ImageSize;
+        MagnifiedImage.Width = zoomParams.ImageSize;
+        MagnifiedImage.Height = zoomParams.ImageSize;
     }
 
     private void OnShowChanged(bool show, ScreenPoint location, bool useBufferFrame)
@@ -55,7 +57,8 @@ public partial class ZoomPadCrop : IDisposable
             PositionControlAtLocation(location);
 
             var screenInfo = ScreenInfoManager.Instance.CurrentScreenInfo;
-            var sizeWithDpiFactor = (int)(ZoomPadConfig.CropSize * screenInfo.DpiScalingFactor);
+            var cropSize = App.AppSettings.ZoomPadParameters.CropSize;
+            var sizeWithDpiFactor = (int)(cropSize * screenInfo.DpiScalingFactor);
 
             var bmp = WindowsCropZoomHelper.CropCurrentFrame(
                 location.PhysicalX - sizeWithDpiFactor / 2,
@@ -68,8 +71,9 @@ public partial class ZoomPadCrop : IDisposable
 
     private void PositionControlAtLocation(ScreenPoint location)
     {
-        var controlWidth = ZoomPadConfig.BorderSize;
-        var controlHeight = ZoomPadConfig.BorderSize;
+        var zoomParams = App.AppSettings.ZoomPadParameters;
+        var controlWidth = zoomParams.BorderSize;
+        var controlHeight = zoomParams.BorderSize;
         var backgroundWidth = BackgroundRect.Width;
         var backgroundHeight = BackgroundRect.Height;
 
@@ -84,7 +88,7 @@ public partial class ZoomPadCrop : IDisposable
         Canvas.SetTop(BackgroundRect, imageBorderTop - backgroundOffsetY);
 
         // arrows
-        var distanceFromCenter = ZoomPadConfig.BorderSize / 2 + 10;
+        var distanceFromCenter = zoomParams.BorderSize / 2 + 10;
         const int arrowSize = 32;
 
         Canvas.SetLeft(UpArrowContainer, location.LogicalX - arrowSize / 2f);
