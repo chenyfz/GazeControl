@@ -63,7 +63,7 @@
                 <StackPanel Style="{StaticResource SettingUnitStyle}">
                     <TextBlock Text="Sampling (Hz):" Style="{StaticResource SettingLabelStyle}" />
                     <TextBox x:Name="EyeTrackerSamplingHzInput"
-                             Style="{StaticResource SettingInputStyle}" />
+                             Style="{StaticResource SettingInputStyle}" TextChanged="SettingsTextBox_TextChanged" />
                 </StackPanel>
             </StackPanel>
 
@@ -72,15 +72,18 @@
             <WrapPanel Margin="0,4,0,0">
                 <StackPanel Style="{StaticResource SettingUnitStyle}">
                     <TextBlock Text="Width (cm):" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ScreenWidthInput" Style="{StaticResource SettingInputStyle}" />
+                    <TextBox x:Name="ScreenWidthInput" Style="{StaticResource SettingInputStyle}"
+                             TextChanged="SettingsTextBox_TextChanged" />
                 </StackPanel>
                 <StackPanel Style="{StaticResource SettingUnitStyle}">
                     <TextBlock Text="Height (cm):" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ScreenHeightInput" Style="{StaticResource SettingInputStyle}" />
+                    <TextBox x:Name="ScreenHeightInput" Style="{StaticResource SettingInputStyle}"
+                             TextChanged="SettingsTextBox_TextChanged" />
                 </StackPanel>
                 <StackPanel Style="{StaticResource SettingUnitStyle}">
                     <TextBlock Text="View Distance (cm):" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ScreenViewDistanceInput" Style="{StaticResource SettingInputStyle}" />
+                    <TextBox x:Name="ScreenViewDistanceInput" Style="{StaticResource SettingInputStyle}"
+                             TextChanged="SettingsTextBox_TextChanged" />
                 </StackPanel>
             </WrapPanel>
 
@@ -89,19 +92,23 @@
             <WrapPanel Margin="0,4,0,0">
                 <StackPanel Style="{StaticResource SettingUnitStyle}">
                     <TextBlock Text="Saccade (°/s):" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="FilterBaseSaccadeVelocityInput" Style="{StaticResource SettingInputStyle}" />
+                    <TextBox x:Name="FilterBaseSaccadeVelocityInput" Style="{StaticResource SettingInputStyle}"
+                             TextChanged="SettingsTextBox_TextChanged" />
                 </StackPanel>
                 <StackPanel Style="{StaticResource SettingUnitStyle}">
                     <TextBlock Text="Window Size:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="FilterWindowSizeInput" Style="{StaticResource SettingInputStyle}" />
+                    <TextBox x:Name="FilterWindowSizeInput" Style="{StaticResource SettingInputStyle}"
+                             TextChanged="SettingsTextBox_TextChanged" />
                 </StackPanel>
                 <StackPanel Style="{StaticResource SettingUnitStyle}">
                     <TextBlock Text="MAD Factor:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="FilterMadFactorInput" Style="{StaticResource SettingInputStyle}" />
+                    <TextBox x:Name="FilterMadFactorInput" Style="{StaticResource SettingInputStyle}"
+                             TextChanged="SettingsTextBox_TextChanged" />
                 </StackPanel>
                 <StackPanel Style="{StaticResource SettingUnitStyle}">
                     <TextBlock Text="Cool Down:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="FilterCoolDownFrameInput" Style="{StaticResource SettingInputStyle}" />
+                    <TextBox x:Name="FilterCoolDownFrameInput" Style="{StaticResource SettingInputStyle}"
+                             TextChanged="SettingsTextBox_TextChanged" />
                 </StackPanel>
             </WrapPanel>
 
@@ -110,15 +117,18 @@
             <WrapPanel Margin="0,4,0,0">
                 <StackPanel Style="{StaticResource SettingUnitStyle}">
                     <TextBlock Text="Initial Zoom:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ZoomPursuitInitialZoomFactorInput" Style="{StaticResource SettingInputStyle}" />
+                    <TextBox x:Name="ZoomPursuitInitialZoomFactorInput" Style="{StaticResource SettingInputStyle}"
+                             TextChanged="SettingsTextBox_TextChanged" />
                 </StackPanel>
                 <StackPanel Style="{StaticResource SettingUnitStyle}">
                     <TextBlock Text="Zoom Steps:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ZoomPursuitZoomFactorStepsInput" Style="{StaticResource SettingInputStyle}" />
+                    <TextBox x:Name="ZoomPursuitZoomFactorStepsInput" Style="{StaticResource SettingInputStyle}"
+                             TextChanged="SettingsTextBox_TextChanged" />
                 </StackPanel>
                 <StackPanel Style="{StaticResource SettingUnitStyle}">
                     <TextBlock Text="Enable Calibration:" Style="{StaticResource SettingLabelStyle}" />
-                    <CheckBox x:Name="ZoomPursuitEnableCalibrationCheckbox" Margin="8,0,0,0" />
+                    <CheckBox x:Name="ZoomPursuitEnableCalibrationCheckbox" Margin="8,0,0,0"
+                              Click="SettingsCheckBox_Click" />
                 </StackPanel>
             </WrapPanel>
 
@@ -127,15 +137,18 @@
             <WrapPanel Margin="0,4,0,0">
                 <StackPanel Style="{StaticResource SettingUnitStyle}">
                     <TextBlock Text="Zoom Factor:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ZoomCenterZoomFactorInput" Style="{StaticResource SettingInputStyle}" />
+                    <TextBox x:Name="ZoomCenterZoomFactorInput" Style="{StaticResource SettingInputStyle}"
+                             TextChanged="SettingsTextBox_TextChanged" />
                 </StackPanel>
                 <StackPanel Style="{StaticResource SettingUnitStyle}">
                     <TextBlock Text="Crop Size:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ZoomCenterCropSizeInput" Style="{StaticResource SettingInputStyle}" />
+                    <TextBox x:Name="ZoomCenterCropSizeInput" Style="{StaticResource SettingInputStyle}"
+                             TextChanged="SettingsTextBox_TextChanged" />
                 </StackPanel>
                 <StackPanel Style="{StaticResource SettingUnitStyle}">
                     <TextBlock Text="Border Thickness:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ZoomCenterBorderThicknessInput" Style="{StaticResource SettingInputStyle}" />
+                    <TextBox x:Name="ZoomCenterBorderThicknessInput" Style="{StaticResource SettingInputStyle}"
+                             TextChanged="SettingsTextBox_TextChanged" />
                 </StackPanel>
             </WrapPanel>
 
@@ -144,30 +157,34 @@
             <WrapPanel Margin="0,4,0,0">
                 <StackPanel Style="{StaticResource SettingUnitStyle}">
                     <TextBlock Text="Zoom Factor:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ZoomPadZoomFactorInput" Style="{StaticResource SettingInputStyle}" />
+                    <TextBox x:Name="ZoomPadZoomFactorInput" Style="{StaticResource SettingInputStyle}"
+                             TextChanged="SettingsTextBox_TextChanged" />
                 </StackPanel>
                 <StackPanel Style="{StaticResource SettingUnitStyle}">
                     <TextBlock Text="Crop Size:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ZoomPadCropSizeInput" Style="{StaticResource SettingInputStyle}" />
+                    <TextBox x:Name="ZoomPadCropSizeInput" Style="{StaticResource SettingInputStyle}"
+                             TextChanged="SettingsTextBox_TextChanged" />
                 </StackPanel>
                 <StackPanel Style="{StaticResource SettingUnitStyle}">
                     <TextBlock Text="Border:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ZoomPadBorderThicknessInput" Style="{StaticResource SettingInputStyle}" />
+                    <TextBox x:Name="ZoomPadBorderThicknessInput" Style="{StaticResource SettingInputStyle}"
+                             TextChanged="SettingsTextBox_TextChanged" />
                 </StackPanel>
                 <StackPanel Style="{StaticResource SettingUnitStyle}">
                     <TextBlock Text="Move/Update:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ZoomPadMovementPerUpdateInput" Style="{StaticResource SettingInputStyle}" />
+                    <TextBox x:Name="ZoomPadMovementPerUpdateInput" Style="{StaticResource SettingInputStyle}"
+                             TextChanged="SettingsTextBox_TextChanged" />
                 </StackPanel>
                 <StackPanel Style="{StaticResource SettingUnitStyle}">
                     <TextBlock Text="Arrow Threshold:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ZoomPadArrowThresholdInput" Style="{StaticResource SettingInputStyle}" />
+                    <TextBox x:Name="ZoomPadArrowThresholdInput" Style="{StaticResource SettingInputStyle}"
+                             TextChanged="SettingsTextBox_TextChanged" />
                 </StackPanel>
             </WrapPanel>
 
             <!-- Action Buttons -->
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
                 <Button Content="Reset Calibration" Padding="10,5" Margin="0,0,10,0" Click="OnResetCalibration" />
-                <Button Content="Save Settings" Padding="10,5" Click="OnSaveSettings" />
             </StackPanel>
         </StackPanel>
     </ScrollViewer>

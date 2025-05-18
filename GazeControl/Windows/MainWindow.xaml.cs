@@ -227,62 +227,74 @@ public partial class MainWindow : Window
         Application.Current.Shutdown();
     }
 
-    private void OnSaveSettings(object sender, RoutedEventArgs e)
+    private void OnSettingsChanged(object? sender = null, EventArgs? e = null)
     {
         if (_isInitializing) return;
 
-        var zpParams = App.AppSettings.ZoomPursuitParameters;
+        var appSettings = App.AppSettings;
+
+        var zpParams = appSettings.ZoomPursuitParameters;
         zpParams.InitialZoomFactor =
             InputUtils.GetFloatFromInput(ZoomPursuitInitialZoomFactorInput, zpParams.InitialZoomFactor, true);
         zpParams.ZoomFactorSteps =
             InputUtils.GetFloatFromInput(ZoomPursuitZoomFactorStepsInput, zpParams.ZoomFactorSteps, true);
         zpParams.EnableCalibration = ZoomPursuitEnableCalibrationCheckbox.IsChecked ?? true;
-        App.AppSettings.ZoomPursuitParameters = zpParams;
+        appSettings.ZoomPursuitParameters = zpParams;
 
-        var zcParams = App.AppSettings.ZoomCenterParameters;
+        var zcParams = appSettings.ZoomCenterParameters;
         zcParams.ZoomFactor = InputUtils.GetFloatFromInput(ZoomCenterZoomFactorInput, zcParams.ZoomFactor, true);
         zcParams.CropSize = InputUtils.GetIntFromInput(ZoomCenterCropSizeInput, zcParams.CropSize, positiveOnly: true);
         zcParams.BorderThickness =
             InputUtils.GetIntFromInput(ZoomCenterBorderThicknessInput, zcParams.BorderThickness, true);
-        App.AppSettings.ZoomCenterParameters = zcParams;
+        appSettings.ZoomCenterParameters = zcParams;
 
-        var zpdParams = App.AppSettings.ZoomPadParameters;
+        var zpdParams = appSettings.ZoomPadParameters;
         zpdParams.ZoomFactor = InputUtils.GetFloatFromInput(ZoomPadZoomFactorInput, zpdParams.ZoomFactor, true);
         zpdParams.CropSize = InputUtils.GetIntFromInput(ZoomPadCropSizeInput, zpdParams.CropSize, positiveOnly: true);
         zpdParams.BorderThickness =
             InputUtils.GetIntFromInput(ZoomPadBorderThicknessInput, zpdParams.BorderThickness, true);
-        zpdParams.MovementByLogicalPxPerUpdate = InputUtils.GetIntFromInput(ZoomPadMovementPerUpdateInput,
-            zpdParams.MovementByLogicalPxPerUpdate, positiveOnly: true);
+        zpdParams.MovementByLogicalPxPerUpdate =
+            InputUtils.GetIntFromInput(ZoomPadMovementPerUpdateInput, zpdParams.MovementByLogicalPxPerUpdate,
+                positiveOnly: true);
         zpdParams.ArrowControlDistanceThreshold = InputUtils.GetIntFromInput(ZoomPadArrowThresholdInput,
             zpdParams.ArrowControlDistanceThreshold, positiveOnly: true);
-        App.AppSettings.ZoomPadParameters = zpdParams;
+        appSettings.ZoomPadParameters = zpdParams;
 
-        var screenSettings = App.AppSettings.Screen;
-        screenSettings.WidthCm = InputUtils.GetDoubleFromInput(ScreenWidthInput, screenSettings.WidthCm, true);
-        screenSettings.HeightCm = InputUtils.GetDoubleFromInput(ScreenHeightInput, screenSettings.HeightCm, true);
-        screenSettings.ViewDistanceCm =
-            InputUtils.GetDoubleFromInput(ScreenViewDistanceInput, screenSettings.ViewDistanceCm, true);
-        App.AppSettings.Screen = screenSettings;
+        var screenParams = appSettings.Screen;
+        screenParams.WidthCm = InputUtils.GetDoubleFromInput(ScreenWidthInput, screenParams.WidthCm, true);
+        screenParams.HeightCm = InputUtils.GetDoubleFromInput(ScreenHeightInput, screenParams.HeightCm, true);
+        screenParams.ViewDistanceCm =
+            InputUtils.GetDoubleFromInput(ScreenViewDistanceInput, screenParams.ViewDistanceCm, true);
+        appSettings.Screen = screenParams;
 
-        var filterSettings = App.AppSettings.Filter;
-        filterSettings.BaseSaccadeVelocityDegPerSecond = InputUtils.GetDoubleFromInput(FilterBaseSaccadeVelocityInput,
-            filterSettings.BaseSaccadeVelocityDegPerSecond, true);
-        filterSettings.WindowSize =
-            InputUtils.GetIntFromInput(FilterWindowSizeInput, filterSettings.WindowSize, positiveOnly: true);
-        filterSettings.MadFactor = InputUtils.GetDoubleFromInput(FilterMadFactorInput, filterSettings.MadFactor, true);
-        filterSettings.CoolDownFrame =
-            InputUtils.GetIntFromInput(FilterCoolDownFrameInput, filterSettings.CoolDownFrame, true);
-        App.AppSettings.Filter = filterSettings;
+        var filterParams = appSettings.Filter;
+        filterParams.BaseSaccadeVelocityDegPerSecond = InputUtils.GetDoubleFromInput(
+            FilterBaseSaccadeVelocityInput, filterParams.BaseSaccadeVelocityDegPerSecond, true);
+        filterParams.WindowSize =
+            InputUtils.GetIntFromInput(FilterWindowSizeInput, filterParams.WindowSize, positiveOnly: true);
+        filterParams.MadFactor = InputUtils.GetDoubleFromInput(FilterMadFactorInput, filterParams.MadFactor, true);
+        filterParams.CoolDownFrame =
+            InputUtils.GetIntFromInput(FilterCoolDownFrameInput, filterParams.CoolDownFrame, positiveOnly: true);
+        appSettings.Filter = filterParams;
 
-        var eyeTrackerSettings = App.AppSettings.EyeTracker;
-        eyeTrackerSettings.SamplingHz = InputUtils.GetIntFromInput(EyeTrackerSamplingHzInput,
-            eyeTrackerSettings.SamplingHz, positiveOnly: true);
-        App.AppSettings.EyeTracker = eyeTrackerSettings;
+        var eyeTrackerParams = appSettings.EyeTracker;
+        eyeTrackerParams.SamplingHz =
+            InputUtils.GetIntFromInput(EyeTrackerSamplingHzInput, eyeTrackerParams.SamplingHz, positiveOnly: true);
+        // Eye tracker name is handled by OnEyeTrackerRadioButtonChecked
+        appSettings.EyeTracker = eyeTrackerParams;
 
+        // Controller type is handled by OnControllerRadioButtonChecked
         App.NotifySettingsUpdated();
+    }
 
-        MessageBox.Show("Settings applied and saved.", "Settings Saved", MessageBoxButton.OK,
-            MessageBoxImage.Information);
+    private void SettingsTextBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (!_isInitializing) OnSettingsChanged();
+    }
+
+    private void SettingsCheckBox_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_isInitializing) OnSettingsChanged();
     }
 
     private static IEyeTrackingProvider GetEyeTrackingProviderByName(string name)
