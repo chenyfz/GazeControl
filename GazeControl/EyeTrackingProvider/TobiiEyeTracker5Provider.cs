@@ -1,4 +1,5 @@
-﻿using GazeControl.Screen;
+﻿using System.Diagnostics;
+using GazeControl.Screen;
 using Tobii.GameIntegration.Net;
 
 namespace GazeControl.EyeTrackingProvider;
@@ -14,7 +15,6 @@ public class TobiiEyeTracker5Provider : IEyeTrackingProvider, IDisposable
     public TobiiEyeTracker5Provider()
     {
         InitTobiiGameIntegrationApi(ScreenInfoManager.Instance.CurrentScreenInfo);
-        ScreenInfoManager.Instance.OnScreenInfoChanged += InitTobiiGameIntegrationApi;
     }
 
     public event Action<ScreenPoint>? EyeTrackingUpdate;
@@ -28,13 +28,33 @@ public class TobiiEyeTracker5Provider : IEyeTrackingProvider, IDisposable
         var token = _cts.Token;
         Task.Run(async () =>
         {
-            while (!token.IsCancellationRequested)
+            try
             {
-                await Task.Delay(PollingInterval, token);
-                TobiiGameIntegrationApi.Update();
-                if (!TobiiGameIntegrationApi.TryGetLatestGazePoint(out var latestGazePoint)) continue;
-                var data = ScreenPoint.FromPercentage((latestGazePoint.X + 1) / 2, (-latestGazePoint.Y + 1) / 2);
-                EyeTrackingUpdate?.Invoke(data);
+                Debug.WriteLine("TobiiEyeTracker5Provider: Task started.");
+                while (!token.IsCancellationRequested)
+                {
+                    await Task.Delay(PollingInterval, token);
+                    TobiiGameIntegrationApi.Update();
+                    if (!TobiiGameIntegrationApi.TryGetLatestGazePoint(out var latestGazePoint)) continue;
+                    var data = ScreenPoint.FromPercentage((latestGazePoint.X + 1) / 2, (-latestGazePoint.Y + 1) / 2);
+                    EyeTrackingUpdate?.Invoke(data);
+                }
+
+                Debug.WriteLine("TobiiEyeTracker5Provider: Task gracefully stopping due to cancellation.");
+            }
+            catch (OperationCanceledException)
+            {
+                Debug.WriteLine("TobiiEyeTracker5Provider: Task canceled as expected.");
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(
+                    $"!!!!!!!!!! TobiiEyeTracker5Provider: Exception in background task: {ex.Message} !!!!!!!!!!");
+                Debug.WriteLine(ex.StackTrace);
+            }
+            finally
+            {
+                Debug.WriteLine("TobiiEyeTracker5Provider: Task finished.");
             }
         }, token);
     }
@@ -55,7 +75,8 @@ public class TobiiEyeTracker5Provider : IEyeTrackingProvider, IDisposable
     private void InitTobiiGameIntegrationApi(ScreenInfo screenInfo)
     {
         _screenInfo = screenInfo;
-
+        Debug.WriteLine(
+            $"TobiiEyeTracker5Provider: Initializing Tobii Game Integration API for screen: W={screenInfo.LogicalScreenWidth}, H={screenInfo.LogicalScreenHeight}");
         TobiiGameIntegrationApi.TrackRectangle(new TobiiRectangle
         {
             Left = 0,
@@ -67,15 +88,14 @@ public class TobiiEyeTracker5Provider : IEyeTrackingProvider, IDisposable
 
     protected virtual void Dispose(bool disposing)
     {
-        if (!_disposed)
+        if (_disposed) return;
+        if (disposing)
         {
-            if (disposing)
-            {
-                Stop();
-                ScreenInfoManager.Instance.OnScreenInfoChanged -= InitTobiiGameIntegrationApi;
-            }
-
-            _disposed = true;
+            Debug.WriteLine("TobiiEyeTracker5Provider: Disposing.");
+            Stop();
+            ScreenInfoManager.Instance.OnScreenInfoChanged -= InitTobiiGameIntegrationApi;
         }
+
+        _disposed = true;
     }
 }

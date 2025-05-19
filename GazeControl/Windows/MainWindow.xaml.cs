@@ -215,15 +215,19 @@ public partial class MainWindow : Window
         }
     }
 
+    private void OnStartAccuracyAssess(object sender, RoutedEventArgs e)
+    {
+        var accuracyAssessmentWindow = new AccuracyAssessmentWindow();
+        accuracyAssessmentWindow.Show();
+    }
+
     protected override void OnClosed(EventArgs e)
     {
         base.OnClosed(e);
 
         _gazeControl?.Stop();
         _provider?.Stop();
-
         App.AppSettingsUpdated -= OnAppSettingsUpdated;
-
         Application.Current.Shutdown();
     }
 
@@ -287,12 +291,12 @@ public partial class MainWindow : Window
         App.NotifySettingsUpdated();
     }
 
-    private void SettingsTextBox_TextChanged(object sender, TextChangedEventArgs e)
+    private void OnSettingsTextBoxTextChanged(object sender, TextChangedEventArgs e)
     {
         if (!_isInitializing) OnSettingsChanged();
     }
 
-    private void SettingsCheckBox_Click(object sender, RoutedEventArgs e)
+    private void OnSettingsCheckBoxClick(object sender, RoutedEventArgs e)
     {
         if (!_isInitializing) OnSettingsChanged();
     }

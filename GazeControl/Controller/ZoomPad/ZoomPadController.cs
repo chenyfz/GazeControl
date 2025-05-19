@@ -24,9 +24,10 @@ public class ZoomPadController : GazeController
     {
         base.OnEyeTrackingUpdate(data);
 
-        if (!EyeTrackingDataSource.Instance.TryGetStableGazePoint(out _, out var uncalibrated)) return;
+        if (!EyeTrackingDataSource.Instance.TryGetStableGazePoint(out _, out var uncalibrated, out var unfiltered))
+            return;
 
-        _data.Update(uncalibrated);
+        _data.Update(uncalibrated, unfiltered);
         switch (_state)
         {
             case ZoomPadState.Holding:
@@ -44,7 +45,7 @@ public class ZoomPadController : GazeController
 
     private void HandleMagnifiedState()
     {
-        var distance = _data.Gaze - _data.ZoomCenterPoint;
+        var distance = _data.UnfilteredGaze - _data.ZoomCenterPoint;
         var moveDirection = ScreenPoint.FromLogical(
             Math.Abs(distance.LogicalX) > Math.Abs(distance.LogicalY) ? Math.Sign(distance.LogicalX) : 0,
             Math.Abs(distance.LogicalX) <= Math.Abs(distance.LogicalY) ? Math.Sign(distance.LogicalY) : 0

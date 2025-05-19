@@ -42,7 +42,7 @@ public partial class GazeVisualization : UserControl, IDisposable
     {
         if (!_showGazeVis) return;
 
-        if (!EyeTrackingDataSource.Instance.TryGetStableGazePoint(out var gaze, out _))
+        if (!EyeTrackingDataSource.Instance.TryGetStableGazePoint(out var gaze, out _, out _))
         {
             GazeGroup.Visibility = Visibility.Collapsed;
             CenterPointGroup.Visibility = Visibility.Collapsed;

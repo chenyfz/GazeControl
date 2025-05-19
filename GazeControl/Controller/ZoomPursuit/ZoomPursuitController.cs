@@ -23,7 +23,8 @@ public class ZoomPursuitController : GazeController
     protected override void OnEyeTrackingUpdate(ScreenPoint data)
     {
         base.OnEyeTrackingUpdate(data);
-        if (!EyeTrackingDataSource.Instance.TryGetStableGazePoint(out var calibrated, out var uncalibrated)) return;
+        if (!EyeTrackingDataSource.Instance.TryGetStableGazePoint(out var calibrated, out var uncalibrated, out _))
+            return;
 
         _data.Update(calibrated, uncalibrated);
         switch (_state)

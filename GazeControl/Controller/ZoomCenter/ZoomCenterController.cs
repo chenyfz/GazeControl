@@ -25,7 +25,7 @@ public class ZoomCenterController : GazeController
     {
         base.OnEyeTrackingUpdate(data);
 
-        if (!EyeTrackingDataSource.Instance.TryGetStableGazePoint(out _, out var uncalibrated)) return;
+        if (!EyeTrackingDataSource.Instance.TryGetStableGazePoint(out _, out var uncalibrated, out _)) return;
 
         _data.Update(uncalibrated);
         if (_state is ZoomCenterState.Locking) return;

@@ -1,0 +1,40 @@
+﻿<Window x:Class="GazeControl.Windows.AccuracyAssessmentWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:sys="clr-namespace:System.Windows;assembly=PresentationFramework"
+        mc:Ignorable="d"
+        WindowStyle="None"
+        AllowsTransparency="True" Background="Transparent"
+        Top="0" Left="0"
+        Width="{Binding Source={x:Static sys:SystemParameters.PrimaryScreenWidth}}"
+        Height="{Binding Source={x:Static sys:SystemParameters.PrimaryScreenHeight}}">
+    <Grid Background="#FF222222">
+        <Canvas x:Name="TestPointsCanvas" />
+
+        <StackPanel VerticalAlignment="Top" HorizontalAlignment="Left" Margin="20">
+            <TextBlock Text="Eye Tracking Accuracy Assessment"
+                       FontWeight="Bold"
+                       FontSize="16"
+                       Foreground="White" />
+            <TextBlock
+                Text="Please focus on the test points on the screen. The system will record your gaze data for calibration."
+                FontSize="14"
+                Foreground="White"
+                Margin="0,5,0,0" />
+        </StackPanel>
+
+        <Button x:Name="CloseButton"
+                Content="✕"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Top"
+                Margin="0"
+                Width="30" Height="30"
+                FontWeight="Bold"
+                Foreground="White"
+                Background="#FF555555"
+                BorderBrush="#FF777777"
+                Click="OnCloseButtonClick" />
+    </Grid>
+</Window>

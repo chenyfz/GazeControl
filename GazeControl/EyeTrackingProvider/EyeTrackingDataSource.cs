@@ -57,17 +57,20 @@ public class EyeTrackingDataSource
         OnDataUpdated?.Invoke(data);
     }
 
-    public bool TryGetStableGazePoint(out ScreenPoint calibrated, out ScreenPoint uncalibrated)
+    public bool TryGetStableGazePoint(out ScreenPoint calibrated, out ScreenPoint uncalibrated,
+        out ScreenPoint unfiltered)
     {
         var recentData = _dataQueue.ToList();
 
         if (recentData.Count == 0)
         {
+            unfiltered = _lastData;
             uncalibrated = _lastData;
             calibrated = Calibrator.GetCalibratedGaze(uncalibrated);
             return false;
         }
 
+        unfiltered = recentData[^1];
         uncalibrated = _gazeFilter.Filter(recentData);
         calibrated = Calibrator.GetCalibratedGaze(uncalibrated);
 
