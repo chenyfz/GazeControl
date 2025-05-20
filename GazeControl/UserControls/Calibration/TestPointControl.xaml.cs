@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using GazeControl.EyeTrackingProvider;
 using GazeControl.Screen;
 
 namespace GazeControl.UserControls.Calibration;
@@ -14,20 +15,45 @@ public enum TestPointState
     Completed
 }
 
+public class DataCollectionCompletedEventArgs(
+    ScreenPoint targetPosition,
+    List<GazeDataPoint> collectedData)
+    : EventArgs
+{
+    public ScreenPoint TargetPosition { get; } = targetPosition;
+    public List<GazeDataPoint> CollectedData { get; } = collectedData;
+}
+
+public class GazeDataPoint
+{
+    public ScreenPoint? CalibratedGaze { get; set; }
+    public ScreenPoint? UncalibratedGaze { get; set; }
+    public ScreenPoint? UnfilteredGaze { get; set; }
+    public DateTime Timestamp { get; set; }
+}
+
 public partial class TestPointControl : UserControl
 {
+    private const double ActivateThresholdDeg = 10;
+    private const double FixationThresholdDeg = 5;
+    private const int FixationTimeThresholdMs = 300;
+    private const int CompletionTimeThresholdMs = 1000;
+    private readonly List<GazeDataPoint> _collectedData = [];
+
     private TestPointState _currentStateField;
+
+    private DateTime _fixationStartTime;
+    private bool _inFixation;
 
     public TestPointControl(ScreenPoint position)
     {
         InitializeComponent();
+
         Position = position;
+        Canvas.SetLeft(this, Position.LogicalX - Width / 2);
+        Canvas.SetTop(this, Position.LogicalY - Height / 2);
 
-        Width = 200;
-        Height = 200;
-
-        ApplyPosition();
-        CurrentState = TestPointState.Idle;
+        CurrentState = TestPointState.Hidden;
         UpdateVisualState();
     }
 
@@ -40,53 +66,138 @@ public partial class TestPointControl : UserControl
         {
             if (_currentStateField == value) return;
             _currentStateField = value;
-
-            // I really don't know why async...
-            Application.Current.Dispatcher.InvokeAsync(UpdateVisualState);
+            UpdateVisualState();
         }
     }
 
-    private void ApplyPosition()
+    public event EventHandler<DataCollectionCompletedEventArgs>? DataCollectionCompleted;
+
+    public void StartTracking()
     {
-        Canvas.SetLeft(this, Position.LogicalX - Width / 2);
-        Canvas.SetTop(this, Position.LogicalY - Height / 2);
+        CurrentState = TestPointState.Idle;
+        EyeTrackingDataSource.Instance.OnDataUpdated += OnEyeTrackingUpdate;
+    }
+
+    public void StopTracking()
+    {
+        EyeTrackingDataSource.Instance.OnDataUpdated -= OnEyeTrackingUpdate;
+    }
+
+    private void OnEyeTrackingUpdate(ScreenPoint rawGazePoint)
+    {
+        if (CurrentState is TestPointState.Completed or TestPointState.Hidden) return;
+
+        EyeTrackingDataSource.Instance.TryGetStableGazePoint(out var calibratedGaze, out var uncalibratedGaze,
+            out var unfilteredGaze);
+
+        var distanceSquare = (Position - calibratedGaze).PhysicalLengthSquare();
+        var screenInfo = ScreenInfoManager.Instance.CurrentScreenInfo;
+        var distanceDeg = Math.Sqrt(distanceSquare) * screenInfo.DegreePerPhysicalPx;
+
+        if (CurrentState is TestPointState.Activated or TestPointState.Fixation)
+            _collectedData.Add(new GazeDataPoint
+            {
+                CalibratedGaze = calibratedGaze,
+                UncalibratedGaze = uncalibratedGaze,
+                UnfilteredGaze = unfilteredGaze,
+                Timestamp = DateTime.Now
+            });
+
+        switch (distanceDeg)
+        {
+            case <= FixationThresholdDeg:
+                HandleInFixationRange();
+                break;
+            case > ActivateThresholdDeg:
+                if (CurrentState is TestPointState.Activated or TestPointState.Fixation)
+                {
+                    _inFixation = false;
+                    CurrentState = TestPointState.Idle;
+                }
+
+                break;
+            default:
+                if (CurrentState == TestPointState.Fixation)
+                {
+                    CurrentState = TestPointState.Activated;
+                    _inFixation = false;
+                }
+
+                break;
+        }
+    }
+
+    private void HandleInFixationRange()
+    {
+        switch (CurrentState)
+        {
+            case TestPointState.Idle:
+                CurrentState = TestPointState.Activated;
+                _fixationStartTime = DateTime.Now;
+                _inFixation = true;
+                break;
+            case TestPointState.Activated when _inFixation:
+                if ((DateTime.Now - _fixationStartTime).TotalMilliseconds >= FixationTimeThresholdMs)
+                {
+                    CurrentState = TestPointState.Fixation;
+                    _fixationStartTime = DateTime.Now;
+                }
+
+                break;
+            case TestPointState.Fixation:
+                if ((DateTime.Now - _fixationStartTime).TotalMilliseconds >= CompletionTimeThresholdMs)
+                    CompleteDataCollection();
+                break;
+        }
+    }
+
+    private void CompleteDataCollection()
+    {
+        CurrentState = TestPointState.Completed;
+        DataCollectionCompleted?.Invoke(this, new DataCollectionCompletedEventArgs(Position, [.._collectedData]));
+        StopTracking();
     }
 
     private void UpdateVisualState()
     {
-        Console.WriteLine("test");
-        Visibility = CurrentState is TestPointState.Hidden or TestPointState.Completed
-            ? Visibility.Collapsed
-            : Visibility.Visible;
+        var shouldBeVisible = CurrentState != TestPointState.Hidden && CurrentState != TestPointState.Completed;
+        Visibility = shouldBeVisible ? Visibility.Visible : Visibility.Collapsed;
 
         if (VisualHost == null) return;
 
         switch (CurrentState)
         {
-            case TestPointState.Hidden:
-                break;
-            case TestPointState.Idle:
-                VisualHost.Background = Brushes.Gray;
-                VisualHost.Width = 20;
-                VisualHost.Height = 20;
-                VisualHost.CornerRadius = new CornerRadius(10);
-                break;
-            case TestPointState.Activated:
-                VisualHost.Background = Brushes.LightBlue;
-                VisualHost.Width = 25;
-                VisualHost.Height = 25;
-                VisualHost.CornerRadius = new CornerRadius(12.5); // Circle
-                break;
-            case TestPointState.Fixation:
-                VisualHost.Background = Brushes.DodgerBlue;
-                VisualHost.Width = 20;
-                VisualHost.Height = 20;
-                VisualHost.CornerRadius = new CornerRadius(10); // Circle
-                break;
-            case TestPointState.Completed:
-                break;
+            case TestPointState.Hidden: break;
+            case TestPointState.Idle: ShowAsIdle(); break;
+            case TestPointState.Activated: ShowAsActivated(); break;
+            case TestPointState.Fixation: ShowAsFixating(); break;
+            case TestPointState.Completed: break;
             default:
-                throw new ArgumentOutOfRangeException();
+                throw new ArgumentOutOfRangeException(nameof(CurrentState), CurrentState, "Unhandled TestPointState.");
         }
+    }
+
+    private void ShowAsIdle()
+    {
+        VisualHost.Background = Brushes.Gray;
+        VisualHost.Width = 15;
+        VisualHost.Height = 15;
+        VisualHost.CornerRadius = new CornerRadius(5);
+    }
+
+    private void ShowAsActivated()
+    {
+        VisualHost.Background = Brushes.LightBlue;
+        VisualHost.Width = 10;
+        VisualHost.Height = 10;
+        VisualHost.CornerRadius = new CornerRadius(7.5);
+    }
+
+    private void ShowAsFixating()
+    {
+        VisualHost.Background = Brushes.DodgerBlue;
+        VisualHost.Width = 10;
+        VisualHost.Height = 10;
+        VisualHost.CornerRadius = new CornerRadius(5);
     }
 }
