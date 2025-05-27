@@ -12,19 +12,7 @@
         Height="{Binding Source={x:Static sys:SystemParameters.PrimaryScreenHeight}}">
     <Grid Background="#FF222222">
         <Canvas x:Name="TestPointsCanvas" />
-
-        <StackPanel VerticalAlignment="Top" HorizontalAlignment="Left" Margin="20">
-            <TextBlock Text="Eye Tracking Accuracy Assessment"
-                       FontWeight="Bold"
-                       FontSize="16"
-                       Foreground="White" />
-            <TextBlock
-                Text="Please focus on the test points on the screen. The system will record your gaze data for calibration."
-                FontSize="14"
-                Foreground="White"
-                Margin="0,5,0,0" />
-        </StackPanel>
-
+        
         <Button x:Name="CloseButton"
                 Content="✕"
                 HorizontalAlignment="Right"

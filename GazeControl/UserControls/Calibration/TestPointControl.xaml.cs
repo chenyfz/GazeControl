@@ -52,6 +52,7 @@ public partial class TestPointControl : UserControl
         Position = position;
         Canvas.SetLeft(this, Position.LogicalX - Width / 2);
         Canvas.SetTop(this, Position.LogicalY - Height / 2);
+        VisualHost.CornerRadius = new CornerRadius(100);
 
         CurrentState = TestPointState.Hidden;
         UpdateVisualState();
@@ -94,15 +95,6 @@ public partial class TestPointControl : UserControl
         var screenInfo = ScreenInfoManager.Instance.CurrentScreenInfo;
         var distanceDeg = Math.Sqrt(distanceSquare) * screenInfo.DegreePerPhysicalPx;
 
-        if (CurrentState is TestPointState.Activated or TestPointState.Fixation)
-            _collectedData.Add(new GazeDataPoint
-            {
-                CalibratedGaze = calibratedGaze,
-                UncalibratedGaze = uncalibratedGaze,
-                UnfilteredGaze = unfilteredGaze,
-                Timestamp = DateTime.Now
-            });
-
         switch (distanceDeg)
         {
             case <= FixationThresholdDeg:
@@ -122,9 +114,21 @@ public partial class TestPointControl : UserControl
                     CurrentState = TestPointState.Activated;
                     _inFixation = false;
                 }
-
+                else if (CurrentState == TestPointState.Activated)
+                {
+                    _inFixation = false;
+                }
                 break;
         }
+
+        if (CurrentState is TestPointState.Activated or TestPointState.Fixation)
+            _collectedData.Add(new GazeDataPoint
+            {
+                CalibratedGaze = calibratedGaze,
+                UncalibratedGaze = uncalibratedGaze,
+                UnfilteredGaze = unfilteredGaze,
+                Timestamp = DateTime.Now
+            });
     }
 
     private void HandleInFixationRange()
@@ -136,13 +140,18 @@ public partial class TestPointControl : UserControl
                 _fixationStartTime = DateTime.Now;
                 _inFixation = true;
                 break;
-            case TestPointState.Activated when _inFixation:
+            case TestPointState.Activated:
+                if (!_inFixation)
+                {
+                    _inFixation = true;
+                    _fixationStartTime = DateTime.Now;
+                }
+                
                 if ((DateTime.Now - _fixationStartTime).TotalMilliseconds >= FixationTimeThresholdMs)
                 {
                     CurrentState = TestPointState.Fixation;
                     _fixationStartTime = DateTime.Now;
                 }
-
                 break;
             case TestPointState.Fixation:
                 if ((DateTime.Now - _fixationStartTime).TotalMilliseconds >= CompletionTimeThresholdMs)
@@ -180,9 +189,8 @@ public partial class TestPointControl : UserControl
     private void ShowAsIdle()
     {
         VisualHost.Background = Brushes.Gray;
-        VisualHost.Width = 15;
-        VisualHost.Height = 15;
-        VisualHost.CornerRadius = new CornerRadius(5);
+        VisualHost.Width = 16;
+        VisualHost.Height = 16;
     }
 
     private void ShowAsActivated()
@@ -190,14 +198,12 @@ public partial class TestPointControl : UserControl
         VisualHost.Background = Brushes.LightBlue;
         VisualHost.Width = 10;
         VisualHost.Height = 10;
-        VisualHost.CornerRadius = new CornerRadius(7.5);
     }
 
     private void ShowAsFixating()
     {
-        VisualHost.Background = Brushes.DodgerBlue;
+        VisualHost.Background = Brushes.Orange;
         VisualHost.Width = 10;
         VisualHost.Height = 10;
-        VisualHost.CornerRadius = new CornerRadius(5);
     }
 }

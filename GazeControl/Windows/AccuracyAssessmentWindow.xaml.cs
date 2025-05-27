@@ -8,8 +8,7 @@ namespace GazeControl.Windows;
 public partial class AccuracyAssessmentWindow : Window
 {
     private readonly List<DataCollectionCompletedEventArgs> _collectedResults = [];
-    private readonly List<ScreenPoint> _batch0ScreenPoints = [];
-    private readonly List<ScreenPoint> _batch1ScreenPoints = [];
+    private readonly List<List<ScreenPoint>> _allBatches = [];
     private readonly List<TestPointControl> _activeTestControls = [];
     private int _currentBatchIndex;
     private int _completedPointsCount;
@@ -26,16 +25,22 @@ public partial class AccuracyAssessmentWindow : Window
         const float xStep = (1 - 2 * marginXPercentage) / (xCount - 1);
         const float yStep = (1 - 2 * marginYPercentage) / (yCount - 1);
 
+        var batch0Points = new List<ScreenPoint>();
+        var batch1Points = new List<ScreenPoint>();
+
         for (var y = 0; y < yCount; y++)
             for (var x = 0; x < xCount; x++)
             {
                 var screenPoint = ScreenPoint.FromPercentage(marginXPercentage + x * xStep, marginYPercentage + y * yStep);
                 if (y % 2 == x % 2)
-                    _batch0ScreenPoints.Add(screenPoint);
+                    batch0Points.Add(screenPoint);
                 else
-                    _batch1ScreenPoints.Add(screenPoint);
+                    batch1Points.Add(screenPoint);
             }
         
+        _allBatches.Add(batch0Points);
+        _allBatches.Add(batch1Points);
+
         LoadBatch(_currentBatchIndex);
     }
 
@@ -44,7 +49,7 @@ public partial class AccuracyAssessmentWindow : Window
         CleanupCurrentBatchControls();
         _completedPointsCount = 0;
         
-        var currentBatchScreenPoints = batchIndex == 0 ? _batch0ScreenPoints : _batch1ScreenPoints;
+        var currentBatchScreenPoints = _allBatches[batchIndex];
 
         foreach (var pointControl in currentBatchScreenPoints.Select(CreateTestPoint))
         {
@@ -67,7 +72,7 @@ public partial class AccuracyAssessmentWindow : Window
         _completedPointsCount++;
 
         if (_completedPointsCount < _activeTestControls.Count) return;
-        if (_currentBatchIndex < 1) // 1: number of batches are 2. Need to improve if there are more than 2 batches.
+        if (_currentBatchIndex < _allBatches.Count - 1)
         {
             _currentBatchIndex++;
             LoadBatch(_currentBatchIndex);
