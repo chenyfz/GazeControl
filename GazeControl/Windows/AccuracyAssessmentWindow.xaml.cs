@@ -1,4 +1,5 @@
 ﻿using System.Windows;
+using System.Windows.Input;
 using GazeControl.Screen;
 using GazeControl.UserControls.Calibration;
 
@@ -7,35 +8,52 @@ namespace GazeControl.Windows;
 public partial class AccuracyAssessmentWindow : Window
 {
     private readonly List<DataCollectionCompletedEventArgs> _collectedResults = [];
-    private readonly TestPointControl[] _testPoints;
+    private readonly List<ScreenPoint> _batch0ScreenPoints = [];
+    private readonly List<ScreenPoint> _batch1ScreenPoints = [];
+    private readonly List<TestPointControl> _activeTestControls = [];
+    private int _currentBatchIndex;
     private int _completedPointsCount;
 
     public AccuracyAssessmentWindow()
     {
         InitializeComponent();
+        Focus();
 
-        _testPoints = new[]
-        {
-            ScreenPoint.FromPercentage(0.5f, 0.5f),
-            ScreenPoint.FromPercentage(0.25f, 0.25f),
-            ScreenPoint.FromPercentage(0.75f, 0.25f),
-            ScreenPoint.FromPercentage(0.25f, 0.75f),
-            ScreenPoint.FromPercentage(0.75f, 0.75f)
-        }.Select(CreateTestPoint).ToArray();
+        const int xCount = 6;
+        const int yCount = 5;
+        const float marginXPercentage = 0.1f;
+        const float marginYPercentage = 0.1f;
+        const float xStep = (1 - 2 * marginXPercentage) / (xCount - 1);
+        const float yStep = (1 - 2 * marginYPercentage) / (yCount - 1);
 
-        SetupTestPoints();
+        for (var y = 0; y < yCount; y++)
+            for (var x = 0; x < xCount; x++)
+            {
+                var screenPoint = ScreenPoint.FromPercentage(marginXPercentage + x * xStep, marginYPercentage + y * yStep);
+                if (y % 2 == x % 2)
+                    _batch0ScreenPoints.Add(screenPoint);
+                else
+                    _batch1ScreenPoints.Add(screenPoint);
+            }
+        
+        LoadBatch(_currentBatchIndex);
     }
 
-    private void SetupTestPoints()
+    private void LoadBatch(int batchIndex)
     {
-        for (var i = 0; i < _testPoints.Length; i++)
+        CleanupCurrentBatchControls();
+        _completedPointsCount = 0;
+        
+        var currentBatchScreenPoints = batchIndex == 0 ? _batch0ScreenPoints : _batch1ScreenPoints;
+
+        foreach (var pointControl in currentBatchScreenPoints.Select(CreateTestPoint))
         {
-            var point = _testPoints[i];
-            point.DataCollectionCompleted += OnPointDataCollectionCompleted;
-            point.StartTracking();
+            pointControl.DataCollectionCompleted += OnPointDataCollectionCompleted;
+            pointControl.StartTracking();
+            _activeTestControls.Add(pointControl);
         }
     }
-
+    
     private TestPointControl CreateTestPoint(ScreenPoint screenPoint)
     {
         var pointControl = new TestPointControl(screenPoint);
@@ -48,7 +66,16 @@ public partial class AccuracyAssessmentWindow : Window
         _collectedResults.Add(e);
         _completedPointsCount++;
 
-        if (_completedPointsCount >= _testPoints.Length) ProcessResults();
+        if (_completedPointsCount < _activeTestControls.Count) return;
+        if (_currentBatchIndex < 1) // 1: number of batches are 2. Need to improve if there are more than 2 batches.
+        {
+            _currentBatchIndex++;
+            LoadBatch(_currentBatchIndex);
+        }
+        else
+        {
+            ProcessResults();
+        }
     }
 
     private void ProcessResults()
@@ -59,17 +86,19 @@ public partial class AccuracyAssessmentWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
-        CleanupTestPoints();
+        CleanupCurrentBatchControls();
         base.OnClosed(e);
     }
 
-    private void CleanupTestPoints()
+    private void CleanupCurrentBatchControls()
     {
-        foreach (var point in _testPoints)
+        foreach (var point in _activeTestControls)
         {
             point.DataCollectionCompleted -= OnPointDataCollectionCompleted;
             point.StopTracking();
+            TestPointsCanvas.Children.Remove(point);
         }
+        _activeTestControls.Clear();
     }
 
     private void OnCloseButtonClick(object sender, RoutedEventArgs e)
