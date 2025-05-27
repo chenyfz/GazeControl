@@ -1,5 +1,5 @@
 ﻿using System.Windows;
-using System.Windows.Input;
+using System.Windows.Media;
 using GazeControl.Screen;
 using GazeControl.UserControls.Calibration;
 
@@ -7,19 +7,19 @@ namespace GazeControl.Windows;
 
 public partial class AccuracyAssessmentWindow : Window
 {
-    private readonly List<DataCollectionCompletedEventArgs> _collectedResults = [];
-    private readonly List<List<ScreenPoint>> _allBatches = [];
     private readonly List<TestPointControl> _activeTestControls = [];
-    private int _currentBatchIndex;
+    private readonly List<List<ScreenPoint>> _allBatches = [];
+    private readonly List<DataCollectionCompletedEventArgs> _collectedResults = [];
     private int _completedPointsCount;
+    private int _currentBatchIndex;
 
     public AccuracyAssessmentWindow()
     {
         InitializeComponent();
         Focus();
 
-        const int xCount = 6;
-        const int yCount = 5;
+        const int xCount = 2;
+        const int yCount = 2;
         const float marginXPercentage = 0.1f;
         const float marginYPercentage = 0.1f;
         const float xStep = (1 - 2 * marginXPercentage) / (xCount - 1);
@@ -29,15 +29,15 @@ public partial class AccuracyAssessmentWindow : Window
         var batch1Points = new List<ScreenPoint>();
 
         for (var y = 0; y < yCount; y++)
-            for (var x = 0; x < xCount; x++)
-            {
-                var screenPoint = ScreenPoint.FromPercentage(marginXPercentage + x * xStep, marginYPercentage + y * yStep);
-                if (y % 2 == x % 2)
-                    batch0Points.Add(screenPoint);
-                else
-                    batch1Points.Add(screenPoint);
-            }
-        
+        for (var x = 0; x < xCount; x++)
+        {
+            var screenPoint = ScreenPoint.FromPercentage(marginXPercentage + x * xStep, marginYPercentage + y * yStep);
+            if (y % 2 == x % 2)
+                batch0Points.Add(screenPoint);
+            else
+                batch1Points.Add(screenPoint);
+        }
+
         _allBatches.Add(batch0Points);
         _allBatches.Add(batch1Points);
 
@@ -48,7 +48,7 @@ public partial class AccuracyAssessmentWindow : Window
     {
         CleanupCurrentBatchControls();
         _completedPointsCount = 0;
-        
+
         var currentBatchScreenPoints = _allBatches[batchIndex];
 
         foreach (var pointControl in currentBatchScreenPoints.Select(CreateTestPoint))
@@ -58,7 +58,7 @@ public partial class AccuracyAssessmentWindow : Window
             _activeTestControls.Add(pointControl);
         }
     }
-    
+
     private TestPointControl CreateTestPoint(ScreenPoint screenPoint)
     {
         var pointControl = new TestPointControl(screenPoint);
@@ -85,8 +85,41 @@ public partial class AccuracyAssessmentWindow : Window
 
     private void ProcessResults()
     {
-        // todo
-        Close();
+        CleanupCurrentBatchControls();
+        DisplayCollectedData();
+    }
+
+    private void DisplayCollectedData()
+    {
+        foreach (var batch in _allBatches)
+        foreach (var targetPoint in batch)
+        {
+            var dot = new SimpleDotControl(targetPoint, 5, Brushes.Red);
+            TestPointsCanvas.Children.Add(dot);
+        }
+
+        foreach (var result in _collectedResults)
+        {
+            var dataCount = result.CollectedData.Count;
+            for (var i = 0; i < dataCount; i++)
+            {
+                var gazeDataPoint = result.CollectedData[i];
+                if (gazeDataPoint.UnfilteredGaze == null) continue;
+
+                var t = dataCount > 1 ? (float)i / (dataCount - 1) : 0.5f;
+
+                var startColor = Colors.LightSeaGreen;
+                var endColor = Colors.DarkBlue;
+
+                var r = (byte)(startColor.R * (1 - t) + endColor.R * t);
+                var g = (byte)(startColor.G * (1 - t) + endColor.G * t);
+                var b = (byte)(startColor.B * (1 - t) + endColor.B * t);
+
+                var dotColor = Color.FromRgb(r, g, b);
+                var dot = new SimpleDotControl(gazeDataPoint.UnfilteredGaze, 2, new SolidColorBrush(dotColor));
+                TestPointsCanvas.Children.Add(dot);
+            }
+        }
     }
 
     protected override void OnClosed(EventArgs e)
@@ -103,6 +136,7 @@ public partial class AccuracyAssessmentWindow : Window
             point.StopTracking();
             TestPointsCanvas.Children.Remove(point);
         }
+
         _activeTestControls.Clear();
     }
 

@@ -60,14 +60,14 @@ public partial class App : Application
         var gestureService = GestureService.Instance;
         gestureService.EnableDebugLogs = true;
         // gestureService.Start();
-        
+
         Console.WriteLine("[App]: Gesture recognition service initialized");
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
         GestureService.Instance.Stop();
-        
+
         base.OnExit(e);
         OverlayWindow?.Close();
         Console.WriteLine("[App]: Exit");

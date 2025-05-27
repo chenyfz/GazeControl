@@ -12,7 +12,7 @@
         Height="{Binding Source={x:Static sys:SystemParameters.PrimaryScreenHeight}}">
     <Grid Background="#FF222222">
         <Canvas x:Name="TestPointsCanvas" />
-        
+
         <Button x:Name="CloseButton"
                 Content="✕"
                 HorizontalAlignment="Right"

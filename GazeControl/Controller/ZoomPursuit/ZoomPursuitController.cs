@@ -47,7 +47,7 @@ public class ZoomPursuitController : GazeController
         WindowsMagnificationHelper.Start();
         App.AppSettingsUpdated += OnAppSettingsUpdated;
     }
-    
+
     protected override void OnStop()
     {
         base.OnStop();
@@ -88,95 +88,6 @@ public class ZoomPursuitController : GazeController
             WindowsMouseHelper.MoveCursor(_data.Corrected);
         }
     }
-    
-    #region shortcut control
-    protected override void OnModifiersDown()
-    {
-        ShowGazeVisualization();
-    }
-    
-    protected override void OnModifiersUp()
-    {
-        HideGazeVisualization();
-    }
-    
-    protected override void OnModifiedSpaceDown()
-    {
-        base.OnModifiedSpaceDown();
-        CancelMaskEvent.SetShow(true, _data.Calibrated, 900);
-    }
-
-    protected override void OnShortPress()
-    {
-        base.OnShortPress();
-        WindowsMouseHelper.Click();
-        CancelMaskEvent.Hide();
-    }
-
-    protected override void OnLongPressDown()
-    {
-        base.OnLongPressDown();
-        InitialZoom();
-    }
-    
-    protected override void OnLongPressHolding()
-    {
-        base.OnLongPressHolding();
-
-        FollowUpZoom();
-    }
-    
-    protected override void OnLongPressUp()
-    {
-        base.OnLongPressUp();
-
-        if (!ZoomState.CancelMode)
-        {
-            ZoomConfirm();
-        }
-        Recover();
-    }
-    #endregion shortcut control
-    
-    #region hand gesture control
-    protected override void OnHandLost()
-    {
-        base.OnHandLost();
-        HideGazeVisualization();
-    }
-    protected override void OnHandDetected()
-    {
-        base.OnHandDetected();
-        ShowGazeVisualization();
-    }
-    protected override void OnPinchDetected()
-    {
-        base.OnPinchDetected();
-        if (_state is ZoomPursuitState.Holding or ZoomPursuitState.Idle)
-        {
-            WindowsMouseHelper.MoveCursor(_data.Calibrated);
-            WindowsMouseHelper.Click();
-        }
-        else
-        {
-            ZoomConfirm();
-            Recover();
-        }
-    }
-    protected override void OnRestingHandDetected()
-    {
-        base.OnRestingHandDetected();
-        if (_state is ZoomPursuitState.Magnify)
-        {
-            Recover();
-        }
-    }
-    protected override void OnIndexAndThumbOpenDetected()
-    {
-        base.OnIndexAndThumbOpenDetected();
-        InitialZoom();
-    }
-    #endregion
 
     private void ShowGazeVisualization()
     {
@@ -205,7 +116,7 @@ public class ZoomPursuitController : GazeController
         );
         _state = ZoomPursuitState.Magnify;
     }
-    
+
     private void FollowUpZoom()
     {
         _data.SnapshotCorrected();
@@ -236,8 +147,8 @@ public class ZoomPursuitController : GazeController
     protected override void Recover()
     {
         if (_state != ZoomPursuitState.Magnify) return;
-   
-        base.Recover(); 
+
+        base.Recover();
         _state = KeyboardShortcutManager.IsModifierPressed ? ZoomPursuitState.Holding : ZoomPursuitState.Idle;
         _ = WindowsMagnificationHelper.Recover();
         _data.ClearCorrection();
@@ -246,4 +157,95 @@ public class ZoomPursuitController : GazeController
         ZoomState.CancelMode = false;
         CancelMaskEvent.Hide();
     }
+
+    #region shortcut control
+
+    protected override void OnModifiersDown()
+    {
+        ShowGazeVisualization();
+    }
+
+    protected override void OnModifiersUp()
+    {
+        HideGazeVisualization();
+    }
+
+    protected override void OnModifiedSpaceDown()
+    {
+        base.OnModifiedSpaceDown();
+        CancelMaskEvent.SetShow(true, _data.Calibrated, 900);
+    }
+
+    protected override void OnShortPress()
+    {
+        base.OnShortPress();
+        WindowsMouseHelper.Click();
+        CancelMaskEvent.Hide();
+    }
+
+    protected override void OnLongPressDown()
+    {
+        base.OnLongPressDown();
+        InitialZoom();
+    }
+
+    protected override void OnLongPressHolding()
+    {
+        base.OnLongPressHolding();
+
+        FollowUpZoom();
+    }
+
+    protected override void OnLongPressUp()
+    {
+        base.OnLongPressUp();
+
+        if (!ZoomState.CancelMode) ZoomConfirm();
+        Recover();
+    }
+
+    #endregion shortcut control
+
+    #region hand gesture control
+
+    protected override void OnHandLost()
+    {
+        base.OnHandLost();
+        HideGazeVisualization();
+    }
+
+    protected override void OnHandDetected()
+    {
+        base.OnHandDetected();
+        ShowGazeVisualization();
+    }
+
+    protected override void OnPinchDetected()
+    {
+        base.OnPinchDetected();
+        if (_state is ZoomPursuitState.Holding or ZoomPursuitState.Idle)
+        {
+            WindowsMouseHelper.MoveCursor(_data.Calibrated);
+            WindowsMouseHelper.Click();
+        }
+        else
+        {
+            ZoomConfirm();
+            Recover();
+        }
+    }
+
+    protected override void OnRestingHandDetected()
+    {
+        base.OnRestingHandDetected();
+        if (_state is ZoomPursuitState.Magnify) Recover();
+    }
+
+    protected override void OnIndexAndThumbOpenDetected()
+    {
+        base.OnIndexAndThumbOpenDetected();
+        InitialZoom();
+    }
+
+    #endregion
 }

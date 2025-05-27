@@ -93,32 +93,31 @@ public abstract class GazeController : IGazeController
     {
         if (ShowShortcutLog) Console.WriteLine($"[{ControllerName}]: Long Press Holding");
     }
-    
+
     protected virtual void OnHandLost()
     {
         if (ShowShortcutLog) Console.WriteLine($"[{ControllerName}]: Hand Lost");
+    }
 
-    }    
-    
     protected virtual void OnHandDetected()
     {
         if (ShowShortcutLog) Console.WriteLine($"[{ControllerName}]: Hand Detected");
-    }    
-    
+    }
+
     protected virtual void OnPinchDetected()
     {
         if (ShowShortcutLog) Console.WriteLine($"[{ControllerName}]: Pinch Detected");
-    }    
-    
+    }
+
     protected virtual void OnRestingHandDetected()
     {
         if (ShowShortcutLog) Console.WriteLine($"[{ControllerName}]: Resting Hand Detected");
-    }    
-    
+    }
+
     protected virtual void OnIndexAndThumbOpenDetected()
     {
         if (ShowShortcutLog) Console.WriteLine($"[{ControllerName}]: Index and Thumb Open Detected");
-    }    
+    }
 
     protected virtual void Recover()
     {

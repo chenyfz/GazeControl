@@ -1,8 +1,6 @@
 using System.IO;
 using System.Net.Sockets;
 using System.Text;
-using System.Threading;
-using GazeControl.Screen;
 
 namespace GazeControl.Services;
 
@@ -21,14 +19,18 @@ public class GestureService : IDisposable
     private const int TCP_PORT = 65432;
     private const int RECONNECT_DELAY_MS = 5000; // 5 second reconnect interval
 
+    // Singleton implementation
+    private static GestureService? _instance;
+    private static readonly object _lock = new();
+
     private CancellationTokenSource? _cancellationTokenSource;
     private bool _disposed;
     private bool _isRunning;
-    private bool _isConnected;
 
-    // Singleton implementation
-    private static GestureService? _instance;
-    private static readonly object _lock = new object();
+    // Private constructor ensures access only through singleton
+    private GestureService()
+    {
+    }
 
     public static GestureService Instance
     {
@@ -41,21 +43,25 @@ public class GestureService : IDisposable
         }
     }
 
+    public GestureType CurrentGesture { get; private set; } = GestureType.NoHandDetected;
+    public bool IsConnected { get; private set; }
+
+    public bool EnableDebugLogs { get; set; } = true;
+
+    public void Dispose()
+    {
+        if (_disposed) return;
+
+        Stop();
+        _disposed = true;
+    }
+
     // 只保留指定的事件
     public event Action? HandLost;
     public event Action? HandDetected;
     public event Action? PinchDetected;
     public event Action? RestingHandDetected;
     public event Action? IndexAndThumbOpenDetected;
-    
-    public GestureType CurrentGesture { get; private set; } = GestureType.NoHandDetected;
-    public bool IsConnected => _isConnected;
-    public bool EnableDebugLogs { get; set; } = true;
-
-    // Private constructor ensures access only through singleton
-    private GestureService()
-    {
-    }
 
     public void Start()
     {
@@ -79,14 +85,6 @@ public class GestureService : IDisposable
         Log("GestureService stopped.");
     }
 
-    public void Dispose()
-    {
-        if (_disposed) return;
-        
-        Stop();
-        _disposed = true;
-    }
-
     // Reset singleton instance, mainly for testing
     public static void ResetInstance()
     {
@@ -101,14 +99,14 @@ public class GestureService : IDisposable
     {
         while (_isRunning && !cancellationToken.IsCancellationRequested)
         {
-            _isConnected = false;
+            IsConnected = false;
             using var client = new TcpClient();
-            
+
             try
             {
                 Log($"Connecting to gesture recognition service {TCP_HOST}:{TCP_PORT}...");
                 await client.ConnectAsync(TCP_HOST, TCP_PORT, cancellationToken);
-                _isConnected = true;
+                IsConnected = true;
                 Log("Connected to gesture recognition service!");
 
                 using var stream = client.GetStream();
@@ -124,22 +122,19 @@ public class GestureService : IDisposable
                     }
 
                     // Log raw received data
-                    if (EnableDebugLogs)
-                    {
-                        Log($"Received: {line}");
-                    }
+                    if (EnableDebugLogs) Log($"Received: {line}");
 
                     if (string.IsNullOrEmpty(line)) continue;
 
                     var gestureType = ParseGestureType(line);
-                    
+
                     if (CurrentGesture != gestureType)
                     {
                         CurrentGesture = gestureType;
                         Log($"Gesture changed to: {CurrentGesture}");
-                        
+
                         if (cancellationToken.IsCancellationRequested) break;
-                        
+
                         // 简化的事件触发逻辑
                         try
                         {
@@ -178,12 +173,12 @@ public class GestureService : IDisposable
                 Log($"Connection error: {ex.Message}");
             }
 
-            _isConnected = false;
-            
+            IsConnected = false;
+
             // Wait before retrying
             if (_isRunning && !cancellationToken.IsCancellationRequested)
             {
-                Log($"Will retry connection in {RECONNECT_DELAY_MS/1000} seconds...");
+                Log($"Will retry connection in {RECONNECT_DELAY_MS / 1000} seconds...");
                 await Task.Delay(RECONNECT_DELAY_MS, cancellationToken);
             }
         }
@@ -201,9 +196,9 @@ public class GestureService : IDisposable
             _ => GestureType.NoHandDetected
         };
     }
-    
+
     private void Log(string message)
     {
         Console.WriteLine($"[GestureService] {message}");
     }
-} 
+}

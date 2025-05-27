@@ -26,8 +26,6 @@ public class DataCollectionCompletedEventArgs(
 
 public class GazeDataPoint
 {
-    public ScreenPoint? CalibratedGaze { get; set; }
-    public ScreenPoint? UncalibratedGaze { get; set; }
     public ScreenPoint? UnfilteredGaze { get; set; }
     public DateTime Timestamp { get; set; }
 }
@@ -36,7 +34,7 @@ public partial class TestPointControl : UserControl
 {
     private const double ActivateThresholdDeg = 10;
     private const double FixationThresholdDeg = 5;
-    private const int FixationTimeThresholdMs = 300;
+    private const int FixationTimeThresholdMs = 500;
     private const int CompletionTimeThresholdMs = 1000;
     private readonly List<GazeDataPoint> _collectedData = [];
 
@@ -118,14 +116,13 @@ public partial class TestPointControl : UserControl
                 {
                     _inFixation = false;
                 }
+
                 break;
         }
 
-        if (CurrentState is TestPointState.Activated or TestPointState.Fixation)
+        if (CurrentState is TestPointState.Fixation)
             _collectedData.Add(new GazeDataPoint
             {
-                CalibratedGaze = calibratedGaze,
-                UncalibratedGaze = uncalibratedGaze,
                 UnfilteredGaze = unfilteredGaze,
                 Timestamp = DateTime.Now
             });
@@ -146,12 +143,13 @@ public partial class TestPointControl : UserControl
                     _inFixation = true;
                     _fixationStartTime = DateTime.Now;
                 }
-                
+
                 if ((DateTime.Now - _fixationStartTime).TotalMilliseconds >= FixationTimeThresholdMs)
                 {
                     CurrentState = TestPointState.Fixation;
                     _fixationStartTime = DateTime.Now;
                 }
+
                 break;
             case TestPointState.Fixation:
                 if ((DateTime.Now - _fixationStartTime).TotalMilliseconds >= CompletionTimeThresholdMs)
