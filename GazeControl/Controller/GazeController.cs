@@ -1,6 +1,7 @@
 ﻿using GazeControl.EyeTrackingProvider;
 using GazeControl.Helpers;
 using GazeControl.Screen;
+using GazeControl.Services;
 
 namespace GazeControl.Controller;
 
@@ -19,6 +20,11 @@ public abstract class GazeController : IGazeController
         KeyboardShortcutManager.LongPressUp += OnLongPressUp;
         KeyboardShortcutManager.LongPressHolding += OnLongPressHolding;
         KeyboardShortcutManager.ModifiedSpaceDown += OnModifiedSpaceDown;
+        GestureService.Instance.HandLost += OnHandLost;
+        GestureService.Instance.HandDetected += OnHandDetected;
+        GestureService.Instance.PinchDetected += OnPinchDetected;
+        GestureService.Instance.RestingHandDetected += OnRestingHandDetected;
+        GestureService.Instance.IndexAndThumbOpenDetected += OnIndexAndThumbOpenDetected;
         KeyboardShortcutManager.Start();
 
         OnStart();
@@ -86,5 +92,36 @@ public abstract class GazeController : IGazeController
     protected virtual void OnLongPressHolding()
     {
         if (ShowShortcutLog) Console.WriteLine($"[{ControllerName}]: Long Press Holding");
+    }
+    
+    protected virtual void OnHandLost()
+    {
+        if (ShowShortcutLog) Console.WriteLine($"[{ControllerName}]: Hand Lost");
+
+    }    
+    
+    protected virtual void OnHandDetected()
+    {
+        if (ShowShortcutLog) Console.WriteLine($"[{ControllerName}]: Hand Detected");
+    }    
+    
+    protected virtual void OnPinchDetected()
+    {
+        if (ShowShortcutLog) Console.WriteLine($"[{ControllerName}]: Pinch Detected");
+    }    
+    
+    protected virtual void OnRestingHandDetected()
+    {
+        if (ShowShortcutLog) Console.WriteLine($"[{ControllerName}]: Resting Hand Detected");
+    }    
+    
+    protected virtual void OnIndexAndThumbOpenDetected()
+    {
+        if (ShowShortcutLog) Console.WriteLine($"[{ControllerName}]: Index and Thumb Open Detected");
+    }    
+
+    protected virtual void Recover()
+    {
+        if (ShowShortcutLog) Console.WriteLine($"[{ControllerName}]: Cancel Zoom");
     }
 }

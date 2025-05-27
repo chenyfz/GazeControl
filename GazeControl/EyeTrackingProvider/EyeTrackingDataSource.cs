@@ -34,14 +34,7 @@ public class EyeTrackingDataSource
 
     private void InitFilter()
     {
-        _gazeFilter = new WaAndSaccadeDetectFilter(new WaAndSaccadeDetectFilter.Config(
-            App.AppSettings.Filter.WindowSize,
-            App.AppSettings.Filter.BaseSaccadeVelocityDegPerSecond,
-            ScreenInfoManager.Instance.CurrentScreenInfo.DegreePerPhysicalPx,
-            App.AppSettings.EyeTracker.SamplingHz,
-            App.AppSettings.Filter.CoolDownFrame,
-            App.AppSettings.Filter.MadFactor)
-        );
+        _gazeFilter = new DummyFilter();
     }
 
     public event Action<ScreenPoint>? OnDataUpdated;

@@ -1,5 +1,6 @@
 ﻿using System.IO;
 using System.Windows;
+using GazeControl.Services;
 using GazeControl.Windows;
 
 namespace GazeControl;
@@ -46,14 +47,27 @@ public partial class App : Application
             return;
         }
 
+        InitializeGestureService();
+
         MainWindow = new MainWindow();
         MainWindow.Show();
         OverlayWindow = new OverlayWindow();
         OverlayWindow.Show();
     }
 
+    private void InitializeGestureService()
+    {
+        var gestureService = GestureService.Instance;
+        gestureService.EnableDebugLogs = true;
+        // gestureService.Start();
+        
+        Console.WriteLine("[App]: Gesture recognition service initialized");
+    }
+
     protected override void OnExit(ExitEventArgs e)
     {
+        GestureService.Instance.Stop();
+        
         base.OnExit(e);
         OverlayWindow?.Close();
         Console.WriteLine("[App]: Exit");

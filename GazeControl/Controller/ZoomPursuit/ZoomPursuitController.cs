@@ -47,8 +47,7 @@ public class ZoomPursuitController : GazeController
         WindowsMagnificationHelper.Start();
         App.AppSettingsUpdated += OnAppSettingsUpdated;
     }
-
-
+    
     protected override void OnStop()
     {
         base.OnStop();
@@ -89,26 +88,21 @@ public class ZoomPursuitController : GazeController
             WindowsMouseHelper.MoveCursor(_data.Corrected);
         }
     }
-
+    
+    #region shortcut control
     protected override void OnModifiersDown()
     {
-        base.OnModifiersDown();
-        _state = ZoomPursuitState.Holding;
-        GazeVisualizationEvent.ShowGazeVisualization = true;
+        ShowGazeVisualization();
     }
-
+    
     protected override void OnModifiersUp()
     {
-        base.OnModifiersUp();
-        _state = ZoomPursuitState.Idle;
-        GazeVisualizationEvent.ShowGazeVisualization = false;
+        HideGazeVisualization();
     }
-
-
+    
     protected override void OnModifiedSpaceDown()
     {
         base.OnModifiedSpaceDown();
-
         CancelMaskEvent.SetShow(true, _data.Calibrated, 900);
     }
 
@@ -122,6 +116,84 @@ public class ZoomPursuitController : GazeController
     protected override void OnLongPressDown()
     {
         base.OnLongPressDown();
+        InitialZoom();
+    }
+    
+    protected override void OnLongPressHolding()
+    {
+        base.OnLongPressHolding();
+
+        FollowUpZoom();
+    }
+    
+    protected override void OnLongPressUp()
+    {
+        base.OnLongPressUp();
+
+        if (!ZoomState.CancelMode)
+        {
+            ZoomConfirm();
+        }
+        Recover();
+    }
+    #endregion shortcut control
+    
+    #region hand gesture control
+    protected override void OnHandLost()
+    {
+        base.OnHandLost();
+        HideGazeVisualization();
+    }
+    protected override void OnHandDetected()
+    {
+        base.OnHandDetected();
+        ShowGazeVisualization();
+    }
+    protected override void OnPinchDetected()
+    {
+        base.OnPinchDetected();
+        if (_state is ZoomPursuitState.Holding or ZoomPursuitState.Idle)
+        {
+            WindowsMouseHelper.MoveCursor(_data.Calibrated);
+            WindowsMouseHelper.Click();
+        }
+        else
+        {
+            ZoomConfirm();
+            Recover();
+        }
+    }
+    protected override void OnRestingHandDetected()
+    {
+        base.OnRestingHandDetected();
+        if (_state is ZoomPursuitState.Magnify)
+        {
+            Recover();
+        }
+    }
+    protected override void OnIndexAndThumbOpenDetected()
+    {
+        base.OnIndexAndThumbOpenDetected();
+        InitialZoom();
+    }
+    #endregion
+
+    private void ShowGazeVisualization()
+    {
+        base.OnModifiersDown();
+        _state = ZoomPursuitState.Holding;
+        GazeVisualizationEvent.ShowGazeVisualization = true;
+    }
+
+    private void HideGazeVisualization()
+    {
+        base.OnModifiersUp();
+        _state = ZoomPursuitState.Idle;
+        GazeVisualizationEvent.ShowGazeVisualization = false;
+    }
+
+    private void InitialZoom()
+    {
         _data.SnapshotCalibrated();
         _data.SnapshotUncalibrated();
 
@@ -133,11 +205,9 @@ public class ZoomPursuitController : GazeController
         );
         _state = ZoomPursuitState.Magnify;
     }
-
-    protected override void OnLongPressHolding()
+    
+    private void FollowUpZoom()
     {
-        base.OnLongPressHolding();
-
         _data.SnapshotCorrected();
         _data.SnapshotCalibrated();
 
@@ -152,32 +222,28 @@ public class ZoomPursuitController : GazeController
         );
     }
 
-    protected override void OnLongPressUp()
+    private void ZoomConfirm()
     {
-        base.OnLongPressUp();
+        WindowsMouseHelper.Click();
+        _data.SnapshotCorrected();
+        if (ZoomState.CurrentZoomLevel > 1f &&
+            App.AppSettings.ZoomPursuitParameters.EnableCalibration) // todo: think a better condition
+            EyeTrackingDataSource.Instance.Calibrator.AddCalibrationData(
+                _data.UncalibratedSnapshot,
+                _data.Corrected);
+    }
 
-        if (!ZoomState.CancelMode)
-        {
-            WindowsMouseHelper.Click();
-            _data.SnapshotCorrected();
-            if (ZoomState.CurrentZoomLevel > 1f &&
-                App.AppSettings.ZoomPursuitParameters.EnableCalibration) // todo: think a better condition
-                EyeTrackingDataSource.Instance.Calibrator.AddCalibrationData(
-                    _data.UncalibratedSnapshot,
-                    _data.Corrected);
-        }
-
+    protected override void Recover()
+    {
+        if (_state != ZoomPursuitState.Magnify) return;
+   
+        base.Recover(); 
         _state = KeyboardShortcutManager.IsModifierPressed ? ZoomPursuitState.Holding : ZoomPursuitState.Idle;
-        MagnifyRecover();
+        _ = WindowsMagnificationHelper.Recover();
         _data.ClearCorrection();
 
         ZoomState.ZoomOffset = ScreenPoint.Zero();
         ZoomState.CancelMode = false;
         CancelMaskEvent.Hide();
-    }
-
-    private void MagnifyRecover()
-    {
-        _ = WindowsMagnificationHelper.Recover();
     }
 }
