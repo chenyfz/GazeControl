@@ -17,17 +17,11 @@ public enum TestPointState
 
 public class DataCollectionCompletedEventArgs(
     ScreenPoint targetPosition,
-    List<GazeDataPoint> collectedData)
+    List<GazePointRecord> collectedData)
     : EventArgs
 {
     public ScreenPoint TargetPosition { get; } = targetPosition;
-    public List<GazeDataPoint> CollectedData { get; } = collectedData;
-}
-
-public class GazeDataPoint
-{
-    public ScreenPoint? UnfilteredGaze { get; set; }
-    public DateTime Timestamp { get; set; }
+    public List<GazePointRecord> CollectedData { get; } = collectedData;
 }
 
 public partial class TestPointControl : UserControl
@@ -36,7 +30,7 @@ public partial class TestPointControl : UserControl
     private const double FixationThresholdDeg = 5;
     private const int FixationTimeThresholdMs = 500;
     private const int CompletionTimeThresholdMs = 1000;
-    private readonly List<GazeDataPoint> _collectedData = [];
+    private readonly List<GazePointRecord> _collectedData = [];
 
     private TestPointState _currentStateField;
 
@@ -121,11 +115,7 @@ public partial class TestPointControl : UserControl
         }
 
         if (CurrentState is TestPointState.Fixation)
-            _collectedData.Add(new GazeDataPoint
-            {
-                UnfilteredGaze = unfilteredGaze,
-                Timestamp = DateTime.Now
-            });
+            _collectedData.Add(new GazePointRecord(calibratedGaze, uncalibratedGaze, unfilteredGaze));
     }
 
     private void HandleInFixationRange()

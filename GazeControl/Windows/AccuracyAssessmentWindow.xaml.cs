@@ -104,7 +104,6 @@ public partial class AccuracyAssessmentWindow : Window
             for (var i = 0; i < dataCount; i++)
             {
                 var gazeDataPoint = result.CollectedData[i];
-                if (gazeDataPoint.UnfilteredGaze == null) continue;
 
                 var t = dataCount > 1 ? (float)i / (dataCount - 1) : 0.5f;
 
@@ -116,7 +115,7 @@ public partial class AccuracyAssessmentWindow : Window
                 var b = (byte)(startColor.B * (1 - t) + endColor.B * t);
 
                 var dotColor = Color.FromRgb(r, g, b);
-                var dot = new SimpleDotControl(gazeDataPoint.UnfilteredGaze, 2, new SolidColorBrush(dotColor));
+                var dot = new SimpleDotControl(gazeDataPoint.Unfiltered, 2, new SolidColorBrush(dotColor));
                 TestPointsCanvas.Children.Add(dot);
             }
         }

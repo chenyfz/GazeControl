@@ -1,12 +1,16 @@
 ﻿using System.IO;
 using System.Windows;
+using GazeControl.Logging;
 using GazeControl.Services;
 using GazeControl.Windows;
+using Serilog;
 
 namespace GazeControl;
 
 public partial class App : Application
 {
+    private readonly string _participantId = "P000";
+    private readonly string _sessionId = "S000";
     public OverlayWindow? OverlayWindow { get; private set; }
     public static AppSettings AppSettings { get; private set; } = null!;
 
@@ -21,6 +25,18 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        InitConfiguration();
+        InitializeGestureService();
+        InitLogger();
+
+        MainWindow = new MainWindow();
+        MainWindow.Show();
+        OverlayWindow = new OverlayWindow();
+        OverlayWindow.Show();
+    }
+
+    private void InitConfiguration()
+    {
         try
         {
             var configPath = Path.Combine(AppContext.BaseDirectory, "appsettings.json");
@@ -44,15 +60,7 @@ public partial class App : Application
             MessageBox.Show($"Failed to load configuration file: {ex.Message}", "Error", MessageBoxButton.OK,
                 MessageBoxImage.Error);
             Shutdown();
-            return;
         }
-
-        InitializeGestureService();
-
-        MainWindow = new MainWindow();
-        MainWindow.Show();
-        OverlayWindow = new OverlayWindow();
-        OverlayWindow.Show();
     }
 
     private void InitializeGestureService()
@@ -62,6 +70,23 @@ public partial class App : Application
         // gestureService.Start();
 
         Console.WriteLine("[App]: Gesture recognition service initialized");
+    }
+
+    private void InitLogger()
+    {
+        try
+        {
+            LogConfig.Configure(_participantId, _sessionId);
+            Log.Information("Application startup. Initial Participant: {ParticipantId}, Initial Session: {SessionId}",
+                _participantId, _sessionId);
+        }
+        catch (Exception ex)
+        {
+            // Fatal Error for experiment setup. Shut down.
+            MessageBox.Show($"Failed to initialize logging: {ex.Message}\nApplication will exit.",
+                "Critical Logging Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            Current.Shutdown(-2);
+        }
     }
 
     protected override void OnExit(ExitEventArgs e)
