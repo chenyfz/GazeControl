@@ -86,4 +86,16 @@
         </Page>
     </ItemGroup>
 
+    <ItemGroup>
+        <Compile Update="Windows\DeviceManager.cs">
+            <DependentUpon>MainWindow.xaml</DependentUpon>
+        </Compile>
+        <Compile Update="Windows\ExperimentManager.cs">
+            <DependentUpon>MainWindow.xaml</DependentUpon>
+        </Compile>
+        <Compile Update="Windows\SettingsManager.cs">
+            <DependentUpon>MainWindow.xaml</DependentUpon>
+        </Compile>
+    </ItemGroup>
+
 </Project>

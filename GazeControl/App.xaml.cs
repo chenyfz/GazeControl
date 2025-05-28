@@ -1,6 +1,5 @@
 ﻿using System.IO;
 using System.Windows;
-using GazeControl.Logging;
 using GazeControl.Services;
 using GazeControl.Windows;
 using Serilog;
@@ -9,8 +8,6 @@ namespace GazeControl;
 
 public partial class App : Application
 {
-    private readonly string _participantId = "P000";
-    private readonly string _sessionId = "S000";
     public OverlayWindow? OverlayWindow { get; private set; }
     public static AppSettings AppSettings { get; private set; } = null!;
 
@@ -76,9 +73,13 @@ public partial class App : Application
     {
         try
         {
-            LogConfig.Configure(_participantId, _sessionId);
-            Log.Information("Application startup. Initial Participant: {ParticipantId}, Initial Session: {SessionId}",
-                _participantId, _sessionId);
+            Log.Logger = new LoggerConfiguration()
+                .MinimumLevel.Information()
+                .WriteTo.Console()
+                .CreateLogger();
+
+            Log.Information(
+                "Application startup. Logger initialized. Experiment-specific logging will be configured upon experiment start.");
         }
         catch (Exception ex)
         {
@@ -92,7 +93,8 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         GestureService.Instance.Stop();
-
+        Log.Information("Application exiting. Flushing logs.");
+        Log.CloseAndFlush();
         base.OnExit(e);
         OverlayWindow?.Close();
         Console.WriteLine("[App]: Exit");
