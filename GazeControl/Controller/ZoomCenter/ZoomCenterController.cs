@@ -25,9 +25,9 @@ public class ZoomCenterController : GazeController
     {
         base.OnEyeTrackingUpdate(data);
 
-        if (!EyeTrackingDataSource.Instance.TryGetStableGazePoint(out _, out var uncalibrated, out _)) return;
+        if (!EyeTrackingDataSource.Instance.TryGetStableGazePoint(out var gazePoint)) return;
 
-        _data.Update(uncalibrated);
+        _data.Update(gazePoint.Uncalibrated);
         if (_state is ZoomCenterState.Locking) return;
         if (_state is not ZoomCenterState.Idle) WindowsMouseHelper.MoveCursor(_data.Gaze);
     }

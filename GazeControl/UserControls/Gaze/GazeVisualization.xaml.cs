@@ -42,14 +42,14 @@ public partial class GazeVisualization : UserControl, IDisposable
     {
         if (!_showGazeVis) return;
 
-        if (!EyeTrackingDataSource.Instance.TryGetStableGazePoint(out var gaze, out _, out _))
+        if (!EyeTrackingDataSource.Instance.TryGetStableGazePoint(out var gazePoint))
         {
             GazeGroup.Visibility = Visibility.Collapsed;
             CenterPointGroup.Visibility = Visibility.Collapsed;
             return;
         }
 
-        var renderGaze = Math.Abs(ZoomState.CurrentZoomLevel - 1) > 0.001f ? ZoomState.RenderPointDuringZoom : gaze;
+        var renderGaze = Math.Abs(ZoomState.CurrentZoomLevel - 1) > 0.001f ? ZoomState.RenderPointDuringZoom : gazePoint.Calibrated;
 
         GazeGroup.Visibility = Visibility.Visible;
         CenterPointGroup.Visibility = Visibility.Visible;

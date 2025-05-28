@@ -80,10 +80,9 @@ public partial class TestPointControl : UserControl
     {
         if (CurrentState is TestPointState.Completed or TestPointState.Hidden) return;
 
-        EyeTrackingDataSource.Instance.TryGetStableGazePoint(out var calibratedGaze, out var uncalibratedGaze,
-            out var unfilteredGaze);
+        EyeTrackingDataSource.Instance.TryGetStableGazePoint(out var gazePoint);
 
-        var distanceSquare = (Position - calibratedGaze).PhysicalLengthSquare();
+        var distanceSquare = (Position - gazePoint.Calibrated).PhysicalLengthSquare();
         var screenInfo = ScreenInfoManager.Instance.CurrentScreenInfo;
         var distanceDeg = Math.Sqrt(distanceSquare) * screenInfo.DegreePerPhysicalPx;
 
@@ -115,7 +114,7 @@ public partial class TestPointControl : UserControl
         }
 
         if (CurrentState is TestPointState.Fixation)
-            _collectedData.Add(new GazePointRecord(calibratedGaze, uncalibratedGaze, unfilteredGaze));
+            _collectedData.Add(gazePoint);
     }
 
     private void HandleInFixationRange()

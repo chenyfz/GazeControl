@@ -24,10 +24,10 @@ public class ZoomPadController : GazeController
     {
         base.OnEyeTrackingUpdate(data);
 
-        if (!EyeTrackingDataSource.Instance.TryGetStableGazePoint(out _, out var uncalibrated, out var unfiltered))
+        if (!EyeTrackingDataSource.Instance.TryGetStableGazePoint(out var gazePoint))
             return;
 
-        _data.Update(uncalibrated, unfiltered);
+        _data.Update(gazePoint.Uncalibrated, gazePoint.Unfiltered);
         switch (_state)
         {
             case ZoomPadState.Holding:
