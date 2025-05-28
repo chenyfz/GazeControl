@@ -123,6 +123,7 @@ public partial class MainWindow : Window
         base.OnClosed(e);
         _deviceManager.Dispose();
         App.AppSettingsUpdated -= OnAppSettingsUpdated;
+        Application.Current.Shutdown();
     }
 
     private void OnSettingsTextBoxTextChanged(object sender, TextChangedEventArgs e)

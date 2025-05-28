@@ -38,6 +38,10 @@ public sealed class TobiiEyeTracker5Provider : IEyeTrackingProvider, IDisposable
                     _synchronizationContext?.Post(d => EyeTrackingUpdate?.Invoke((ScreenPoint)d!), data);
                 }
             }
+            catch (OperationCanceledException)
+            {
+                Console.WriteLine("TobiiEyeTracker5Provider: Background task was canceled.");
+            }
             catch (Exception ex)
             {
                 Console.WriteLine(
