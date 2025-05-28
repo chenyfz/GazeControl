@@ -58,7 +58,6 @@ public static class LogConfig
                 .WriteTo.File(
                     new CompactJsonFormatter(),
                     verboseLogFilePath,
-                    LogEventLevel.Verbose,
                     buffered: true,
                     flushToDiskInterval: TimeSpan.FromSeconds(5),
                     retainedFileCountLimit: null,

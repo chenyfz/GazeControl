@@ -183,10 +183,19 @@
             </WrapPanel>
 
             <!-- Action Buttons -->
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
-                <Button Content="Accuracy Assessment" Padding="10,5" Margin="0,0,10,0" Click="OnStartAccuracyAssess" />
-                <Button Content="Reset Calibration" Padding="10,5" Margin="0,0,10,0" Click="OnResetCalibration" />
-            </StackPanel>
+            <Grid Margin="0,20,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Button x:Name="ExperimentRecordingButton" Content="Start Experiment Recording" Padding="10,5"
+                        Margin="0,0,0,0" Click="OnExperimentRecordingToggle" HorizontalAlignment="Left" Grid.Column="0" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Grid.Column="1">
+                    <Button Content="Accuracy Assessment" Padding="10,5" Margin="0,0,10,0"
+                            Click="OnStartAccuracyAssess" />
+                    <Button Content="Reset Calibration" Padding="10,5" Margin="0,0,0,0" Click="OnResetCalibration" />
+                </StackPanel>
+            </Grid>
         </StackPanel>
     </ScrollViewer>
 </Window>

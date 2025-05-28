@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using GazeControl.Controller;
 using GazeControl.Controller.ZoomCenter;
 using GazeControl.Controller.ZoomPad;
@@ -18,8 +19,11 @@ namespace GazeControl.Windows;
 public partial class MainWindow : Window
 {
     private IGazeController? _gazeControl;
+    private bool _isExperimentRecording;
     private bool _isInitializing;
+    private string _participantId = string.Empty;
     private IEyeTrackingProvider? _provider;
+    private string _sessionId = string.Empty;
 
     public MainWindow()
     {
@@ -219,6 +223,50 @@ public partial class MainWindow : Window
     {
         var accuracyAssessmentWindow = new AccuracyAssessmentWindow();
         accuracyAssessmentWindow.Show();
+    }
+
+    private void OnExperimentRecordingToggle(object sender, RoutedEventArgs e)
+    {
+        if (!_isExperimentRecording)
+        {
+            var experimentRecordingWindow = new ExperimentRecording { Owner = this };
+
+            if (experimentRecordingWindow.ShowDialog() != true) return;
+
+            _participantId = experimentRecordingWindow.ParticipantId;
+            _sessionId = experimentRecordingWindow.SessionId;
+            StartExperimentDataRecording(_participantId, _sessionId);
+            ExperimentRecordingButton.Content = "Stop Experiment Recording";
+            ExperimentRecordingButton.Background = Brushes.Red;
+            ExperimentRecordingButton.Foreground = Brushes.White;
+            _isExperimentRecording = true;
+        }
+        else
+        {
+            var result = MessageBox.Show("Are you sure you want to stop experiment recording?",
+                "Confirm Stop Recording",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+            if (result != MessageBoxResult.Yes) return;
+
+            StopExperimentDataRecording();
+            ExperimentRecordingButton.Content = "Start Experiment Recording";
+            ExperimentRecordingButton.Background = SystemColors.ControlBrush;
+            ExperimentRecordingButton.Foreground = SystemColors.ControlTextBrush;
+            _isExperimentRecording = false;
+            _participantId = string.Empty;
+            _sessionId = string.Empty;
+        }
+    }
+
+    private void StartExperimentDataRecording(string participantId, string sessionId)
+    {
+        // TODO: Implement actual experiment data recording logic
+    }
+
+    private void StopExperimentDataRecording()
+    {
+        // TODO: Implement actual experiment data recording stop logic
     }
 
     protected override void OnClosed(EventArgs e)
