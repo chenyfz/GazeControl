@@ -1,143 +1,175 @@
-﻿using System.IO;
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using System.Windows;
-using System.Windows.Controls;
+using GazeControl.Windows.Tasks;
+using Serilog;
 
 namespace GazeControl.Windows;
+
+public enum ExperimentState
+{
+    ConditionInput,
+    AccuracyAssessment,
+    MethodExecution
+}
 
 public partial class MainWindow : Window
 {
     private readonly DeviceManager _deviceManager;
-    private readonly ExperimentManager _experimentManager;
-    private readonly bool _isInitializing;
+    private bool _accuracyAssessmentCompleted;
+    private int _currentMethodIndex;
 
-    private readonly SettingsManager _settingsManager;
+    // Experiment state management
+    private ExperimentState _currentState = ExperimentState.ConditionInput;
+    private List<ExperimentCondition> _experimentConditions = [];
+
+    private AppSettingWindow? _settingWindow;
 
     public MainWindow()
     {
         InitializeComponent();
-        _settingsManager = new SettingsManager(this);
-        _experimentManager = new ExperimentManager(this);
         _deviceManager = new DeviceManager();
-
-        _isInitializing = true;
-        try
-        {
-            _settingsManager.LoadSettingsToUi();
-            if (!_deviceManager.InitializeProvider())
-                MessageBox.Show("Failed to initialize the eye tracking provider. Please check logs and settings.",
-                    "Provider Initialization Error", MessageBoxButton.OK, MessageBoxImage.Warning);
-            if (!_deviceManager.InitializeController())
-                MessageBox.Show("Failed to initialize the controller. Please check logs and settings.",
-                    "Controller Initialization Error", MessageBoxButton.OK, MessageBoxImage.Warning);
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show(
-                $"A critical error occurred during application startup: {ex.Message}\n\nThe application will now exit.",
-                "Application Startup Error", MessageBoxButton.OK, MessageBoxImage.Error);
-            Application.Current.Shutdown(-1);
-            return;
-        }
-        finally
-        {
-            _isInitializing = false;
-        }
-
-        App.AppSettingsUpdated += OnAppSettingsUpdated;
+        InitializeDevices();
+        UpdateUi();
     }
 
-    private void OnAppSettingsUpdated()
+    private void InitializeDevices()
     {
-        if (_isInitializing) return;
+        var providerInitialized = _deviceManager.InitializeProvider();
+        var controllerInitialized = _deviceManager.InitializeController();
+        if (providerInitialized && controllerInitialized) return;
 
-        try
+        var message = "Device initialization issues:\n";
+        if (!providerInitialized) message += "- Eye tracking provider initialization failed\n";
+        if (!controllerInitialized) message += "- Controller initialization failed\n";
+        message += "\nPlease check settings and device connections.";
+        MessageBox.Show(message, "Device Initialization Warning",
+            MessageBoxButton.OK, MessageBoxImage.Warning);
+    }
+
+    private void OnConfirmCondition(object sender, RoutedEventArgs e)
+    {
+        var condition = ConditionTextBox.Text.Trim();
+        _experimentConditions = ExperimentCondition.GenerateExperimentConditionFromString(condition);
+        _currentState = ExperimentState.AccuracyAssessment;
+        UpdateUi();
+    }
+
+    private void UpdateUi()
+    {
+        ConditionInputPanel.Visibility = Visibility.Collapsed;
+        AccuracyAssessmentPanel.Visibility = Visibility.Collapsed;
+        MethodExecutionPanel.Visibility = Visibility.Collapsed;
+
+        switch (_currentState)
         {
-            var configPath = Path.Combine(AppContext.BaseDirectory, "appsettings.json");
-            var options = new JsonSerializerOptions
-            {
-                WriteIndented = true,
-                DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
-            };
-            var jsonString = JsonSerializer.Serialize(App.AppSettings, options);
-            File.WriteAllText(configPath, jsonString);
+            case ExperimentState.ConditionInput:
+                ConditionInputPanel.Visibility = Visibility.Visible;
+                break;
+            case ExperimentState.AccuracyAssessment:
+                AccuracyAssessmentPanel.Visibility = Visibility.Visible;
+                NextToMethodsButton.Visibility =
+                    _accuracyAssessmentCompleted ? Visibility.Visible : Visibility.Collapsed;
+                break;
+            case ExperimentState.MethodExecution:
+                MethodExecutionPanel.Visibility = Visibility.Visible;
+                UpdateMethodExecutionUi();
+                break;
+            default:
+                throw new ArgumentOutOfRangeException();
         }
-        catch (Exception ex)
+    }
+
+    private void UpdateMethodExecutionUi()
+    {
+        if (_experimentConditions.Count == 0) throw new Exception("No experiment conditions found.");
+        var currentMethod = _experimentConditions[_currentMethodIndex];
+        MethodTitleText.Text = $"Method ({_currentMethodIndex + 1}/3): ";
+
+        if (_currentMethodIndex >= 2)
         {
-            MessageBox.Show($"Failed to save configuration file: {ex.Message}", "Error", MessageBoxButton.OK,
-                MessageBoxImage.Error);
+            NextMethodButton.Visibility = Visibility.Collapsed;
+            FinishButton.Visibility = Visibility.Visible;
         }
-
-        if (!_deviceManager.InitializeController())
-            MessageBox.Show("Failed to re-initialize the controller after settings update. Please check logs.",
-                "Controller Update Error", MessageBoxButton.OK, MessageBoxImage.Warning);
-        if (!_deviceManager.InitializeProvider())
-            MessageBox.Show(
-                "Failed to re-initialize the eye tracking provider after settings update. Please check logs.",
-                "Provider Update Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+        else
+        {
+            NextMethodButton.Visibility = Visibility.Visible;
+            FinishButton.Visibility = Visibility.Collapsed;
+        }
     }
 
-    private void OnControllerRadioButtonChecked(object sender, RoutedEventArgs e)
+    private void OnStartAccuracyAssessment(object sender, RoutedEventArgs e)
     {
-        if (_isInitializing || sender is not RadioButton { IsChecked: true } radioButton) return;
-
-        var controllerType = App.AppSettings.Controller;
-        if (radioButton == ControllerZoomPursuitRadio) controllerType = "Zoom Pursuit";
-        else if (radioButton == ControllerZoomPadRadio) controllerType = "Zoom Pad";
-        else if (radioButton == ControllerZoomCenterRadio) controllerType = "Zoom Center";
-
-        if (App.AppSettings.Controller == controllerType) return;
-        App.AppSettings.Controller = controllerType;
-        _settingsManager.ApplyUiSettingsToAppSettings();
-    }
-
-    private void OnEyeTrackerRadioButtonChecked(object sender, RoutedEventArgs e)
-    {
-        if (_isInitializing || sender is not RadioButton { IsChecked: true } radioButton) return;
-
-        var selectedTrackerName = App.AppSettings.EyeTracker.Name;
-        if (radioButton == EyeTrackerIMotionsRadio) selectedTrackerName = "iMotions";
-        else if (radioButton == EyeTrackerTobiiRadio) selectedTrackerName = "Tobii Eye Tracker 5";
-
-        if (string.IsNullOrEmpty(selectedTrackerName) || App.AppSettings.EyeTracker.Name == selectedTrackerName) return;
-        App.AppSettings.EyeTracker.Name = selectedTrackerName;
-        _settingsManager.ApplyUiSettingsToAppSettings();
-    }
-
-    private void OnResetCalibration(object sender, RoutedEventArgs e)
-    {
-        if (!_deviceManager.ResetEyeTrackerCalibration())
-            MessageBox.Show("Failed to reset eye tracker calibration. Please check logs.",
-                "Calibration Reset Error", MessageBoxButton.OK, MessageBoxImage.Warning);
-    }
-
-    private void OnStartAccuracyAssess(object sender, RoutedEventArgs e)
-    {
+        Log.Information("Starting accuracy assessment");
         var accuracyAssessmentWindow = new AccuracyAssessmentWindow();
+        accuracyAssessmentWindow.Closed += OnAccuracyAssessmentWindowClosed;
         accuracyAssessmentWindow.Show();
+    }
+
+    private void OnAccuracyAssessmentWindowClosed(object? sender, EventArgs e)
+    {
+        _accuracyAssessmentCompleted = true;
+        Log.Information("Accuracy assessment completed");
+        UpdateUi();
+    }
+
+    private void OnNextToMethods(object sender, RoutedEventArgs e)
+    {
+        _currentState = ExperimentState.MethodExecution;
+        _currentMethodIndex = 0;
+        Log.Information("Starting method execution phase");
+        UpdateUi();
+    }
+
+    private void OnTrialTask(object sender, RoutedEventArgs e)
+    {
+        Log.Information("Trial task started for method {MethodIndex} ({Method})",
+            _currentMethodIndex + 1, _experimentConditions[_currentMethodIndex].ControllerName);
+        var trialWindow = new TrialTaskWindow(_experimentConditions[_currentMethodIndex]);
+        trialWindow.Show();
+    }
+
+    private void OnPointingTask(object sender, RoutedEventArgs e)
+    {
+        Log.Information("Pointing task started for method {MethodIndex} ({Method})",
+            _currentMethodIndex + 1, _experimentConditions[_currentMethodIndex].ControllerName);
+        var pointingWindow = new PointingTaskWindow(_experimentConditions[_currentMethodIndex]);
+        pointingWindow.Show();
+    }
+
+    private void OnFormFillingTask(object sender, RoutedEventArgs e)
+    {
+        Log.Information("Form filling task started for method {MethodIndex} ({Method})",
+            _currentMethodIndex + 1, _experimentConditions[_currentMethodIndex].ControllerName);
+        var formFillingWindow = new FormFillingTaskWindow(_experimentConditions[_currentMethodIndex]);
+        formFillingWindow.Show();
+    }
+
+    private void OnNextMethod(object sender, RoutedEventArgs e)
+    {
+        if (_currentMethodIndex >= 2) return;
+
+        var currentMethod = _experimentConditions[_currentMethodIndex].ControllerName;
+        Log.Information("Completed method {MethodIndex} ({Method}), moving to next method",
+            _currentMethodIndex + 1, currentMethod);
+        _currentMethodIndex++;
+        UpdateMethodExecutionUi();
+    }
+
+    private void OnFinishExperiment(object sender, RoutedEventArgs e)
+    {
+        Log.Information("Experiment completed successfully");
+        MessageBox.Show("Experiment completed! Logs have been saved.", "Completed", MessageBoxButton.OK,
+            MessageBoxImage.Information);
+    }
+
+    private void OnOpenSettings(object sender, RoutedEventArgs e)
+    {
+        _settingWindow = new AppSettingWindow();
+        _settingWindow.Show();
     }
 
     protected override void OnClosed(EventArgs e)
     {
         base.OnClosed(e);
-        _deviceManager.Dispose();
-        App.AppSettingsUpdated -= OnAppSettingsUpdated;
         Application.Current.Shutdown();
-    }
-
-    private void OnSettingsTextBoxTextChanged(object sender, TextChangedEventArgs e)
-    {
-        if (!_isInitializing) _settingsManager.ApplyUiSettingsToAppSettings();
-    }
-
-    private void OnSettingsCheckBoxClick(object sender, RoutedEventArgs e)
-    {
-        if (!_isInitializing) _settingsManager.ApplyUiSettingsToAppSettings();
-    }
-
-    private void OnExperimentRecordingToggle(object sender, RoutedEventArgs e)
-    {
-        _experimentManager.ToggleExperimentRecording();
     }
 }

@@ -1,7 +1,6 @@
 using System.Collections.Concurrent;
 using GazeControl.Calibration;
 using GazeControl.Filter;
-using GazeControl.Logging;
 using GazeControl.Screen;
 using Serilog;
 
@@ -58,7 +57,7 @@ public class EyeTrackingDataSource
 
         OnDataUpdated?.Invoke(data);
     }
-    
+
     public bool TryGetStableGazePoint(out GazePointRecord gazePoint)
     {
         var recentData = _dataQueue.ToList();

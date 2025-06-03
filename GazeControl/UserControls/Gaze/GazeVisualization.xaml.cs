@@ -49,7 +49,9 @@ public partial class GazeVisualization : UserControl, IDisposable
             return;
         }
 
-        var renderGaze = Math.Abs(ZoomState.CurrentZoomLevel - 1) > 0.001f ? ZoomState.RenderPointDuringZoom : gazePoint.Calibrated;
+        var renderGaze = Math.Abs(ZoomState.CurrentZoomLevel - 1) > 0.001f
+            ? ZoomState.RenderPointDuringZoom
+            : gazePoint.Calibrated;
 
         GazeGroup.Visibility = Visibility.Visible;
         CenterPointGroup.Visibility = Visibility.Visible;

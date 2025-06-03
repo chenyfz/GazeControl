@@ -4,198 +4,99 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
-        Title="GazeControl"
-        Width="640"
-        Height="680"
-        MinWidth="420"
+        Title="GazeControl - Main Control Panel"
+        Width="380"
+        Height="280"
         WindowStartupLocation="CenterScreen">
-    <Window.Resources>
-        <Style x:Key="SectionHeaderStyle" TargetType="TextBlock">
-            <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="Margin" Value="0,12,0,4" />
-            <Setter Property="FontSize" Value="13" />
-        </Style>
-        <Style x:Key="SettingLabelStyle" TargetType="TextBlock">
-            <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="Margin" Value="0" />
-            <Setter Property="FontSize" Value="13" />
-            <Setter Property="Width" Value="115" />
-        </Style>
-        <Style x:Key="SettingInputStyle" TargetType="TextBox">
-            <Setter Property="Width" Value="40" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="Margin" Value="8,0,0,0" />
-            <Setter Property="HorizontalContentAlignment" Value="Right" />
-            <Setter Property="HorizontalAlignment" Value="Left" />
-        </Style>
-        <Style x:Key="SettingUnitStyle" TargetType="StackPanel">
-            <Setter Property="Orientation" Value="Horizontal" />
-            <Setter Property="Width" Value="170" />
-            <Setter Property="Margin" Value="0,0,24,6" />
-            <Setter Property="HorizontalAlignment" Value="Left" />
-        </Style>
-    </Window.Resources>
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="20,10">
-            <!-- Controller -->
-            <TextBlock Text="Controller" Style="{StaticResource SectionHeaderStyle}" />
-            <StackPanel Orientation="Vertical" Margin="0,4,0,0">
-                <RadioButton x:Name="ControllerZoomPursuitRadio" GroupName="ControllerOptions" Content="Zoom Pursuit"
-                             Margin="0,0,0,6" Checked="OnControllerRadioButtonChecked" />
-                <RadioButton x:Name="ControllerZoomPadRadio" GroupName="ControllerOptions"
-                             Content="Zoom Pad (Similar to Windows Eye Control)" Margin="0,0,0,6"
-                             Checked="OnControllerRadioButtonChecked" />
-                <RadioButton x:Name="ControllerZoomCenterRadio" GroupName="ControllerOptions"
-                             Content="Zoom Center (Similar to TD Control)" Margin="0,0,0,0"
-                             Checked="OnControllerRadioButtonChecked" />
-            </StackPanel>
 
-            <!-- Eye Tracking Settings -->
-            <TextBlock Text="Eye Tracking Settings" Style="{StaticResource SectionHeaderStyle}" />
-            <StackPanel Orientation="Vertical" Margin="0,4,0,0">
-                <StackPanel Orientation="Vertical" Margin="0,0,0,5">
-                    <RadioButton x:Name="EyeTrackerIMotionsRadio" GroupName="EyeTrackerOptions" Content="iMotions"
-                                 Margin="0,0,0,6" Checked="OnEyeTrackerRadioButtonChecked" />
-                    <RadioButton x:Name="EyeTrackerTobiiRadio" GroupName="EyeTrackerOptions"
-                                 Content="Tobii Eye Tracker 5" Margin="0,0,0,0"
-                                 Checked="OnEyeTrackerRadioButtonChecked" />
-                </StackPanel>
-                <StackPanel Style="{StaticResource SettingUnitStyle}">
-                    <TextBlock Text="Sampling (Hz):" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="EyeTrackerSamplingHzInput"
-                             Style="{StaticResource SettingInputStyle}" TextChanged="OnSettingsTextBoxTextChanged" />
-                </StackPanel>
-            </StackPanel>
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
 
-            <!-- Screen Settings -->
-            <TextBlock Text="Screen Settings" Style="{StaticResource SectionHeaderStyle}" />
-            <WrapPanel Margin="0,4,0,0">
-                <StackPanel Style="{StaticResource SettingUnitStyle}">
-                    <TextBlock Text="Width (cm):" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ScreenWidthInput" Style="{StaticResource SettingInputStyle}"
-                             TextChanged="OnSettingsTextBoxTextChanged" />
-                </StackPanel>
-                <StackPanel Style="{StaticResource SettingUnitStyle}">
-                    <TextBlock Text="Height (cm):" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ScreenHeightInput" Style="{StaticResource SettingInputStyle}"
-                             TextChanged="OnSettingsTextBoxTextChanged" />
-                </StackPanel>
-                <StackPanel Style="{StaticResource SettingUnitStyle}">
-                    <TextBlock Text="View Distance (cm):" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ScreenViewDistanceInput" Style="{StaticResource SettingInputStyle}"
-                             TextChanged="OnSettingsTextBoxTextChanged" />
-                </StackPanel>
-            </WrapPanel>
-
-            <!-- Filter Settings -->
-            <TextBlock Text="Filter Settings" Style="{StaticResource SectionHeaderStyle}" />
-            <WrapPanel Margin="0,4,0,0">
-                <StackPanel Style="{StaticResource SettingUnitStyle}">
-                    <TextBlock Text="Saccade (°/s):" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="FilterBaseSaccadeVelocityInput" Style="{StaticResource SettingInputStyle}"
-                             TextChanged="OnSettingsTextBoxTextChanged" />
-                </StackPanel>
-                <StackPanel Style="{StaticResource SettingUnitStyle}">
-                    <TextBlock Text="Window Size:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="FilterWindowSizeInput" Style="{StaticResource SettingInputStyle}"
-                             TextChanged="OnSettingsTextBoxTextChanged" />
-                </StackPanel>
-                <StackPanel Style="{StaticResource SettingUnitStyle}">
-                    <TextBlock Text="MAD Factor:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="FilterMadFactorInput" Style="{StaticResource SettingInputStyle}"
-                             TextChanged="OnSettingsTextBoxTextChanged" />
-                </StackPanel>
-                <StackPanel Style="{StaticResource SettingUnitStyle}">
-                    <TextBlock Text="Cool Down:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="FilterCoolDownFrameInput" Style="{StaticResource SettingInputStyle}"
-                             TextChanged="OnSettingsTextBoxTextChanged" />
-                </StackPanel>
-            </WrapPanel>
-
-            <!-- Zoom Pursuit Parameters -->
-            <TextBlock Text="Zoom Pursuit Parameters" Style="{StaticResource SectionHeaderStyle}" />
-            <WrapPanel Margin="0,4,0,0">
-                <StackPanel Style="{StaticResource SettingUnitStyle}">
-                    <TextBlock Text="Initial Zoom:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ZoomPursuitInitialZoomFactorInput" Style="{StaticResource SettingInputStyle}"
-                             TextChanged="OnSettingsTextBoxTextChanged" />
-                </StackPanel>
-                <StackPanel Style="{StaticResource SettingUnitStyle}">
-                    <TextBlock Text="Zoom Steps:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ZoomPursuitZoomFactorStepsInput" Style="{StaticResource SettingInputStyle}"
-                             TextChanged="OnSettingsTextBoxTextChanged" />
-                </StackPanel>
-                <StackPanel Style="{StaticResource SettingUnitStyle}">
-                    <TextBlock Text="Enable Calibration:" Style="{StaticResource SettingLabelStyle}" />
-                    <CheckBox x:Name="ZoomPursuitEnableCalibrationCheckbox" Margin="8,0,0,0"
-                              Click="OnSettingsCheckBoxClick" />
-                </StackPanel>
-            </WrapPanel>
-
-            <!-- Zoom Center Parameters -->
-            <TextBlock Text="Zoom Center Parameters" Style="{StaticResource SectionHeaderStyle}" />
-            <WrapPanel Margin="0,4,0,0">
-                <StackPanel Style="{StaticResource SettingUnitStyle}">
-                    <TextBlock Text="Zoom Factor:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ZoomCenterZoomFactorInput" Style="{StaticResource SettingInputStyle}"
-                             TextChanged="OnSettingsTextBoxTextChanged" />
-                </StackPanel>
-                <StackPanel Style="{StaticResource SettingUnitStyle}">
-                    <TextBlock Text="Crop Size:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ZoomCenterCropSizeInput" Style="{StaticResource SettingInputStyle}"
-                             TextChanged="OnSettingsTextBoxTextChanged" />
-                </StackPanel>
-                <StackPanel Style="{StaticResource SettingUnitStyle}">
-                    <TextBlock Text="Border Thickness:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ZoomCenterBorderThicknessInput" Style="{StaticResource SettingInputStyle}"
-                             TextChanged="OnSettingsTextBoxTextChanged" />
-                </StackPanel>
-            </WrapPanel>
-
-            <!-- Zoom Pad Parameters -->
-            <TextBlock Text="Zoom Pad Parameters" Style="{StaticResource SectionHeaderStyle}" />
-            <WrapPanel Margin="0,4,0,0">
-                <StackPanel Style="{StaticResource SettingUnitStyle}">
-                    <TextBlock Text="Zoom Factor:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ZoomPadZoomFactorInput" Style="{StaticResource SettingInputStyle}"
-                             TextChanged="OnSettingsTextBoxTextChanged" />
-                </StackPanel>
-                <StackPanel Style="{StaticResource SettingUnitStyle}">
-                    <TextBlock Text="Crop Size:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ZoomPadCropSizeInput" Style="{StaticResource SettingInputStyle}"
-                             TextChanged="OnSettingsTextBoxTextChanged" />
-                </StackPanel>
-                <StackPanel Style="{StaticResource SettingUnitStyle}">
-                    <TextBlock Text="Border:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ZoomPadBorderThicknessInput" Style="{StaticResource SettingInputStyle}"
-                             TextChanged="OnSettingsTextBoxTextChanged" />
-                </StackPanel>
-                <StackPanel Style="{StaticResource SettingUnitStyle}">
-                    <TextBlock Text="Move/Update:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ZoomPadMovementPerUpdateInput" Style="{StaticResource SettingInputStyle}"
-                             TextChanged="OnSettingsTextBoxTextChanged" />
-                </StackPanel>
-                <StackPanel Style="{StaticResource SettingUnitStyle}">
-                    <TextBlock Text="Arrow Threshold:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ZoomPadArrowThresholdInput" Style="{StaticResource SettingInputStyle}"
-                             TextChanged="OnSettingsTextBoxTextChanged" />
-                </StackPanel>
-            </WrapPanel>
-
-            <!-- Action Buttons -->
-            <Grid Margin="0,20,0,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <Button x:Name="ExperimentRecordingButton" Content="Start Experiment Recording" Padding="10,5"
-                        Margin="0,0,0,0" Click="OnExperimentRecordingToggle" HorizontalAlignment="Left" Grid.Column="0" />
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Grid.Column="1">
-                    <Button Content="Accuracy Assessment" Padding="10,5" Margin="0,0,10,0"
-                            Click="OnStartAccuracyAssess" />
-                    <Button Content="Reset Calibration" Padding="10,5" Margin="0,0,0,0" Click="OnResetCalibration" />
-                </StackPanel>
-            </Grid>
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0 0 0 24">
+            <TextBlock
+                Text="Gaze Control Experiment"
+                FontSize="16"
+                FontWeight="Bold"
+                VerticalAlignment="Center"
+                Margin="0,0,12, 0" />
+            <Button
+                Content="Settings"
+                Click="OnOpenSettings"
+                Padding="8 4" />
         </StackPanel>
-    </ScrollViewer>
+
+        <Grid Grid.Row="1">
+            <!-- State 1: Participant information and Condition Input -->
+            <StackPanel x:Name="ConditionInputPanel" Visibility="Collapsed">
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                    <TextBlock Text="Participant ID: " VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <TextBox x:Name="ParticipantIdTextBox" Width="100" FontSize="14" VerticalContentAlignment="Center" />
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,64">
+                    <TextBlock Text="Condition: " VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <TextBox x:Name="ConditionTextBox" Width="120" FontSize="14" VerticalContentAlignment="Center" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
+                    <Button x:Name="ConfirmConditionButton" Content="Confirm" Padding="15,5" Click="OnConfirmCondition" />
+                </StackPanel>
+            </StackPanel>
+
+            <!-- State 2: Accuracy Assessment -->
+            <StackPanel x:Name="AccuracyAssessmentPanel" Visibility="Collapsed">
+                <TextBlock Text="Step 1: " FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <StackPanel Orientation="Horizontal" Visibility="Visible" VerticalAlignment="Top" Margin="0 0 0 64">
+                    <TextBlock Text="Accuracy Assessment" VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <Button x:Name="AccuracyAssessmentButton"
+                            Content="Start"
+                            Padding="12 4"
+                            Click="OnStartAccuracyAssessment" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Button x:Name="NextToMethodsButton"
+                            Content="Next"
+                            Padding="12 4"
+                            Visibility="Collapsed"
+                            Click="OnNextToMethods" />
+                </StackPanel>
+            </StackPanel>
+
+            <!-- State 3: Method Execution -->
+            <StackPanel x:Name="MethodExecutionPanel" Visibility="Visible" VerticalAlignment="Top">
+                <TextBlock x:Name="MethodTitleText"
+                           Text="Step 2: Method A"
+                           FontWeight="Bold" />
+
+                <!-- Task Buttons -->
+                <StackPanel Orientation="Horizontal" Margin="0,12,0, 32">
+                    <Button x:Name="TrialButton" Content="Trial" Padding="12 4" Margin="0 8 8 8" Click="OnTrialTask" />
+                    <TextBlock Text="→" FontSize="14" VerticalAlignment="Center" />
+                    <Button x:Name="PointingTaskButton" Content="Pointing Task" Padding="12 4" Margin="8"
+                            Click="OnPointingTask" />
+                    <TextBlock Text="→" FontSize="14" VerticalAlignment="Center" />
+                    <Button x:Name="FormFillingTaskButton" Content="Form Filling Task" Padding="12 4" Margin="8"
+                            Click="OnFormFillingTask" />
+                </StackPanel>
+
+                <!-- Navigation Buttons -->
+                <StackPanel Orientation="Horizontal">
+                    <Button x:Name="NextMethodButton"
+                            Content="Next Method"
+                            Padding="12 4"
+                            Margin="0,10"
+                            Click="OnNextMethod" />
+                    <Button x:Name="FinishButton"
+                            Content="Finish"
+                            Padding="12 4"
+                            Margin="0,10"
+                            Visibility="Collapsed"
+                            Click="OnFinishExperiment" />
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+    </Grid>
 </Window>

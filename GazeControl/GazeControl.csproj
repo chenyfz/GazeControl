@@ -88,12 +88,12 @@
 
     <ItemGroup>
         <Compile Update="Windows\DeviceManager.cs">
-            <DependentUpon>MainWindow.xaml</DependentUpon>
+            <DependentUpon>AppSettingWindow.xaml</DependentUpon>
         </Compile>
         <Compile Update="Windows\ExperimentManager.cs">
-            <DependentUpon>MainWindow.xaml</DependentUpon>
+            <DependentUpon>AppSettingWindow.xaml</DependentUpon>
         </Compile>
-        <Compile Update="Windows\SettingsManager.cs">
+        <Compile Update="Windows\ExperimentCondition.cs">
             <DependentUpon>MainWindow.xaml</DependentUpon>
         </Compile>
     </ItemGroup>
