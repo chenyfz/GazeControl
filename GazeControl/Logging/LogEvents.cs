@@ -11,7 +11,7 @@ public enum GazeControlLogEventType
 
 public class GazeUpdateLogEvent(GazePointRecord gazePointRecord) : BaseLogEvent(GazeControlLogEventType.GazeUpdate)
 {
-    public GazePointRecord GazePointRecord = gazePointRecord;
+    public GazePointRecord GazePointRecord { get; } = gazePointRecord;
 }
 
 public class ExperimentStartLogEvent(string participantId, string sessionId)

@@ -1,7 +1,9 @@
 using System.Collections.Concurrent;
 using GazeControl.Calibration;
 using GazeControl.Filter;
+using GazeControl.Logging;
 using GazeControl.Screen;
+using Serilog;
 
 namespace GazeControl.EyeTrackingProvider;
 
@@ -34,7 +36,14 @@ public class EyeTrackingDataSource
 
     private void InitFilter()
     {
-        _gazeFilter = new DummyFilter();
+        _gazeFilter = new WaAndSaccadeDetectFilter(new WaAndSaccadeDetectFilter.Config(
+            App.AppSettings.Filter.WindowSize,
+            App.AppSettings.Filter.BaseSaccadeVelocityDegPerSecond,
+            ScreenInfoManager.Instance.CurrentScreenInfo.DegreePerPhysicalPx,
+            App.AppSettings.EyeTracker.SamplingHz,
+            App.AppSettings.Filter.CoolDownFrame,
+            App.AppSettings.Filter.MadFactor)
+        );
     }
 
     public event Action<ScreenPoint>? OnDataUpdated;
@@ -54,24 +63,17 @@ public class EyeTrackingDataSource
     {
         var recentData = _dataQueue.ToList();
 
-        ScreenPoint? unfiltered;
-        ScreenPoint? uncalibrated;
-        ScreenPoint? calibrated;
-        
         if (recentData.Count == 0)
-        {
-            unfiltered = _lastData;
-            uncalibrated = _lastData;
-            calibrated = Calibrator.GetCalibratedGaze(uncalibrated);
-            gazePoint = new GazePointRecord(calibrated, uncalibrated, unfiltered);
-            return false;
-        }
+            recentData.Add(_lastData);
 
-        unfiltered = recentData[^1];
-        uncalibrated = _gazeFilter.Filter(recentData);
-        calibrated = Calibrator.GetCalibratedGaze(uncalibrated);
+        var unfiltered = recentData[^1];
+        var uncalibrated = _gazeFilter.Filter(recentData);
+        var calibrated = Calibrator.GetCalibratedGaze(uncalibrated);
+
         gazePoint = new GazePointRecord(calibrated, uncalibrated, unfiltered);
 
-        return true;
+        Log.Verbose("{@GazeEvent}", new GazeUpdateLogEvent(gazePoint));
+
+        return !_dataQueue.IsEmpty;
     }
 }
