@@ -72,7 +72,7 @@ public class EyeTrackingDataSource
 
         gazePoint = new GazePointRecord(calibrated, uncalibrated, unfiltered);
 
-        Log.Verbose("{@GazeEvent}", new GazeUpdateLogEvent(gazePoint));
+        Log.ForContext("gaze", gazePoint, true).Verbose("Gaze");
 
         return !_dataQueue.IsEmpty;
     }

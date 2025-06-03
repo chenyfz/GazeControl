@@ -16,6 +16,7 @@ public partial class App : Application
     public static void NotifySettingsUpdated()
     {
         AppSettingsUpdated?.Invoke();
+        Log.ForContext("appSettings", AppSettings, true).Information("AppSettings updated");
     }
 
     protected override void OnStartup(StartupEventArgs e)

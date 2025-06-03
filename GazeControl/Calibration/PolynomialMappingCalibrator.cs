@@ -2,6 +2,7 @@
 using GazeControl.UserControls.Calibration;
 using MathNet.Numerics.LinearAlgebra;
 using MathNet.Numerics.LinearAlgebra.Double;
+using Serilog;
 
 namespace GazeControl.Calibration;
 
@@ -27,6 +28,10 @@ public class PolynomialMappingCalibrator : ICalibrator
 
         if (closestKey != null) _gridData[closestKey.Value] = (estimatedPoint, actualPoint, true);
 
+        Log.ForContext("estimatedPoint", estimatedPoint, true)
+            .ForContext("actualPoint", actualPoint, true)
+            .ForContext("gridData", _gridData, true)
+            .Information("New Point - Calibration Grid Updated");
         FitPolynomialModel();
         CalibrationVisualizationEvent.InvokeUpdateCalibrationVisualization();
     }
@@ -37,6 +42,7 @@ public class PolynomialMappingCalibrator : ICalibrator
         _polynomialParams = null;
         InitializeGrid();
         FitPolynomialModel();
+        Log.Information("Calibration Reset");
     }
 
     public ScreenPoint GetCalibratedGaze(ScreenPoint point)
@@ -167,6 +173,8 @@ public class PolynomialMappingCalibrator : ICalibrator
         try
         {
             _polynomialParams = A.Svd().Solve(b);
+            Log.ForContext("polynomialParams", _polynomialParams, true)
+                .Information("Polynomial Params Updated");
 
             if (_polynomialParams == null || _polynomialParams.Exists(double.IsNaN)) _polynomialParams = null;
         }

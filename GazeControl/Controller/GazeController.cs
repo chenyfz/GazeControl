@@ -2,6 +2,7 @@
 using GazeControl.Helpers;
 using GazeControl.Screen;
 using GazeControl.Services;
+using Serilog;
 
 namespace GazeControl.Controller;
 
@@ -47,12 +48,12 @@ public abstract class GazeController : IGazeController
 
     protected virtual void OnStart()
     {
-        if (ShowShortcutLog) Console.WriteLine($"[{ControllerName}]: Started");
+        if (ShowShortcutLog) Log.Information("[{S}]: Started", ControllerName);
     }
 
     protected virtual void OnStop()
     {
-        if (ShowShortcutLog) Console.WriteLine($"[{ControllerName}]: Stoped");
+        if (ShowShortcutLog) Log.Information("[{S}]: Stoped", ControllerName);
     }
 
     protected virtual void OnEyeTrackingUpdate(ScreenPoint data)
@@ -61,66 +62,66 @@ public abstract class GazeController : IGazeController
 
     protected virtual void OnModifiersDown()
     {
-        if (ShowShortcutLog) Console.WriteLine($"[{ControllerName}]: Modifier Down");
+        if (ShowShortcutLog) Log.Information("[{S}]: Modifier Down", ControllerName);
     }
 
     protected virtual void OnModifiersUp()
     {
-        if (ShowShortcutLog) Console.WriteLine($"[{ControllerName}]: Modifier Up");
+        if (ShowShortcutLog) Log.Information("[{S}]: Modifier Up", ControllerName);
     }
 
     protected virtual void OnModifiedSpaceDown()
     {
-        if (ShowShortcutLog) Console.WriteLine($"[{ControllerName}]: Modifier and Space Down");
+        if (ShowShortcutLog) Log.Information("[{S}]: Modifier and Space Down", ControllerName);
     }
 
     protected virtual void OnShortPress()
     {
-        if (ShowShortcutLog) Console.WriteLine($"[{ControllerName}]: Short Pressed");
+        if (ShowShortcutLog) Log.Information("[{S}]: Short Pressed", ControllerName);
     }
 
     protected virtual void OnLongPressDown()
     {
-        if (ShowShortcutLog) Console.WriteLine($"[{ControllerName}]: Long Press Down");
+        if (ShowShortcutLog) Log.Information("[{S}]: Long Press Down", ControllerName);
     }
 
     protected virtual void OnLongPressUp()
     {
-        if (ShowShortcutLog) Console.WriteLine($"[{ControllerName}]: Long Press Up");
+        if (ShowShortcutLog) Log.Information("[{S}]: Long Press Up", ControllerName);
     }
 
     protected virtual void OnLongPressHolding()
     {
-        if (ShowShortcutLog) Console.WriteLine($"[{ControllerName}]: Long Press Holding");
+        if (ShowShortcutLog) Log.Information("[{S}]: Long Press Holding", ControllerName);
     }
 
     protected virtual void OnHandLost()
     {
-        if (ShowShortcutLog) Console.WriteLine($"[{ControllerName}]: Hand Lost");
+        if (ShowShortcutLog) Log.Information("[{S}]: Hand Lost", ControllerName);
     }
 
     protected virtual void OnHandDetected()
     {
-        if (ShowShortcutLog) Console.WriteLine($"[{ControllerName}]: Hand Detected");
+        if (ShowShortcutLog) Log.Information("[{S}]: Hand Detected", ControllerName);
     }
 
     protected virtual void OnPinchDetected()
     {
-        if (ShowShortcutLog) Console.WriteLine($"[{ControllerName}]: Pinch Detected");
+        if (ShowShortcutLog) Log.Information("[{S}]: Pinch Detected", ControllerName);
     }
 
     protected virtual void OnRestingHandDetected()
     {
-        if (ShowShortcutLog) Console.WriteLine($"[{ControllerName}]: Resting Hand Detected");
+        if (ShowShortcutLog) Log.Information("[{S}]: Resting Hand Detected", ControllerName);
     }
 
     protected virtual void OnIndexAndThumbOpenDetected()
     {
-        if (ShowShortcutLog) Console.WriteLine($"[{ControllerName}]: Index and Thumb Open Detected");
+        if (ShowShortcutLog) Log.Information("[{S}]: Index and Thumb Open Detected", ControllerName);
     }
 
     protected virtual void Recover()
     {
-        if (ShowShortcutLog) Console.WriteLine($"[{ControllerName}]: Cancel Zoom");
+        if (ShowShortcutLog) Log.Information("[{S}]: Cancel Zoom", ControllerName);
     }
 }

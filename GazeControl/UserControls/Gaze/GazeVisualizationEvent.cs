@@ -1,4 +1,6 @@
-﻿namespace GazeControl.UserControls.Gaze;
+﻿using Serilog;
+
+namespace GazeControl.UserControls.Gaze;
 
 public abstract class GazeVisualizationEvent
 {
@@ -12,6 +14,7 @@ public abstract class GazeVisualizationEvent
             if (_showGazeVisualization == value) return;
             _showGazeVisualization = value;
             ShowGazeVisualizationChanged?.Invoke(_showGazeVisualization);
+            Log.ForContext("value", _showGazeVisualization).Information("ShowGazeVisualization updated");
         }
     }
 

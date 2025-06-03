@@ -3,6 +3,7 @@ using GazeControl.Helpers;
 using GazeControl.Screen;
 using GazeControl.UserControls.Gaze;
 using GazeControl.UserControls.Visuals;
+using Serilog;
 
 namespace GazeControl.Controller.ZoomPursuit;
 
@@ -17,6 +18,22 @@ public class ZoomPursuitController : GazeController
 {
     private readonly ZoomPursuitGazeData _data = new(8);
     private ZoomPursuitState _state = ZoomPursuitState.Idle;
+    
+    private ZoomPursuitState State
+    {
+        get => _state;
+        set
+        {
+            if (_state == value) return;
+            var oldState = _state;
+            _state = value;
+            Log.ForContext("Name", ControllerName)
+                .ForContext("OldState", oldState.ToString())
+                .ForContext("NewState", value.ToString())
+                .Information("State changed");
+        }
+    }
+    
     public override string ControllerName { get; set; } = "Zoom Pursuit Controller";
     public override bool ShowShortcutLog { get; set; } = true;
 
@@ -27,7 +44,7 @@ public class ZoomPursuitController : GazeController
             return;
 
         _data.Update(gazePoint.Calibrated, gazePoint.Uncalibrated);
-        switch (_state)
+        switch (State)
         {
             case ZoomPursuitState.Holding:
                 WindowsMouseHelper.MoveCursor(_data.Calibrated);
@@ -92,14 +109,14 @@ public class ZoomPursuitController : GazeController
     private void ShowGazeVisualization()
     {
         base.OnModifiersDown();
-        _state = ZoomPursuitState.Holding;
+        State = ZoomPursuitState.Holding;
         GazeVisualizationEvent.ShowGazeVisualization = true;
     }
 
     private void HideGazeVisualization()
     {
         base.OnModifiersUp();
-        _state = ZoomPursuitState.Idle;
+        State = ZoomPursuitState.Idle;
         GazeVisualizationEvent.ShowGazeVisualization = false;
     }
 
@@ -114,7 +131,7 @@ public class ZoomPursuitController : GazeController
             ScreenPoint.Zero(),
             _data.CalibratedSnapshot
         );
-        _state = ZoomPursuitState.Magnify;
+        State = ZoomPursuitState.Magnify;
     }
 
     private void FollowUpZoom()
@@ -146,10 +163,10 @@ public class ZoomPursuitController : GazeController
 
     protected override void Recover()
     {
-        if (_state != ZoomPursuitState.Magnify) return;
+        if (State != ZoomPursuitState.Magnify) return;
 
         base.Recover();
-        _state = KeyboardShortcutManager.IsModifierPressed ? ZoomPursuitState.Holding : ZoomPursuitState.Idle;
+        State = KeyboardShortcutManager.IsModifierPressed ? ZoomPursuitState.Holding : ZoomPursuitState.Idle;
         _ = WindowsMagnificationHelper.Recover();
         _data.ClearCorrection();
 
@@ -223,7 +240,7 @@ public class ZoomPursuitController : GazeController
     protected override void OnPinchDetected()
     {
         base.OnPinchDetected();
-        if (_state is ZoomPursuitState.Holding or ZoomPursuitState.Idle)
+        if (State is ZoomPursuitState.Holding or ZoomPursuitState.Idle)
         {
             WindowsMouseHelper.MoveCursor(_data.Calibrated);
             WindowsMouseHelper.Click();
@@ -238,7 +255,7 @@ public class ZoomPursuitController : GazeController
     protected override void OnRestingHandDetected()
     {
         base.OnRestingHandDetected();
-        if (_state is ZoomPursuitState.Magnify) Recover();
+        if (State is ZoomPursuitState.Magnify) Recover();
     }
 
     protected override void OnIndexAndThumbOpenDetected()

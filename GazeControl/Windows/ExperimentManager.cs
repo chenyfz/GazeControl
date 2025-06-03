@@ -56,15 +56,13 @@ public class ExperimentManager(MainWindow mainWindow)
             {
                 if (_currentLogParticipantId != participantId)
                 {
-                    Log.Information("Configuring logger for new participant {ParticipantId} and session {SessionId}.",
-                        participantId, sessionId);
+                    Log.ForContext("participantId", participantId).ForContext("sessionId", sessionId).Information("Configuring logger for new participant");
                     LogConfig.Configure(participantId, sessionId);
                 }
                 else // Same participant, new session
                 {
-                    Log.Information(
-                        "Reconfiguring logger for existing participant {ParticipantId} with new session {SessionId}.",
-                        participantId, sessionId);
+                    Log.ForContext("participantId", participantId).ForContext("sessionId", sessionId).Information(
+                        "Reconfiguring logger for existing participant.");
                     LogConfig.ReconfigureForNewSession(sessionId);
                 }
 
@@ -73,12 +71,10 @@ public class ExperimentManager(MainWindow mainWindow)
             }
             else
             {
-                Log.Information("Resuming logging for participant {ParticipantId}, session {SessionId}.", participantId,
-                    sessionId);
+                Log.ForContext("participantId", participantId).ForContext("sessionId", sessionId).Information("Resuming logging for participant");
             }
 
-            Log.Information("Experiment recording started. {@LogEvent}",
-                new ExperimentStartLogEvent(participantId, sessionId));
+            Log.ForContext("participantId", participantId).ForContext("sessionId", sessionId).Information("Experiment recording started");
             return true;
         }
         catch (Exception ex)
@@ -105,8 +101,7 @@ public class ExperimentManager(MainWindow mainWindow)
 
         try
         {
-            Log.Information("Experiment recording stopped. {@LogEvent}",
-                new ExperimentStopLogEvent(_currentLogParticipantId, _currentLogSessionId));
+            Log.ForContext("participantId", _currentLogParticipantId).ForContext("sessionId", _currentLogSessionId).Information("Experiment recording stopped");
         }
         catch (Exception ex)
         {
