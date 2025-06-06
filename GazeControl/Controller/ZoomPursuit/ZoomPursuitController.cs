@@ -16,7 +16,7 @@ internal enum ZoomPursuitState
 
 public class ZoomPursuitController : GazeController
 {
-    private readonly ZoomPursuitGazeData _data = new(8);
+    private readonly ZoomPursuitGazeData _data = new(4);
     private ZoomPursuitState _state = ZoomPursuitState.Idle;
 
     private ZoomPursuitState State
@@ -86,24 +86,24 @@ public class ZoomPursuitController : GazeController
         var baseGaze = Math.Abs(z0 - 1f) < 0.01f
             ? _data.CalibratedSnapshot
             : _data.CorrectedSnapshot;
-
         var offset = _data.Calibrated - _data.CalibratedSnapshot;
-        if (offset.LogicalLengthSquare() > 300 * 300)
+
+        var cancelThreshold = (int)(ScreenInfoManager.Instance.CurrentScreenInfo.LogicalScreenHeight /
+                                    ZoomState.CurrentZoomLevel);
+
+        ZoomState.CancelMode = offset.LogicalLengthSquare() > cancelThreshold * cancelThreshold;
+        if (ZoomState.CancelMode)
         {
             var currentGazeScreenPoint = _data.Calibrated / ZoomState.CurrentZoomLevel + ZoomState.ZoomOffset;
             ZoomState.RenderPointDuringZoom = currentGazeScreenPoint;
-            ZoomState.CancelMode = true;
             WindowsMouseHelper.MoveCursor(currentGazeScreenPoint);
+            return;
         }
-        else
-        {
-            _data.CurrentCorrection = offset / (z - z0 + 0.01f);
-            _data.UpdateCorrected(baseGaze + _data.CurrentCorrection);
 
-            ZoomState.RenderPointDuringZoom = _data.Corrected;
-            ZoomState.CancelMode = false;
-            WindowsMouseHelper.MoveCursor(_data.Corrected);
-        }
+        _data.CurrentCorrection = offset / (z - z0 + 0.01f);
+        _data.UpdateCorrected(baseGaze + _data.CurrentCorrection);
+        ZoomState.RenderPointDuringZoom = _data.Corrected;
+        WindowsMouseHelper.MoveCursor(_data.Corrected);
     }
 
     private void ShowGazeVisualization()
@@ -125,12 +125,16 @@ public class ZoomPursuitController : GazeController
         _data.SnapshotCalibrated();
         _data.SnapshotUncalibrated();
 
+        var targetZoom = App.AppSettings.ZoomPursuitParameters.InitialZoomFactor;
+
         _ = WindowsMagnificationHelper.Magnify(
             1f,
-            App.AppSettings.ZoomPursuitParameters.InitialZoomFactor,
+            targetZoom,
             ScreenPoint.Zero(),
             _data.CalibratedSnapshot
         );
+
+        CancelMaskEvent.SetShow(true, _data.CalibratedSnapshot, targetZoom);
         State = ZoomPursuitState.Magnify;
     }
 
@@ -142,12 +146,16 @@ public class ZoomPursuitController : GazeController
         _data.HistoryCorrection += _data.CurrentCorrection;
         _data.CurrentCorrection = ScreenPoint.Zero();
 
+        var targetZoom = ZoomState.CurrentZoomLevel + App.AppSettings.ZoomPursuitParameters.ZoomFactorSteps;
+
         _ = WindowsMagnificationHelper.Magnify(
             ZoomState.CurrentZoomLevel,
-            ZoomState.CurrentZoomLevel + App.AppSettings.ZoomPursuitParameters.ZoomFactorSteps,
+            targetZoom,
             ZoomState.ZoomOffset,
             _data.CorrectedSnapshot
         );
+
+        CancelMaskEvent.SetShow(true, _data.CorrectedSnapshot, targetZoom);
     }
 
     private void ZoomConfirm()
@@ -185,12 +193,6 @@ public class ZoomPursuitController : GazeController
     protected override void OnModifiersUp()
     {
         HideGazeVisualization();
-    }
-
-    protected override void OnModifiedSpaceDown()
-    {
-        base.OnModifiedSpaceDown();
-        CancelMaskEvent.SetShow(true, _data.Calibrated, 900);
     }
 
     protected override void OnShortPress()

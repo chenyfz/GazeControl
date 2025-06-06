@@ -6,18 +6,17 @@ public abstract class ZoomCenterCropEvent
 {
     public static bool Show { get; private set; }
 
-    public static event Action<bool, ScreenPoint>? ShowChanged;
+    public static event Action<bool, ScreenPoint, int, bool>? ShowChanged;
 
-    public static void SetShow(bool show, ScreenPoint location)
+    public static void SetShow(bool show, ScreenPoint location, int extraFactor, bool useBufferFrame)
     {
-        if (Show == show) return;
         Show = show;
-        ShowChanged?.Invoke(show, location);
+        ShowChanged?.Invoke(show, location, extraFactor, useBufferFrame);
     }
 
     public static void Hide()
     {
         Show = false;
-        ShowChanged?.Invoke(false, ScreenPoint.Zero());
+        ShowChanged?.Invoke(false, ScreenPoint.Zero(), 1, false);
     }
 }

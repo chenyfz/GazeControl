@@ -47,10 +47,22 @@ public partial class MainWindow : Window
 
     private void OnConfirmCondition(object sender, RoutedEventArgs e)
     {
-        var condition = ConditionTextBox.Text.Trim();
-        _experimentConditions = ExperimentCondition.GenerateExperimentConditionFromString(condition);
-        _currentState = ExperimentState.AccuracyAssessment;
-        UpdateUi();
+        try
+        {
+            var condition = ConditionTextBox.Text.Trim();
+            _experimentConditions = ExperimentCondition.GenerateExperimentConditionFromString(condition);
+            _currentState = ExperimentState.AccuracyAssessment;
+            UpdateUi();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(
+                $"{ex.Message}\n",
+                "Input Error", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+
+        var pointTest = new PointingTaskWindow(ExperimentCondition.GenerateExperimentConditionFromString("ABC12")[0]);
+        pointTest.Show();
     }
 
     private void UpdateUi()

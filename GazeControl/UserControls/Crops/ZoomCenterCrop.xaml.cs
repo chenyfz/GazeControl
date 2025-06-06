@@ -42,7 +42,7 @@ public partial class ZoomCenterCrop : IDisposable
         MagnifiedImage.Height = zoomParams.ImageSize;
     }
 
-    private void OnShowChanged(bool show, ScreenPoint location)
+    private void OnShowChanged(bool show, ScreenPoint location, int extraFactor, bool useBufferFrame)
     {
         Dispatcher.Invoke(async () =>
         {
@@ -52,12 +52,15 @@ public partial class ZoomCenterCrop : IDisposable
             {
                 GazeVisualizationEvent.ShowGazeVisualization = false;
 
-                await Task.Delay(64);
 
-                var cropSize = App.AppSettings.ZoomCenterParameters.CropSize;
-                var sizeWithDpiFactor = (int)(cropSize *
+                if (!useBufferFrame)
+                {
+                    await Task.Delay(64);
+                    WindowsCropZoomHelper.CaptureFullScreenFrame();
+                }
+
+                var sizeWithDpiFactor = (int)((double)App.AppSettings.ZoomCenterParameters.CropSize / extraFactor *
                                               ScreenInfoManager.Instance.CurrentScreenInfo.DpiScalingFactor);
-                WindowsCropZoomHelper.CaptureFullScreenFrame();
                 var bmp = WindowsCropZoomHelper.CropCurrentFrame(
                     location.PhysicalX - sizeWithDpiFactor / 2,
                     location.PhysicalY - sizeWithDpiFactor / 2,

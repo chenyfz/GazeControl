@@ -16,7 +16,7 @@
                                      GradientOrigin="0.5,0.5"
                                      Center="0.5,0.5">
                     <GradientStop Color="#00000000" Offset="0" />
-                    <GradientStop Color="#00000000" Offset="0.33" />
+                    <GradientStop Color="#00000000" Offset="0.5" />
                     <GradientStop Color="#FF000000" Offset="1" />
                 </RadialGradientBrush>
             </Rectangle.Fill>

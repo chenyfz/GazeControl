@@ -8,7 +8,7 @@ namespace GazeControl.Helpers;
 public static class KeyboardShortcutManager
 {
     private const int LongPressThresholdMs = 128;
-    private const int LongPressHoldingEventThresholdMs = 3500;
+    private const int LongPressHoldingEventThresholdMs = 3000;
 
     private static Timer? _longPressTimer;
     private static Timer? _longPressHoldingEventTime;
@@ -26,7 +26,6 @@ public static class KeyboardShortcutManager
     public static event Action? LongPressHolding;
     public static event Action<int>? ModifiedKeyDown;
     public static event Action<int>? ModifiedKeyUp;
-    public static event Action? ModifiedSpaceDown;
 
     public static void Start()
     {
@@ -138,7 +137,6 @@ public static class KeyboardShortcutManager
                     IsSpacePressed = true;
                     ResetTimer();
                     _longPressTimer?.Start();
-                    ModifiedSpaceDown?.Invoke();
                 }
                 else if (isKeyUp && wasSpacePressed)
                 {

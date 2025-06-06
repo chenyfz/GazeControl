@@ -4,28 +4,21 @@ namespace GazeControl.UserControls.Visuals;
 
 public abstract class CancelMaskEvent
 {
-    private static bool _showRadialMask;
-    private static ScreenPoint _lastCenter = ScreenPoint.FromPercentage(0.5f, 0.5f);
+    private static bool _showRadialMask; // currently no code need to know this
+    private static ScreenPoint _lastCenter = ScreenPoint.ScreenCenter();
     private static int _lastLogicalRadius = 100;
-
-    public static bool ShowRadialMask
-    {
-        get => _showRadialMask;
-        set
-        {
-            _showRadialMask = value;
-            ShowRadialMaskChanged?.Invoke(_showRadialMask, _lastCenter, _lastLogicalRadius);
-        }
-    }
 
     public static event Action<bool, ScreenPoint, int>? ShowRadialMaskChanged;
 
-    public static void SetShow(bool show, ScreenPoint center, int logicalRadius)
+    public static void SetShow(bool show, ScreenPoint center, float zoomFactor = 1f)
     {
+        var radius = (int)(ScreenInfoManager.Instance.CurrentScreenInfo.LogicalScreenHeight / zoomFactor);
+        Console.WriteLine(radius);
+
         _showRadialMask = show;
         _lastCenter = center;
-        _lastLogicalRadius = logicalRadius;
-        ShowRadialMaskChanged?.Invoke(show, center, logicalRadius);
+        _lastLogicalRadius = radius;
+        ShowRadialMaskChanged?.Invoke(show, center, radius);
     }
 
     public static void Hide()

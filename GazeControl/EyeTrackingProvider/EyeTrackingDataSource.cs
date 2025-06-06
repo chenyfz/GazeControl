@@ -35,6 +35,12 @@ public class EyeTrackingDataSource
 
     private void InitFilter()
     {
+        if (App.AppSettings.EyeTracker.Name == "Tobii Eye Tracker 5")
+        {
+            _gazeFilter = new DummyFilter();
+            return;
+        }
+
         _gazeFilter = new WaAndSaccadeDetectFilter(new WaAndSaccadeDetectFilter.Config(
             App.AppSettings.Filter.WindowSize,
             App.AppSettings.Filter.BaseSaccadeVelocityDegPerSecond,

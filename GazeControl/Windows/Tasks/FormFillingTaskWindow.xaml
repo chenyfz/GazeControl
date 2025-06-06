@@ -11,7 +11,73 @@
         Width="{Binding Source={x:Static sys:SystemParameters.PrimaryScreenWidth}}"
         Height="{Binding Source={x:Static sys:SystemParameters.PrimaryScreenHeight}}">
     <Grid Background="#FF222222">
-        <Canvas x:Name="PointsCanvas" />
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="550" Margin="20">
+                <TextBlock Text="Interactive Form Task (8 Items)" FontSize="28" FontWeight="Bold" Foreground="White"
+                           Margin="0,0,0,25" HorizontalAlignment="Center" />
+
+                <!-- 1. ComboBox: Select 'Option Alpha' -->
+                <Label Content="Task 1: Select 'Option Alpha' from list" Foreground="White" FontSize="18"
+                       Margin="0,10,0,3" />
+                <ComboBox SelectedIndex="-1" FontSize="20" Padding="8" Margin="0,0,0,18" MinWidth="300"
+                          HorizontalAlignment="Left">
+                    <ComboBoxItem Content="Option Alpha (Correct)" FontSize="18" />
+                    <ComboBoxItem Content="Option Beta" FontSize="18" />
+                    <ComboBoxItem Content="Option Gamma" FontSize="18" />
+                </ComboBox>
+
+                <!-- 2. CheckBox: Check this box -->
+                <Label Content="Task 2: Check this box" Foreground="White" FontSize="18" Margin="0,10,0,3" />
+                <CheckBox Content="Agreement A" IsChecked="False" Foreground="White" FontSize="20" Margin="5,5,0,18"
+                          HorizontalAlignment="Left" VerticalContentAlignment="Center" />
+
+                <!-- 3. RadioButton Group: Choose 'Main Choice' -->
+                <Label Content="Task 3: Choose 'Main Choice'" Foreground="White" FontSize="18" Margin="0,10,0,3" />
+                <StackPanel Orientation="Vertical" Margin="5,0,0,18" HorizontalAlignment="Left">
+                    <RadioButton Content="Main Choice (Correct)" IsChecked="False" Foreground="White" FontSize="20"
+                                 Margin="0,4,0,4" GroupName="PrimaryChoiceGroup" VerticalContentAlignment="Center" />
+                    <RadioButton Content="Alternative X" IsChecked="True" Foreground="White" FontSize="20"
+                                 Margin="0,4,0,4" GroupName="PrimaryChoiceGroup" VerticalContentAlignment="Center" />
+                    <RadioButton Content="Alternative Y" IsChecked="False" Foreground="White" FontSize="20"
+                                 Margin="0,4,0,4" GroupName="PrimaryChoiceGroup" VerticalContentAlignment="Center" />
+                </StackPanel>
+
+                <!-- 4. Slider: Set slider to Value 5 -->
+                <Label Content="Task 4: Set slider to Value 5" Foreground="White" FontSize="18" Margin="0,10,0,3" />
+                <Slider Minimum="1" Maximum="10" Value="1" TickFrequency="1" IsSnapToTickEnabled="True"
+                        Margin="0,5,0,18" Height="40" Width="300" HorizontalAlignment="Left" />
+
+                <!-- 5. DatePicker: Select Date 2024-07-15 -->
+                <Label Content="Task 5: Select Date 2024-07-15" Foreground="White" FontSize="18" Margin="0,10,0,3" />
+                <DatePicker SelectedDate="2023-01-01" FontSize="20" Padding="8" Margin="0,0,0,18" MinWidth="300"
+                            HorizontalAlignment="Left" />
+
+                <!-- 6. ListBox: Select 'Entry Two' -->
+                <Label Content="Task 6: Select 'Entry Two' from list" Foreground="White" FontSize="18"
+                       Margin="0,10,0,3" />
+                <ListBox SelectedIndex="0" FontSize="20" Margin="0,0,0,18" Height="100" MinWidth="300"
+                         HorizontalAlignment="Left">
+                    <ListBoxItem Content="Entry One" Padding="3" />
+                    <ListBoxItem Content="Entry Two (Correct)" Padding="3" />
+                    <ListBoxItem Content="Entry Three" Padding="3" />
+                </ListBox>
+
+                <!-- 7. ToggleButton: Turn this ON -->
+                <Label Content="Task 7: Turn this ON" Foreground="White" FontSize="18" Margin="0,10,0,3" />
+                <ToggleButton Content="Feature Toggle" IsChecked="False" FontSize="20" Padding="10,6" Margin="5,5,0,18"
+                              HorizontalAlignment="Left" MinHeight="40" VerticalContentAlignment="Center" />
+
+                <!-- 8. CheckBox: Uncheck this box -->
+                <Label Content="Task 8: Uncheck this box" Foreground="White" FontSize="18" Margin="0,10,0,3" />
+                <CheckBox Content="Active Setting" IsChecked="True" Foreground="White" FontSize="20" Margin="5,5,0,18"
+                          HorizontalAlignment="Left" VerticalContentAlignment="Center" />
+
+                <!-- Submit Button -->
+                <Button Content="Confirm Actions" FontSize="22" Padding="12,8" Margin="0,25,0,20"
+                        HorizontalAlignment="Center" Width="200" Click="SubmitButton_Click" />
+
+            </StackPanel>
+        </ScrollViewer>
 
         <Button x:Name="CloseButton"
                 Content="✕"

@@ -6,16 +6,18 @@ namespace GazeControl.Controller.ZoomPad;
 public class ZoomPadGazeData(int queueSize)
 {
     private readonly Queue<ScreenPoint> _recentGaze = new();
+    public ScreenPoint Calibrated = ScreenPoint.Zero();
 
-    public ScreenPoint Gaze = ScreenPoint.Zero();
+    public ScreenPoint Uncalibrated = ScreenPoint.Zero();
     public ScreenPoint UnfilteredGaze = ScreenPoint.Zero();
     public ScreenPoint ZoomCenterPoint = ScreenPoint.Zero();
 
-    public void Update(ScreenPoint uncalibrated, ScreenPoint unfiltered)
+    public void Update(GazePointRecord record)
     {
-        Gaze = uncalibrated;
-        UnfilteredGaze = unfiltered;
-        EnqueueWithLimit(_recentGaze, uncalibrated);
+        Uncalibrated = record.Uncalibrated;
+        Calibrated = record.Calibrated;
+        UnfilteredGaze = record.Unfiltered;
+        EnqueueWithLimit(_recentGaze, Uncalibrated);
     }
 
     public void SetZoomCenterPointByRecentData()

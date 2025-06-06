@@ -28,6 +28,11 @@ public class ScreenPoint
         return new ScreenPoint(percentageX, percentageY);
     }
 
+    public static ScreenPoint ScreenCenter()
+    {
+        return new ScreenPoint(0.5f, 0.5f);
+    }
+
     public static ScreenPoint FromLogical(int logicalX, int logicalY)
     {
         var screenInfo = ScreenInfoManager.Instance.CurrentScreenInfo;
