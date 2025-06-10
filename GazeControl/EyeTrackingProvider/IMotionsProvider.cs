@@ -21,6 +21,12 @@ public class IMotionsProvider : IEyeTrackingProvider, IDisposable
     private CancellationTokenSource? _cancellationTokenSource;
     private bool _disposed;
     private bool _isRunning;
+    private readonly SynchronizationContext? _synchronizationContext;
+
+    public IMotionsProvider()
+    {
+        _synchronizationContext = SynchronizationContext.Current;
+    }
 
     public event Action<ScreenPoint>? EyeTrackingUpdate;
 
@@ -143,7 +149,7 @@ public class IMotionsProvider : IEyeTrackingProvider, IDisposable
 
                 var screenPoint = GenerateScreenPointBasedOnEventData(gazeData);
                 if (cancellationToken.IsCancellationRequested) break;
-                EyeTrackingUpdate?.Invoke(screenPoint);
+                _synchronizationContext?.Post(d => EyeTrackingUpdate?.Invoke((ScreenPoint)d!), screenPoint);
                 _bufferedEvent = gazeData;
             }
         }
