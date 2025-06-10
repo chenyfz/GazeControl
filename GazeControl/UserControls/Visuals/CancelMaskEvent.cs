@@ -12,7 +12,7 @@ public abstract class CancelMaskEvent
 
     public static void SetShow(bool show, ScreenPoint center, float zoomFactor = 1f)
     {
-        var radius = (int)(ScreenInfoManager.Instance.CurrentScreenInfo.LogicalScreenHeight / zoomFactor);
+        var radius = (int)(ScreenInfoManager.Instance.CurrentScreenInfo.LogicalScreenHeight * 1.3 / zoomFactor);
         Console.WriteLine(radius);
 
         _showRadialMask = show;

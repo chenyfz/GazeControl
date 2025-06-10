@@ -1,4 +1,5 @@
 using System.Windows;
+using GazeControl.Core;
 using GazeControl.Windows.Tasks;
 using Serilog;
 
@@ -13,7 +14,6 @@ public enum ExperimentState
 
 public partial class MainWindow : Window
 {
-    private readonly DeviceManager _deviceManager;
     private bool _accuracyAssessmentCompleted;
     private int _currentMethodIndex;
 
@@ -26,15 +26,21 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        _deviceManager = new DeviceManager();
         InitializeDevices();
         UpdateUi();
+
+        App.AppSettingsUpdated += OnAppSettingsUpdated;
+    }
+
+    private void OnAppSettingsUpdated()
+    {
+        InitializeDevices();
     }
 
     private void InitializeDevices()
     {
-        var providerInitialized = _deviceManager.InitializeProvider();
-        var controllerInitialized = _deviceManager.InitializeController();
+        var providerInitialized = DeviceManager.Instance.InitializeProvider();
+        var controllerInitialized = DeviceManager.Instance.InitializeController();
         if (providerInitialized && controllerInitialized) return;
 
         var message = "Device initialization issues:\n";
@@ -182,6 +188,8 @@ public partial class MainWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         base.OnClosed(e);
+        App.AppSettingsUpdated -= OnAppSettingsUpdated;
+        DeviceManager.Instance.Dispose();
         Application.Current.Shutdown();
     }
 }

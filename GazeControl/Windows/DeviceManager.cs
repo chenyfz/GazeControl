@@ -7,12 +7,20 @@ using GazeControl.Screen;
 using GazeControl.UserControls.Calibration;
 using Serilog;
 
-namespace GazeControl.Windows;
+namespace GazeControl.Core;
 
 public class DeviceManager : IDisposable
 {
+    private static readonly Lazy<DeviceManager> LazyInstance = new(() => new DeviceManager());
+
     private IEyeTrackingProvider? _eyeTrackingProvider;
     private IGazeController? _gazeController;
+
+    private DeviceManager()
+    {
+    }
+
+    public static DeviceManager Instance => LazyInstance.Value;
 
     public void Dispose()
     {

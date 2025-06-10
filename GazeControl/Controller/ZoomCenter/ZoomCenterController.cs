@@ -92,7 +92,7 @@ public class ZoomCenterController : GazeController
 
         ZoomCenterCropEvent.Hide();
         CancelMaskEvent.Hide();
-    
+
         WindowsMouseHelper.MoveCursor(GetGazeLocationAfterMagnified());
         WindowsMouseHelper.Click();
         _state = KeyboardShortcutManager.IsModifierPressed ? ZoomCenterState.Holding : ZoomCenterState.Idle;

@@ -88,7 +88,7 @@
 
     <ItemGroup>
         <Compile Update="Windows\DeviceManager.cs">
-            <DependentUpon>AppSettingWindow.xaml</DependentUpon>
+            <DependentUpon>MainWindow.xaml</DependentUpon>
         </Compile>
         <Compile Update="Windows\ExperimentManager.cs">
             <DependentUpon>AppSettingWindow.xaml</DependentUpon>
@@ -96,6 +96,10 @@
         <Compile Update="Windows\ExperimentCondition.cs">
             <DependentUpon>MainWindow.xaml</DependentUpon>
         </Compile>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Folder Include="Core\"/>
     </ItemGroup>
 
 </Project>

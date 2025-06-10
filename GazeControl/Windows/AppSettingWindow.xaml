@@ -41,13 +41,11 @@
             <TextBlock Text="Controller Settings" Style="{StaticResource SectionHeaderStyle}" />
             <StackPanel Orientation="Vertical" Margin="0,4,0,0">
                 <RadioButton x:Name="ControllerZoomPursuitRadio" GroupName="ControllerOptions" Content="Zoom Pursuit"
-                             Margin="0,0,0,6" Checked="OnControllerRadioButtonChecked" />
+                             Margin="0,0,0,6" />
                 <RadioButton x:Name="ControllerZoomPadRadio" GroupName="ControllerOptions"
-                             Content="Zoom Pad (Similar to Windows Eye Control)" Margin="0,0,0,6"
-                             Checked="OnControllerRadioButtonChecked" />
+                             Content="Zoom Pad (Similar to Windows Eye Control)" Margin="0,0,0,6" />
                 <RadioButton x:Name="ControllerZoomCenterRadio" GroupName="ControllerOptions"
-                             Content="Zoom Center (Similar to TD Control)" Margin="0,0,0,0"
-                             Checked="OnControllerRadioButtonChecked" />
+                             Content="Zoom Center (Similar to TD Control)" Margin="0,0,0,0" />
             </StackPanel>
 
             <!-- Eye Tracking Settings -->
@@ -55,15 +53,14 @@
             <StackPanel Orientation="Vertical" Margin="0,4,0,0">
                 <StackPanel Orientation="Vertical" Margin="0,0,0,5">
                     <RadioButton x:Name="EyeTrackerIMotionsRadio" GroupName="EyeTrackerOptions" Content="iMotions"
-                                 Margin="0,0,0,6" Checked="OnEyeTrackerRadioButtonChecked" />
+                                 Margin="0,0,0,6" />
                     <RadioButton x:Name="EyeTrackerTobiiRadio" GroupName="EyeTrackerOptions"
-                                 Content="Tobii Eye Tracker 5" Margin="0,0,0,0"
-                                 Checked="OnEyeTrackerRadioButtonChecked" />
+                                 Content="Tobii Eye Tracker 5" Margin="0,0,0,0" />
                 </StackPanel>
                 <StackPanel Style="{StaticResource SettingUnitStyle}">
                     <TextBlock Text="Sampling (Hz):" Style="{StaticResource SettingLabelStyle}" />
                     <TextBox x:Name="EyeTrackerSamplingHzInput"
-                             Style="{StaticResource SettingInputStyle}" TextChanged="OnSettingsTextBoxTextChanged" />
+                             Style="{StaticResource SettingInputStyle}" />
                 </StackPanel>
             </StackPanel>
 
@@ -72,18 +69,15 @@
             <WrapPanel Margin="0,4,0,0">
                 <StackPanel Style="{StaticResource SettingUnitStyle}">
                     <TextBlock Text="Width (cm):" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ScreenWidthInput" Style="{StaticResource SettingInputStyle}"
-                             TextChanged="OnSettingsTextBoxTextChanged" />
+                    <TextBox x:Name="ScreenWidthInput" Style="{StaticResource SettingInputStyle}" />
                 </StackPanel>
                 <StackPanel Style="{StaticResource SettingUnitStyle}">
                     <TextBlock Text="Height (cm):" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ScreenHeightInput" Style="{StaticResource SettingInputStyle}"
-                             TextChanged="OnSettingsTextBoxTextChanged" />
+                    <TextBox x:Name="ScreenHeightInput" Style="{StaticResource SettingInputStyle}" />
                 </StackPanel>
                 <StackPanel Style="{StaticResource SettingUnitStyle}">
                     <TextBlock Text="View Distance (cm):" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ScreenViewDistanceInput" Style="{StaticResource SettingInputStyle}"
-                             TextChanged="OnSettingsTextBoxTextChanged" />
+                    <TextBox x:Name="ScreenViewDistanceInput" Style="{StaticResource SettingInputStyle}" />
                 </StackPanel>
             </WrapPanel>
 
@@ -92,23 +86,19 @@
             <WrapPanel Margin="0,4,0,0">
                 <StackPanel Style="{StaticResource SettingUnitStyle}">
                     <TextBlock Text="Saccade (°/s):" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="FilterBaseSaccadeVelocityInput" Style="{StaticResource SettingInputStyle}"
-                             TextChanged="OnSettingsTextBoxTextChanged" />
+                    <TextBox x:Name="FilterBaseSaccadeVelocityInput" Style="{StaticResource SettingInputStyle}" />
                 </StackPanel>
                 <StackPanel Style="{StaticResource SettingUnitStyle}">
                     <TextBlock Text="Window Size:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="FilterWindowSizeInput" Style="{StaticResource SettingInputStyle}"
-                             TextChanged="OnSettingsTextBoxTextChanged" />
+                    <TextBox x:Name="FilterWindowSizeInput" Style="{StaticResource SettingInputStyle}" />
                 </StackPanel>
                 <StackPanel Style="{StaticResource SettingUnitStyle}">
                     <TextBlock Text="MAD Factor:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="FilterMadFactorInput" Style="{StaticResource SettingInputStyle}"
-                             TextChanged="OnSettingsTextBoxTextChanged" />
+                    <TextBox x:Name="FilterMadFactorInput" Style="{StaticResource SettingInputStyle}" />
                 </StackPanel>
                 <StackPanel Style="{StaticResource SettingUnitStyle}">
                     <TextBlock Text="Cool Down:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="FilterCoolDownFrameInput" Style="{StaticResource SettingInputStyle}"
-                             TextChanged="OnSettingsTextBoxTextChanged" />
+                    <TextBox x:Name="FilterCoolDownFrameInput" Style="{StaticResource SettingInputStyle}" />
                 </StackPanel>
             </WrapPanel>
 
@@ -117,18 +107,15 @@
             <WrapPanel Margin="0,4,0,0">
                 <StackPanel Style="{StaticResource SettingUnitStyle}">
                     <TextBlock Text="Initial Zoom:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ZoomPursuitInitialZoomFactorInput" Style="{StaticResource SettingInputStyle}"
-                             TextChanged="OnSettingsTextBoxTextChanged" />
+                    <TextBox x:Name="ZoomPursuitInitialZoomFactorInput" Style="{StaticResource SettingInputStyle}" />
                 </StackPanel>
                 <StackPanel Style="{StaticResource SettingUnitStyle}">
                     <TextBlock Text="Zoom Steps:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ZoomPursuitZoomFactorStepsInput" Style="{StaticResource SettingInputStyle}"
-                             TextChanged="OnSettingsTextBoxTextChanged" />
+                    <TextBox x:Name="ZoomPursuitZoomFactorStepsInput" Style="{StaticResource SettingInputStyle}" />
                 </StackPanel>
                 <StackPanel Style="{StaticResource SettingUnitStyle}">
                     <TextBlock Text="Enable Calibration:" Style="{StaticResource SettingLabelStyle}" />
-                    <CheckBox x:Name="ZoomPursuitEnableCalibrationCheckbox" Margin="8,0,0,0"
-                              Click="OnSettingsCheckBoxClick" />
+                    <CheckBox x:Name="ZoomPursuitEnableCalibrationCheckbox" Margin="8,0,0,0" />
                 </StackPanel>
             </WrapPanel>
 
@@ -137,18 +124,15 @@
             <WrapPanel Margin="0,4,0,0">
                 <StackPanel Style="{StaticResource SettingUnitStyle}">
                     <TextBlock Text="Zoom Factor:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ZoomCenterZoomFactorInput" Style="{StaticResource SettingInputStyle}"
-                             TextChanged="OnSettingsTextBoxTextChanged" />
+                    <TextBox x:Name="ZoomCenterZoomFactorInput" Style="{StaticResource SettingInputStyle}" />
                 </StackPanel>
                 <StackPanel Style="{StaticResource SettingUnitStyle}">
                     <TextBlock Text="Crop Size:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ZoomCenterCropSizeInput" Style="{StaticResource SettingInputStyle}"
-                             TextChanged="OnSettingsTextBoxTextChanged" />
+                    <TextBox x:Name="ZoomCenterCropSizeInput" Style="{StaticResource SettingInputStyle}" />
                 </StackPanel>
                 <StackPanel Style="{StaticResource SettingUnitStyle}">
                     <TextBlock Text="Border Thickness:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ZoomCenterBorderThicknessInput" Style="{StaticResource SettingInputStyle}"
-                             TextChanged="OnSettingsTextBoxTextChanged" />
+                    <TextBox x:Name="ZoomCenterBorderThicknessInput" Style="{StaticResource SettingInputStyle}" />
                 </StackPanel>
             </WrapPanel>
 
@@ -157,28 +141,23 @@
             <WrapPanel Margin="0,4,0,0">
                 <StackPanel Style="{StaticResource SettingUnitStyle}">
                     <TextBlock Text="Zoom Factor:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ZoomPadZoomFactorInput" Style="{StaticResource SettingInputStyle}"
-                             TextChanged="OnSettingsTextBoxTextChanged" />
+                    <TextBox x:Name="ZoomPadZoomFactorInput" Style="{StaticResource SettingInputStyle}" />
                 </StackPanel>
                 <StackPanel Style="{StaticResource SettingUnitStyle}">
                     <TextBlock Text="Crop Size:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ZoomPadCropSizeInput" Style="{StaticResource SettingInputStyle}"
-                             TextChanged="OnSettingsTextBoxTextChanged" />
+                    <TextBox x:Name="ZoomPadCropSizeInput" Style="{StaticResource SettingInputStyle}" />
                 </StackPanel>
                 <StackPanel Style="{StaticResource SettingUnitStyle}">
                     <TextBlock Text="Border Thickness:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ZoomPadBorderThicknessInput" Style="{StaticResource SettingInputStyle}"
-                             TextChanged="OnSettingsTextBoxTextChanged" />
+                    <TextBox x:Name="ZoomPadBorderThicknessInput" Style="{StaticResource SettingInputStyle}" />
                 </StackPanel>
                 <StackPanel Style="{StaticResource SettingUnitStyle}">
                     <TextBlock Text="Move/Update:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ZoomPadMovementPerUpdateInput" Style="{StaticResource SettingInputStyle}"
-                             TextChanged="OnSettingsTextBoxTextChanged" />
+                    <TextBox x:Name="ZoomPadMovementPerUpdateInput" Style="{StaticResource SettingInputStyle}" />
                 </StackPanel>
                 <StackPanel Style="{StaticResource SettingUnitStyle}">
                     <TextBlock Text="Arrow Threshold:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ZoomPadArrowThresholdInput" Style="{StaticResource SettingInputStyle}"
-                             TextChanged="OnSettingsTextBoxTextChanged" />
+                    <TextBox x:Name="ZoomPadArrowThresholdInput" Style="{StaticResource SettingInputStyle}" />
                 </StackPanel>
             </WrapPanel>
 
@@ -188,9 +167,10 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <Button Content="Apply Settings" Padding="15,8" Margin="0,0,10,0" Grid.Column="0"
-                        Click="OnApplySettings" HorizontalAlignment="Left" />
-                <Button Content="Close" Padding="15,8" Grid.Column="1" Click="OnCloseWindow" />
+                <Button Content="Cancel" Padding="15,8" Grid.Column="0" Click="OnCloseWindow"
+                        HorizontalAlignment="Right" />
+                <Button Content="Apply" Padding="15,8" Margin="8,0,10,0" Grid.Column="1"
+                        Click="OnApplySettings" />
             </Grid>
         </StackPanel>
     </ScrollViewer>
