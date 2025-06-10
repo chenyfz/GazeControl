@@ -4,10 +4,10 @@ using GazeControl.Controller.ZoomPad;
 using GazeControl.Controller.ZoomPursuit;
 using GazeControl.EyeTrackingProvider;
 using GazeControl.Screen;
-using GazeControl.UserControls.Calibration;
+using GazeControl.UserControls.Visualization;
 using Serilog;
 
-namespace GazeControl.Core;
+namespace GazeControl.Windows;
 
 public class DeviceManager : IDisposable
 {
@@ -21,6 +21,7 @@ public class DeviceManager : IDisposable
     }
 
     public static DeviceManager Instance => LazyInstance.Value;
+    public IEyeTrackingProvider? EyeTrackingProvider => _eyeTrackingProvider;
 
     public void Dispose()
     {
@@ -91,7 +92,7 @@ public class DeviceManager : IDisposable
         try
         {
             EyeTrackingDataSource.Instance.Calibrator.Reset();
-            CalibrationVisualizationEvent.InvokeUpdateCalibrationVisualization();
+            CalibrationVisualizationEvent.InvokeUpdateVisualization();
             Log.Information("Eye tracker calibration reset.");
             return true;
         }

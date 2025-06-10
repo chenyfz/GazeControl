@@ -16,7 +16,7 @@ public partial class OverlayWindow : Window, IDisposable
     {
         GazeVisualizationControl.Dispose();
         CalibrationVisualizationControl.Dispose();
-        ZoomCropControl.Dispose();
+        ZoomCenterCropControl.Dispose();
         ZoomPadCropControl.Dispose();
         RadialMaskControl.Dispose();
     }

@@ -1,5 +1,6 @@
 ﻿using GazeControl.Screen;
 using GazeControl.UserControls.Calibration;
+using GazeControl.UserControls.Visualization;
 using MathNet.Numerics.LinearAlgebra;
 using MathNet.Numerics.LinearAlgebra.Double;
 using Serilog;
@@ -33,7 +34,7 @@ public class PolynomialMappingCalibrator : ICalibrator
             .ForContext("gridData", _gridData, true)
             .Information("New Point - Calibration Grid Updated");
         FitPolynomialModel();
-        CalibrationVisualizationEvent.InvokeUpdateCalibrationVisualization();
+        CalibrationVisualizationEvent.InvokeUpdateVisualization();
     }
 
     public void Reset()

@@ -1,5 +1,4 @@
 using System.Windows;
-using GazeControl.Core;
 using GazeControl.Windows.Tasks;
 using Serilog;
 
