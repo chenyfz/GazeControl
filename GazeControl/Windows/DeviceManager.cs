@@ -13,7 +13,6 @@ public class DeviceManager : IDisposable
 {
     private static readonly Lazy<DeviceManager> LazyInstance = new(() => new DeviceManager());
 
-    private IEyeTrackingProvider? _eyeTrackingProvider;
     private IGazeController? _gazeController;
 
     private DeviceManager()
@@ -21,12 +20,12 @@ public class DeviceManager : IDisposable
     }
 
     public static DeviceManager Instance => LazyInstance.Value;
-    public IEyeTrackingProvider? EyeTrackingProvider => _eyeTrackingProvider;
+    public IEyeTrackingProvider? EyeTrackingProvider { get; private set; }
 
     public void Dispose()
     {
         StopDevices();
-        _eyeTrackingProvider?.Dispose();
+        EyeTrackingProvider?.Dispose();
         GC.SuppressFinalize(this);
     }
 
@@ -35,12 +34,12 @@ public class DeviceManager : IDisposable
         try
         {
             ScreenInfoManager.Instance.UpdateScreenInfo();
-            _eyeTrackingProvider?.Stop();
-            _eyeTrackingProvider?.Dispose();
+            EyeTrackingProvider?.Stop();
+            EyeTrackingProvider?.Dispose();
 
-            _eyeTrackingProvider = GetEyeTrackingProviderByName(App.AppSettings.EyeTracker.Name);
-            _eyeTrackingProvider.Start();
-            _eyeTrackingProvider.EyeTrackingUpdate += EyeTrackingDataSource.Instance.AddData;
+            EyeTrackingProvider = GetEyeTrackingProviderByName(App.AppSettings.EyeTracker.Name);
+            EyeTrackingProvider.Start();
+            EyeTrackingProvider.EyeTrackingUpdate += EyeTrackingDataSource.Instance.AddData;
             Log.Information("Eye tracking provider initialized: {ProviderName}", App.AppSettings.EyeTracker.Name);
             return true;
         }
@@ -79,12 +78,23 @@ public class DeviceManager : IDisposable
 
     private static IEyeTrackingProvider GetEyeTrackingProviderByName(string name)
     {
-        return name.Trim() switch
+        IEyeTrackingProvider provider = name.Trim() switch
         {
             "Tobii Eye Tracker 5" => new TobiiEyeTracker5Provider(),
             "iMotions" => new IMotionsProvider(),
             _ => throw new ArgumentException($"Invalid eye tracking provider name: {name}", nameof(name))
         };
+
+        if (App.AppSettings.EyeTracker.EnableArtificialDrift)
+        {
+            var driftSettings = App.AppSettings.EyeTracker.ArtificialDrift;
+            provider = new ArtificiallyDriftedProvider(provider,
+                driftSettings.OffsetXDegrees,
+                driftSettings.OffsetYDegrees,
+                driftSettings.DistortionFactor);
+        }
+
+        return provider;
     }
 
     public bool ResetEyeTrackerCalibration()
@@ -106,7 +116,7 @@ public class DeviceManager : IDisposable
     public void StopDevices()
     {
         _gazeController?.Stop();
-        _eyeTrackingProvider?.Stop();
+        EyeTrackingProvider?.Stop();
         Log.Information("Devices stopped.");
     }
 }

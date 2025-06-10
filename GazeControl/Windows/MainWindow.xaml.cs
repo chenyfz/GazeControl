@@ -28,6 +28,8 @@ public partial class MainWindow : Window
         InitializeDevices();
         UpdateUi();
 
+        EnableDriftCheckBox.IsChecked = App.AppSettings.EyeTracker.EnableArtificialDrift;
+
         App.AppSettingsUpdated += OnAppSettingsUpdated;
     }
 
@@ -190,5 +192,12 @@ public partial class MainWindow : Window
         App.AppSettingsUpdated -= OnAppSettingsUpdated;
         DeviceManager.Instance.Dispose();
         Application.Current.Shutdown();
+    }
+
+    private void OnEnableDriftChanged(object sender, RoutedEventArgs e)
+    {
+        if (App.AppSettings.EyeTracker.EnableArtificialDrift == EnableDriftCheckBox.IsChecked) return;
+        App.AppSettings.EyeTracker.EnableArtificialDrift = EnableDriftCheckBox.IsChecked ?? false;
+        App.NotifySettingsUpdated();
     }
 }

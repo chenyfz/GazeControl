@@ -1,5 +1,3 @@
-using System;
-
 namespace GazeControl.UserControls.Visualization;
 
 public abstract class ArtificialDriftVisualizationEvent
@@ -11,4 +9,4 @@ public abstract class ArtificialDriftVisualizationEvent
         Console.WriteLine("[Artificial Drift Visualization Event]: Invoke Update");
         UpdateVisualization?.Invoke();
     }
-} 
+}

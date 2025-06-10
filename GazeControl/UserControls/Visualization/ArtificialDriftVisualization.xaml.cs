@@ -1,4 +1,3 @@
-using System;
 using System.Windows.Controls;
 using System.Windows.Media;
 using GazeControl.EyeTrackingProvider;
@@ -67,7 +66,7 @@ public partial class ArtificialDriftVisualization : ArrowVisualizationBase
                 To = new Point(distortedPoint.LogicalX, distortedPoint.LogicalY)
             });
         }
-        
+
         DrawAllArrows(Brushes.Red, 9);
     }
 }

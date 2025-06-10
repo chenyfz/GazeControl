@@ -80,7 +80,7 @@ public class ZoomCenterController : GazeController
     protected override void OnLongPressHolding()
     {
         base.OnLongPressHolding();
-        _extraFactor *= 2;
+        _extraFactor *= (int)App.AppSettings.ZoomCenterParameters.ExtraZoomFactorStep;
         ZoomCenterCropEvent.SetShow(true, GetGazeLocationAfterMagnified(), _extraFactor, true);
     }
 

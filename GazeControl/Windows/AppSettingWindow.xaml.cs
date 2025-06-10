@@ -74,6 +74,8 @@ public partial class AppSettingWindow : Window
         ZoomCenterCropSizeInput.Text = App.AppSettings.ZoomCenterParameters.CropSize.ToString();
         ZoomCenterBorderThicknessInput.Text =
             App.AppSettings.ZoomCenterParameters.BorderThickness.ToString();
+        ZoomCenterExtraZoomStepInput.Text =
+            App.AppSettings.ZoomCenterParameters.ExtraZoomFactorStep.ToString(CultureInfo.InvariantCulture);
 
         ZoomPadZoomFactorInput.Text =
             App.AppSettings.ZoomPadParameters.ZoomFactor.ToString(CultureInfo.InvariantCulture);
@@ -89,6 +91,7 @@ public partial class AppSettingWindow : Window
         ScreenViewDistanceInput.Text =
             App.AppSettings.Screen.ViewDistanceCm.ToString(CultureInfo.InvariantCulture);
 
+        EnableFilterCheckbox.IsChecked = App.AppSettings.Filter.EnableFilter;
         FilterBaseSaccadeVelocityInput.Text =
             App.AppSettings.Filter.BaseSaccadeVelocityDegPerSecond.ToString(CultureInfo.InvariantCulture);
         FilterWindowSizeInput.Text = App.AppSettings.Filter.WindowSize.ToString();
@@ -109,6 +112,12 @@ public partial class AppSettingWindow : Window
         }
 
         EyeTrackerSamplingHzInput.Text = App.AppSettings.EyeTracker.SamplingHz.ToString();
+        DriftOffsetXInput.Text =
+            App.AppSettings.EyeTracker.ArtificialDrift.OffsetXDegrees.ToString(CultureInfo.InvariantCulture);
+        DriftOffsetYInput.Text =
+            App.AppSettings.EyeTracker.ArtificialDrift.OffsetYDegrees.ToString(CultureInfo.InvariantCulture);
+        DriftDistortionInput.Text =
+            App.AppSettings.EyeTracker.ArtificialDrift.DistortionFactor.ToString(CultureInfo.InvariantCulture);
     }
 
     private void ApplyUiSettingsToAppSettings()
@@ -138,6 +147,16 @@ public partial class AppSettingWindow : Window
         else if (EyeTrackerTobiiRadio.IsChecked == true) settings.Name = "Tobii Eye Tracker 5";
         settings.SamplingHz =
             InputUtils.GetIntFromInput(EyeTrackerSamplingHzInput, settings.SamplingHz, positiveOnly: true);
+
+        var driftSettings = settings.ArtificialDrift;
+        driftSettings.OffsetXDegrees =
+            InputUtils.GetDoubleFromInput(DriftOffsetXInput, driftSettings.OffsetXDegrees);
+        driftSettings.OffsetYDegrees =
+            InputUtils.GetDoubleFromInput(DriftOffsetYInput, driftSettings.OffsetYDegrees);
+        driftSettings.DistortionFactor =
+            InputUtils.GetDoubleFromInput(DriftDistortionInput, driftSettings.DistortionFactor);
+        settings.ArtificialDrift = driftSettings;
+
         App.AppSettings.EyeTracker = settings;
     }
 
@@ -154,6 +173,7 @@ public partial class AppSettingWindow : Window
     private void ApplyFilterSettings()
     {
         var settings = App.AppSettings.Filter;
+        settings.EnableFilter = EnableFilterCheckbox.IsChecked ?? true;
         settings.BaseSaccadeVelocityDegPerSecond = InputUtils.GetDoubleFromInput(
             FilterBaseSaccadeVelocityInput, settings.BaseSaccadeVelocityDegPerSecond, true);
         settings.WindowSize =
@@ -183,6 +203,8 @@ public partial class AppSettingWindow : Window
             InputUtils.GetIntFromInput(ZoomCenterCropSizeInput, settings.CropSize, positiveOnly: true);
         settings.BorderThickness =
             InputUtils.GetIntFromInput(ZoomCenterBorderThicknessInput, settings.BorderThickness, true);
+        settings.ExtraZoomFactorStep =
+            InputUtils.GetFloatFromInput(ZoomCenterExtraZoomStepInput, settings.ExtraZoomFactorStep, true);
         App.AppSettings.ZoomCenterParameters = settings;
     }
 
@@ -255,6 +277,7 @@ public partial class AppSettingWindow : Window
             ApplyUiSettingsToAppSettings();
             MessageBox.Show("Settings applied successfully.", "Settings",
                 MessageBoxButton.OK, MessageBoxImage.Information);
+            Close();
         }
         catch (Exception ex)
         {

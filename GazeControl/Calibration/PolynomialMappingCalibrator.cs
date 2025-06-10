@@ -1,5 +1,4 @@
 ﻿using GazeControl.Screen;
-using GazeControl.UserControls.Calibration;
 using GazeControl.UserControls.Visualization;
 using MathNet.Numerics.LinearAlgebra;
 using MathNet.Numerics.LinearAlgebra.Double;

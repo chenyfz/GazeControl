@@ -143,10 +143,20 @@ public class EyeTrackerSettings
 {
     public required string Name { get; set; }
     public required int SamplingHz { get; set; }
+    public bool EnableArtificialDrift { get; set; }
+    public ArtificialDriftSettings ArtificialDrift { get; set; } = new();
+}
+
+public class ArtificialDriftSettings
+{
+    public double OffsetXDegrees { get; set; } = 0;
+    public double OffsetYDegrees { get; set; } = 0;
+    public double DistortionFactor { get; set; } = 0;
 }
 
 public class FilterSettings
 {
+    public bool EnableFilter { get; set; } = true;
     public string? Name { get; set; }
     public required double BaseSaccadeVelocityDegPerSecond { get; set; }
     public required int WindowSize { get; set; }
@@ -166,6 +176,7 @@ public class ZoomCenterParameters
     public float ZoomFactor { get; set; } = 3.0f;
     public int CropSize { get; set; } = 400;
     public int BorderThickness { get; set; } = 2;
+    public float ExtraZoomFactorStep { get; set; } = 2.0f;
 
     [JsonIgnore] public int ImageSize => (int)(CropSize * ZoomFactor);
 

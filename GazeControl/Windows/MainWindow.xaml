@@ -31,17 +31,23 @@
 
         <Grid Grid.Row="1">
             <!-- State 1: Participant information and Condition Input -->
-            <StackPanel x:Name="ConditionInputPanel" Visibility="Collapsed">
+            <StackPanel x:Name="ConditionInputPanel" Visibility="Visible">
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                     <TextBlock Text="Participant ID: " VerticalAlignment="Center" Margin="0,0,10,0" />
                     <TextBox x:Name="ParticipantIdTextBox" Width="100" FontSize="14" VerticalContentAlignment="Center" />
                 </StackPanel>
 
-                <StackPanel Orientation="Horizontal" Margin="0,0,0,64">
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                     <TextBlock Text="Condition: " VerticalAlignment="Center" Margin="0,0,10,0" />
                     <TextBox x:Name="ConditionTextBox" Width="120" FontSize="14" VerticalContentAlignment="Center" />
                 </StackPanel>
-                <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
+                <CheckBox x:Name="EnableDriftCheckBox"
+                          Content="Enable Artificial Drift"
+                          VerticalAlignment="Center"
+                          Margin="0,0,0,32"
+                          Checked="OnEnableDriftChanged"
+                          Unchecked="OnEnableDriftChanged" />
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                     <Button x:Name="ConfirmConditionButton" Content="Confirm" Padding="15,5" Click="OnConfirmCondition" />
                 </StackPanel>
             </StackPanel>
@@ -66,7 +72,7 @@
             </StackPanel>
 
             <!-- State 3: Method Execution -->
-            <StackPanel x:Name="MethodExecutionPanel" Visibility="Visible" VerticalAlignment="Top">
+            <StackPanel x:Name="MethodExecutionPanel" Visibility="Collapsed" VerticalAlignment="Top">
                 <TextBlock x:Name="MethodTitleText"
                            Text="Step 2: Method A"
                            FontWeight="Bold" />

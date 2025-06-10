@@ -1,5 +1,3 @@
-using System;
-
 namespace GazeControl.UserControls.Visualization;
 
 public abstract class CalibrationVisualizationEvent
@@ -11,4 +9,4 @@ public abstract class CalibrationVisualizationEvent
         Console.WriteLine("[Calibration Visualization Event]: Invoke Update");
         UpdateVisualization?.Invoke();
     }
-} 
+}

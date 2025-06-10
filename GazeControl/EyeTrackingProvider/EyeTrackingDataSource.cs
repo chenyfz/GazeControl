@@ -35,9 +35,17 @@ public class EyeTrackingDataSource
 
     private void InitFilter()
     {
+        if (App.AppSettings.Filter.EnableFilter == false)
+        {
+            _gazeFilter = new DummyFilter();
+            Log.Information("Eye tracking filter is disabled by settings.");
+            return;
+        }
+
         if (App.AppSettings.EyeTracker.Name == "Tobii Eye Tracker 5")
         {
             _gazeFilter = new DummyFilter();
+            Log.Information("Using DummyFilter for Tobii Eye Tracker 5.");
             return;
         }
 
@@ -49,6 +57,7 @@ public class EyeTrackingDataSource
             App.AppSettings.Filter.CoolDownFrame,
             App.AppSettings.Filter.MadFactor)
         );
+        Log.Information("Using WA and Saccade Detect Filter.");
     }
 
     public event Action<ScreenPoint>? OnDataUpdated;

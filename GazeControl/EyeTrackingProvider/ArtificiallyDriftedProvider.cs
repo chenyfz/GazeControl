@@ -1,15 +1,14 @@
-﻿using System;
-using GazeControl.Screen;
+﻿using GazeControl.Screen;
 
 namespace GazeControl.EyeTrackingProvider;
 
 public class ArtificiallyDriftedProvider : IEyeTrackingProvider
 {
-    private readonly IEyeTrackingProvider _sourceProvider;
     private readonly double _distortionFactor; // k1 in barrel/pincushion distortion
 
     private readonly float _offsetXPercentage;
     private readonly float _offsetYPercentage;
+    private readonly IEyeTrackingProvider _sourceProvider;
 
 
     public ArtificiallyDriftedProvider(IEyeTrackingProvider sourceProvider, double offsetXDegrees,
@@ -56,14 +55,9 @@ public class ArtificiallyDriftedProvider : IEyeTrackingProvider
 
     public ScreenPoint ApplyDistortion(ScreenPoint originalPoint)
     {
-        // Apply offset in percentage space
-        var offsetX = originalPoint.PercentageX + _offsetXPercentage;
-        var offsetY = originalPoint.PercentageY + _offsetYPercentage;
-
-        // Apply lens distortion, calculations are done in a [-1, 1] normalized space for simplicity
-        // where the center of the screen is (0,0)
-        var nX = offsetX * 2.0 - 1.0; // from [0,1] to [-1,1]
-        var nY = offsetY * 2.0 - 1.0; // from [0,1] to [-1,1]
+        // 1. Calculate lens distortion based on the original point's position
+        var nX = originalPoint.PercentageX * 2.0 - 1.0;
+        var nY = originalPoint.PercentageY * 2.0 - 1.0;
 
         var rSq = nX * nX + nY * nY;
         var distortion = 1 + _distortionFactor * rSq;
@@ -72,8 +66,12 @@ public class ArtificiallyDriftedProvider : IEyeTrackingProvider
         var distortedNy = nY * distortion;
 
         // Convert back to [0,1] percentage space
-        var finalPercentageX = (float)((distortedNx + 1.0) / 2.0);
-        var finalPercentageY = (float)((distortedNy + 1.0) / 2.0);
+        var distortedPercentageX = (float)((distortedNx + 1.0) / 2.0);
+        var distortedPercentageY = (float)((distortedNy + 1.0) / 2.0);
+
+        // 2. Apply the linear offset *after* the distortion is calculated
+        var finalPercentageX = distortedPercentageX + _offsetXPercentage;
+        var finalPercentageY = distortedPercentageY + _offsetYPercentage;
 
         return ScreenPoint.FromPercentage(finalPercentageX, finalPercentageY);
     }

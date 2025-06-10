@@ -1,4 +1,3 @@
-using System;
 using System.Windows.Controls;
 using System.Windows.Media;
 using GazeControl.EyeTrackingProvider;
@@ -70,4 +69,4 @@ public partial class CalibrationVisualization : ArrowVisualizationBase
 
         DrawAllArrows(Brushes.Green);
     }
-} 
+}
