@@ -2,8 +2,8 @@
 using System.Windows.Media;
 using System.Windows.Shapes;
 using GazeControl.EyeTrackingProvider;
-using GazeControl.Helpers;
 using GazeControl.Screen;
+using GazeControl.SystemHelpers;
 using GazeControl.Utils;
 
 namespace GazeControl.UserControls.Calibration;
@@ -71,7 +71,7 @@ public partial class CalibrationVisualization : UserControl, IDisposable
             var fx = (int)((x + 0.5) / ArrowGridCols * w);
             var fy = (int)((y + 0.5) / ArrowGridRows * h);
 
-            var calibrated = EyeTrackingDataSource.Instance.Calibrator.GetCalibratedGaze(
+            var calibrated = EyeTrackingDataSource.Instance.GetCalibratedGaze(
                 ScreenPoint.FromLogical(fx, fy)
             );
             _arrows.Add(new Arrow

@@ -73,12 +73,17 @@ public class EyeTrackingDataSource
 
         var unfiltered = recentData[^1];
         var uncalibrated = _gazeFilter.Filter(recentData);
-        var calibrated = Calibrator.GetCalibratedGaze(uncalibrated);
+        var calibrated = GetCalibratedGaze(uncalibrated);
 
         gazePoint = new GazePointRecord(calibrated, uncalibrated, unfiltered);
 
         Log.ForContext("gaze", gazePoint, true).Verbose("Gaze");
 
         return !_dataQueue.IsEmpty;
+    }
+
+    public ScreenPoint GetCalibratedGaze(ScreenPoint point)
+    {
+        return Calibrator.GetCalibratedGaze(point);
     }
 }

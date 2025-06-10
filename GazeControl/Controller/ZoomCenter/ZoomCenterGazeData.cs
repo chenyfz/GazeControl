@@ -10,10 +10,10 @@ public class ZoomCenterGazeData(int queueSize)
     public ScreenPoint Gaze = ScreenPoint.Zero();
     public ScreenPoint GazeSnapshot = ScreenPoint.Zero();
 
-    public void Update(ScreenPoint uncalibrated)
+    public void Update(ScreenPoint calibrated)
     {
-        Gaze = uncalibrated;
-        EnqueueWithLimit(_recentGaze, uncalibrated);
+        Gaze = calibrated;
+        EnqueueWithLimit(_recentGaze, calibrated);
     }
 
     public void Snapshot()

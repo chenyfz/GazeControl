@@ -4,7 +4,7 @@ using GazeControl.Controller.ZoomPursuit;
 using GazeControl.Screen;
 using GazeControl.Utils;
 
-namespace GazeControl.Helpers;
+namespace GazeControl.SystemHelpers;
 
 public abstract class WindowsMagnificationHelper
 {

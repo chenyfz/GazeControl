@@ -1,7 +1,7 @@
 ﻿using GazeControl.EyeTrackingProvider;
-using GazeControl.Helpers;
 using GazeControl.Screen;
 using GazeControl.Services;
+using GazeControl.SystemHelpers;
 using Serilog;
 
 namespace GazeControl.Controller;

@@ -3,7 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using GazeControl.Controller.ZoomPursuit;
 using GazeControl.EyeTrackingProvider;
-using GazeControl.Helpers;
+using GazeControl.SystemHelpers;
 
 namespace GazeControl.UserControls.Gaze;
 

@@ -1,7 +1,7 @@
 ﻿using System.Runtime.InteropServices;
 using GazeControl.Screen;
 
-namespace GazeControl.Helpers;
+namespace GazeControl.SystemHelpers;
 
 public static class WindowsMouseHelper
 {

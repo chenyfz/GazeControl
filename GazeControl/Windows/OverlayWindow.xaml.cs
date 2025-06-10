@@ -1,7 +1,7 @@
 ﻿using System.Windows;
 using System.Windows.Interop;
-using GazeControl.Helpers;
 using GazeControl.Screen;
+using GazeControl.SystemHelpers;
 
 namespace GazeControl.Windows;
 

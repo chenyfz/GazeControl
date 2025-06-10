@@ -1,7 +1,7 @@
 ﻿using System.Windows;
 using System.Windows.Media.Imaging;
-using GazeControl.Helpers;
 using GazeControl.Screen;
+using GazeControl.SystemHelpers;
 using GazeControl.UserControls.Gaze;
 
 namespace GazeControl.UserControls.Crops;
@@ -61,6 +61,7 @@ public partial class ZoomCenterCrop : IDisposable
 
                 var sizeWithDpiFactor = (int)((double)App.AppSettings.ZoomCenterParameters.CropSize / extraFactor *
                                               ScreenInfoManager.Instance.CurrentScreenInfo.DpiScalingFactor);
+
                 var bmp = WindowsCropZoomHelper.CropCurrentFrame(
                     location.PhysicalX - sizeWithDpiFactor / 2,
                     location.PhysicalY - sizeWithDpiFactor / 2,

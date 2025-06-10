@@ -1,7 +1,7 @@
 ﻿using System.IO;
 using System.Runtime.InteropServices;
 
-namespace GazeControl.Helpers;
+namespace GazeControl.SystemHelpers;
 
 public static class WindowsCursorHelper
 {

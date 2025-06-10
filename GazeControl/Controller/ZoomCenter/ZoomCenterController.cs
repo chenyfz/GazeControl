@@ -1,7 +1,7 @@
 ﻿using GazeControl.Controller.ZoomPursuit;
 using GazeControl.EyeTrackingProvider;
-using GazeControl.Helpers;
 using GazeControl.Screen;
+using GazeControl.SystemHelpers;
 using GazeControl.UserControls.Crops;
 using GazeControl.UserControls.Gaze;
 using GazeControl.UserControls.Visuals;
@@ -31,7 +31,7 @@ public class ZoomCenterController : GazeController
 
         if (!EyeTrackingDataSource.Instance.TryGetStableGazePoint(out var gazePoint)) return;
 
-        _data.Update(gazePoint.Uncalibrated);
+        _data.Update(gazePoint.Calibrated);
         if (_state is ZoomCenterState.Locking) return;
         if (_state is not ZoomCenterState.Idle) WindowsMouseHelper.MoveCursor(_data.Gaze);
         if (_state is ZoomCenterState.Magnified) HandleMagnifiedState();
@@ -93,8 +93,15 @@ public class ZoomCenterController : GazeController
         ZoomCenterCropEvent.Hide();
         CancelMaskEvent.Hide();
 
-        WindowsMouseHelper.MoveCursor(GetGazeLocationAfterMagnified());
+        var targetPoint = GetGazeLocationAfterMagnified();
+        WindowsMouseHelper.MoveCursor(targetPoint);
         WindowsMouseHelper.Click();
+
+        if (App.AppSettings.ZoomPursuitParameters.EnableCalibration)
+            EyeTrackingDataSource.Instance.Calibrator.AddCalibrationData(
+                _data.GazeSnapshot,
+                targetPoint);
+
         _state = KeyboardShortcutManager.IsModifierPressed ? ZoomCenterState.Holding : ZoomCenterState.Idle;
         _extraFactor = 1;
     }

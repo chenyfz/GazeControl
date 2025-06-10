@@ -7,7 +7,7 @@ using GazeControl.Screen;
 using PixelFormat = System.Drawing.Imaging.PixelFormat;
 using Size = System.Drawing.Size;
 
-namespace GazeControl.Helpers;
+namespace GazeControl.SystemHelpers;
 
 public abstract class WindowsCropZoomHelper
 {
@@ -26,14 +26,49 @@ public abstract class WindowsCropZoomHelper
 
     public static BitmapSource CropCurrentFrame(int x, int y, int width, int height)
     {
-        var cropped = _currentFrame.Clone(new Rectangle(x, y, width, height), PixelFormat.Format32bppArgb);
-        var hBitmap = cropped.GetHbitmap();
+        if (width <= 0 || height <= 0)
+        {
+            width = 1;
+            height = 1;
+        }
 
-        var bs = Imaging.CreateBitmapSourceFromHBitmap(
-            hBitmap, IntPtr.Zero, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
+        using var resultBmp = new Bitmap(width, height, PixelFormat.Format32bppArgb);
+        using (var g = Graphics.FromImage(resultBmp))
+        {
+            g.Clear(Color.Black);
 
-        DeleteObject(hBitmap);
-        return bs;
+            var screenW = _currentFrame.Width;
+            var screenH = _currentFrame.Height;
+
+            var sourceX = Math.Max(0, x);
+            var sourceY = Math.Max(0, y);
+
+            var destX = Math.Max(0, -x);
+            var destY = Math.Max(0, -y);
+
+            var sourceWidth = Math.Min(x + width, screenW) - sourceX;
+            var sourceHeight = Math.Min(y + height, screenH) - sourceY;
+
+            if (sourceWidth > 0 && sourceHeight > 0)
+            {
+                var srcRect = new Rectangle(sourceX, sourceY, sourceWidth, sourceHeight);
+                var destRect = new Rectangle(destX, destY, sourceWidth, sourceHeight);
+                g.DrawImage(_currentFrame, destRect, srcRect, GraphicsUnit.Pixel);
+            }
+        }
+
+        var hBitmap = resultBmp.GetHbitmap();
+        try
+        {
+            var bs = Imaging.CreateBitmapSourceFromHBitmap(
+                hBitmap, IntPtr.Zero, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
+            bs.Freeze();
+            return bs;
+        }
+        finally
+        {
+            DeleteObject(hBitmap);
+        }
     }
 
     [DllImport("gdi32.dll")]

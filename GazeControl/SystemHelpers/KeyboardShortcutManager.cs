@@ -1,9 +1,9 @@
 using System.Timers;
 using GazeControl.Utils;
-using static GazeControl.Helpers.WindowsHookHelper;
+using static GazeControl.SystemHelpers.WindowsHookHelper;
 using Timer = System.Timers.Timer;
 
-namespace GazeControl.Helpers;
+namespace GazeControl.SystemHelpers;
 
 public static class KeyboardShortcutManager
 {

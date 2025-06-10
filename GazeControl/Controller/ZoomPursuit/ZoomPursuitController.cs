@@ -1,6 +1,6 @@
 ﻿using GazeControl.EyeTrackingProvider;
-using GazeControl.Helpers;
 using GazeControl.Screen;
+using GazeControl.SystemHelpers;
 using GazeControl.UserControls.Gaze;
 using GazeControl.UserControls.Visuals;
 using Serilog;
@@ -62,18 +62,12 @@ public class ZoomPursuitController : GazeController
     {
         base.OnStart();
         WindowsMagnificationHelper.Start();
-        App.AppSettingsUpdated += OnAppSettingsUpdated;
     }
 
     protected override void OnStop()
     {
         base.OnStop();
         WindowsMagnificationHelper.Stop();
-    }
-
-    private static void OnAppSettingsUpdated()
-    {
-        if (!App.AppSettings.ZoomPursuitParameters.EnableCalibration) EyeTrackingDataSource.Instance.Calibrator.Reset();
     }
 
     private void HandleMagnifyState()
