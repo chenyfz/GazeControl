@@ -3,6 +3,7 @@ using GazeControl.Screen;
 using GazeControl.Services;
 using GazeControl.SystemHelpers;
 using Serilog;
+using GazeControl.Controller;
 
 namespace GazeControl.Controller;
 
@@ -10,6 +11,23 @@ public abstract class GazeController : IGazeController
 {
     public abstract string ControllerName { get; set; }
     public abstract bool ShowShortcutLog { get; set; }
+
+    // unified semantic event
+    public event EventHandler<ControllerEvent>? EventOccurred;
+
+    protected void Emit(ControllerEventKind kind,
+        ScreenPoint? actionPoint = null,
+        ScreenPoint? gazePoint   = null,
+        double? magnification    = null,
+        ScreenPoint? refPoint    = null,
+        GazePointRecord? sample  = null,
+        object? extra            = null)
+    {
+        var evt = new ControllerEvent(kind, DateTime.UtcNow, actionPoint, gazePoint, magnification, refPoint, sample, extra);
+        EventOccurred?.Invoke(this, evt);
+
+        Log.Information("{@CtrlEvt}", new { Type = "ControllerEvent", Controller = ControllerName, evt });
+    }
 
     public void Start()
     {
@@ -71,16 +89,19 @@ public abstract class GazeController : IGazeController
     protected virtual void OnShortPress()
     {
         if (ShowShortcutLog) Log.Information("[{S}]: Short Pressed", ControllerName);
+        Emit(ControllerEventKind.Click);
     }
 
     protected virtual void OnLongPressDown()
     {
         if (ShowShortcutLog) Log.Information("[{S}]: Long Press Down", ControllerName);
+        Emit(ControllerEventKind.PressBegin);
     }
 
     protected virtual void OnLongPressUp()
     {
         if (ShowShortcutLog) Log.Information("[{S}]: Long Press Up", ControllerName);
+        Emit(ControllerEventKind.PressEnd);
     }
 
     protected virtual void OnLongPressHolding()
@@ -116,5 +137,16 @@ public abstract class GazeController : IGazeController
     protected virtual void Recover()
     {
         if (ShowShortcutLog) Log.Information("[{S}]: Cancel Zoom", ControllerName);
+    }
+
+    protected void EmitMagnify(double factor, ControllerEventKind stage, ScreenPoint? refPt = null)
+    {
+        EyeTrackingDataSource.Instance.TryGetStableGazePoint(out var gp);
+        Emit(stage, gazePoint: gp.Calibrated, magnification: factor, refPoint: refPt);
+    }
+
+    protected void EmitGazeStreaming(ScreenPoint gazePoint, ScreenPoint refPoint, GazePointRecord sample)
+    {
+        Emit(ControllerEventKind.GazeStreaming, gazePoint: gazePoint, refPoint: refPoint, sample: sample);
     }
 }

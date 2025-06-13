@@ -5,6 +5,7 @@ using GazeControl.SystemHelpers;
 using GazeControl.UserControls.Crops;
 using GazeControl.UserControls.Gaze;
 using GazeControl.UserControls.Visuals;
+using GazeControl.Controller;
 
 namespace GazeControl.Controller.ZoomPad;
 
@@ -21,13 +22,13 @@ public class ZoomPadController : GazeController
     private ZoomPadState _state = ZoomPadState.Idle;
     public override string ControllerName { get; set; } = "Zoom Pad Controller";
     public override bool ShowShortcutLog { get; set; } = true;
+    private float BaseMagnifyFactor => App.AppSettings.ZoomPadParameters.ZoomFactor;
 
     protected override void OnEyeTrackingUpdate(ScreenPoint data)
     {
         base.OnEyeTrackingUpdate(data);
 
-        if (!EyeTrackingDataSource.Instance.TryGetStableGazePoint(out var gazePointRecord))
-            return;
+        if (!EyeTrackingDataSource.Instance.TryGetStableGazePoint(out var gazePointRecord)) return;
 
         _data.Update(gazePointRecord);
         switch (_state)
@@ -37,6 +38,9 @@ public class ZoomPadController : GazeController
                 break;
             case ZoomPadState.Magnified:
                 HandleMagnifiedState();
+
+                // streaming gaze during magnify
+                EmitGazeStreaming(_data.Calibrated, _data.CurrentZoomCenterPoint, gazePointRecord);
                 break;
             case ZoomPadState.Idle:
                 break;
@@ -69,10 +73,15 @@ public class ZoomPadController : GazeController
         var movementByLogicalPxPerUpdate = App.AppSettings.ZoomPadParameters.MovementByLogicalPxPerUpdate;
         var moveVector = ScreenPoint.FromLogical(moveDirection.LogicalX * movementByLogicalPxPerUpdate,
             moveDirection.LogicalY * movementByLogicalPxPerUpdate);
-        _data.AdjustZoomCenterPoint(_data.CurrentZoomCenterPoint + moveVector);
-        WindowsMouseHelper.MoveCursor(_data.CurrentZoomCenterPoint);
-        ZoomPadCropEvent.SetShow(true, _data.CurrentZoomCenterPoint, true);
-        CancelMaskEvent.SetShow(true, _data.CurrentZoomCenterPoint);
+        var newCenter = _data.CurrentZoomCenterPoint + moveVector;
+        
+        _data.AdjustZoomCenterPoint(newCenter);
+        WindowsMouseHelper.MoveCursor(newCenter);
+        ZoomPadCropEvent.SetShow(true, newCenter, true);
+        CancelMaskEvent.SetShow(true, newCenter);
+
+        // emit center movement as MagnifyUpdate (factor unchanged)
+        EmitMagnify(BaseMagnifyFactor, ControllerEventKind.MagnifyUpdate, newCenter);
     }
 
     protected override void OnModifiersDown()
@@ -99,6 +108,8 @@ public class ZoomPadController : GazeController
     {
         base.OnLongPressDown();
         _data.SetZoomCenterPoint();
+        _data.SetZoomCenterPoint();
+        EmitMagnify(BaseMagnifyFactor, ControllerEventKind.MagnifyBegin, _data.CurrentZoomCenterPoint);
         GazeVisualizationEvent.ShowGazeVisualization = false;
 
         ZoomPadCropEvent.SetShow(true, _data.CurrentZoomCenterPoint, false);
@@ -111,6 +122,7 @@ public class ZoomPadController : GazeController
         base.OnLongPressUp();
 
         WindowsMouseHelper.Click();
+        EmitMagnify(BaseMagnifyFactor, ControllerEventKind.MagnifyEnd, _data.CurrentZoomCenterPoint);
         ZoomPadCropEvent.Hide();
         CancelMaskEvent.Hide();
 

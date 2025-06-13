@@ -5,6 +5,7 @@ using GazeControl.SystemHelpers;
 using GazeControl.UserControls.Crops;
 using GazeControl.UserControls.Gaze;
 using GazeControl.UserControls.Visuals;
+using GazeControl.Controller;
 
 namespace GazeControl.Controller.ZoomCenter;
 
@@ -21,6 +22,7 @@ public class ZoomCenterController : GazeController
     private readonly ZoomCenterGazeData _data = new(8);
     private int _extraFactor = 1;
     private ZoomCenterState _state = ZoomCenterState.Idle;
+    private float BaseMagnifyFactor => App.AppSettings.ZoomCenterParameters.ZoomFactor;
 
     public override string ControllerName { get; set; } = "Zoom Center Controller";
     public override bool ShowShortcutLog { get; set; } = true;
@@ -35,6 +37,9 @@ public class ZoomCenterController : GazeController
         if (_state is ZoomCenterState.Locking) return;
         if (_state is not ZoomCenterState.Idle) WindowsMouseHelper.MoveCursor(_data.Gaze);
         if (_state is ZoomCenterState.Magnified) HandleMagnifiedState();
+
+        if (_state is ZoomCenterState.Magnified)
+            EmitGazeStreaming(gazePoint.Calibrated, ScreenPoint.ScreenCenter(), gazePoint);
     }
 
     private void HandleMagnifiedState()
@@ -42,10 +47,11 @@ public class ZoomCenterController : GazeController
         var distance = _data.Gaze - ScreenPoint.ScreenCenter();
 
         ZoomState.CancelMode = distance.LogicalLengthSquare() > 600 * 600;
-        if (!ZoomState.CancelMode) return;
-
-        ZoomState.RenderPointDuringZoom = _data.Gaze;
-        WindowsMouseHelper.MoveCursor(_data.Gaze);
+        if (ZoomState.CancelMode)
+        {
+            ZoomState.RenderPointDuringZoom = _data.Gaze;
+            WindowsMouseHelper.MoveCursor(_data.Gaze);
+        }
     }
 
     protected override void OnModifiersDown()
@@ -72,6 +78,7 @@ public class ZoomCenterController : GazeController
     {
         base.OnLongPressDown();
         _data.Snapshot();
+        EmitMagnify(BaseMagnifyFactor, ControllerEventKind.MagnifyBegin, ScreenPoint.ScreenCenter());
         _state = ZoomCenterState.Magnified;
         CancelMaskEvent.SetShow(true, ScreenPoint.ScreenCenter());
         ZoomCenterCropEvent.SetShow(true, _data.GazeSnapshot, _extraFactor, false);
@@ -81,6 +88,7 @@ public class ZoomCenterController : GazeController
     {
         base.OnLongPressHolding();
         _extraFactor *= (int)App.AppSettings.ZoomCenterParameters.ExtraZoomFactorStep;
+        EmitMagnify(BaseMagnifyFactor * _extraFactor, ControllerEventKind.MagnifyUpdate, ScreenPoint.ScreenCenter());
         ZoomCenterCropEvent.SetShow(true, GetGazeLocationAfterMagnified(), _extraFactor, true);
     }
 
@@ -88,6 +96,7 @@ public class ZoomCenterController : GazeController
     {
         base.OnLongPressUp();
         _state = ZoomCenterState.Locking;
+        EmitMagnify(BaseMagnifyFactor * _extraFactor, ControllerEventKind.MagnifyEnd, ScreenPoint.ScreenCenter());
 
         ZoomCenterCropEvent.Hide();
         CancelMaskEvent.Hide();
@@ -114,7 +123,7 @@ public class ZoomCenterController : GazeController
                 App.AppSettings.ZoomCenterParameters.ImageSize / 2))
             return _data.Gaze;
 
-        var offset = (target - centerPoint) / App.AppSettings.ZoomCenterParameters.ZoomFactor / _extraFactor;
+        var offset = (target - centerPoint) / BaseMagnifyFactor / _extraFactor;
         var location = _data.GazeSnapshot + offset;
         return location;
     }

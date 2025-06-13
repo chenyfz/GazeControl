@@ -5,8 +5,8 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
         Title="Application Settings - GazeControl"
-        Width="640"
-        Height="680"
+        Width="860"
+        Height="750"
         MinWidth="420"
         WindowStartupLocation="CenterScreen">
     <Window.Resources>

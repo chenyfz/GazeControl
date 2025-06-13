@@ -4,6 +4,7 @@ using GazeControl.SystemHelpers;
 using GazeControl.UserControls.Gaze;
 using GazeControl.UserControls.Visuals;
 using Serilog;
+using GazeControl.Controller;
 
 namespace GazeControl.Controller.ZoomPursuit;
 
@@ -37,6 +38,8 @@ public class ZoomPursuitController : GazeController
     public override string ControllerName { get; set; } = "Zoom Pursuit Controller";
     public override bool ShowShortcutLog { get; set; } = true;
 
+    private float BaseMagnifyFactor => App.AppSettings.ZoomPursuitParameters.InitialZoomFactor;
+
     protected override void OnEyeTrackingUpdate(ScreenPoint data)
     {
         base.OnEyeTrackingUpdate(data);
@@ -51,6 +54,7 @@ public class ZoomPursuitController : GazeController
                 break;
             case ZoomPursuitState.Magnify:
                 HandleMagnifyState();
+                EmitGazeStreaming(gazePoint.Calibrated, _data.Corrected, gazePoint);
                 break;
             case ZoomPursuitState.Idle:
             default:
@@ -128,6 +132,8 @@ public class ZoomPursuitController : GazeController
             _data.CalibratedSnapshot
         );
 
+        EmitMagnify(targetZoom, ControllerEventKind.MagnifyBegin, _data.CalibratedSnapshot);
+
         CancelMaskEvent.SetShow(true, _data.CalibratedSnapshot, targetZoom);
         State = ZoomPursuitState.Magnify;
     }
@@ -149,6 +155,8 @@ public class ZoomPursuitController : GazeController
             _data.CorrectedSnapshot
         );
 
+        EmitMagnify(targetZoom, ControllerEventKind.MagnifyUpdate, _data.CorrectedSnapshot);
+
         CancelMaskEvent.SetShow(true, _data.CorrectedSnapshot, targetZoom);
     }
 
@@ -161,6 +169,8 @@ public class ZoomPursuitController : GazeController
             EyeTrackingDataSource.Instance.Calibrator.AddCalibrationData(
                 _data.UncalibratedSnapshot,
                 _data.Corrected);
+
+        EmitMagnify(ZoomState.CurrentZoomLevel, ControllerEventKind.MagnifyEnd, _data.Corrected);
     }
 
     protected override void Recover()
