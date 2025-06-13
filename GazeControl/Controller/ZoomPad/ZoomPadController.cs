@@ -5,7 +5,6 @@ using GazeControl.SystemHelpers;
 using GazeControl.UserControls.Crops;
 using GazeControl.UserControls.Gaze;
 using GazeControl.UserControls.Visuals;
-using GazeControl.Controller;
 
 namespace GazeControl.Controller.ZoomPad;
 
@@ -74,7 +73,7 @@ public class ZoomPadController : GazeController
         var moveVector = ScreenPoint.FromLogical(moveDirection.LogicalX * movementByLogicalPxPerUpdate,
             moveDirection.LogicalY * movementByLogicalPxPerUpdate);
         var newCenter = _data.CurrentZoomCenterPoint + moveVector;
-        
+
         _data.AdjustZoomCenterPoint(newCenter);
         WindowsMouseHelper.MoveCursor(newCenter);
         ZoomPadCropEvent.SetShow(true, newCenter, true);
@@ -120,6 +119,12 @@ public class ZoomPadController : GazeController
     protected override void OnLongPressUp()
     {
         base.OnLongPressUp();
+        CommitMagnify();
+    }
+
+    private void CommitMagnify()
+    {
+        if (_state != ZoomPadState.Magnified) return;
 
         WindowsMouseHelper.Click();
         EmitMagnify(BaseMagnifyFactor, ControllerEventKind.MagnifyEnd, _data.CurrentZoomCenterPoint);
@@ -133,5 +138,10 @@ public class ZoomPadController : GazeController
             EyeTrackingDataSource.Instance.Calibrator.AddCalibrationData(
                 _data.OriginalZoomCenterPoint,
                 _data.CurrentZoomCenterPoint);
+    }
+
+    public override void ForceCommit()
+    {
+        CommitMagnify();
     }
 }

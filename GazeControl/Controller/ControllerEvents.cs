@@ -15,14 +15,13 @@ public enum ControllerEventKind
     Move
 }
 
-public record ControllerEvent
-(
+public record ControllerEvent(
     ControllerEventKind Kind,
-    DateTime            Timestamp,
-    ScreenPoint?        ActionPoint   = null,
-    ScreenPoint?        GazePoint     = null,
-    double?             Magnification = null,
-    ScreenPoint?        RefPoint      = null,
-    GazePointRecord?    GazeSample    = null,
-    object?             Extra         = null
-); 
+    DateTime Timestamp,
+    ScreenPoint? ActionPoint = null,
+    ScreenPoint? GazePoint = null,
+    double? Magnification = null,
+    ScreenPoint? RefPoint = null,
+    GazePointRecord? GazeSample = null,
+    object? Extra = null
+);

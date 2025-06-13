@@ -13,14 +13,13 @@ public class DeviceManager : IDisposable
 {
     private static readonly Lazy<DeviceManager> LazyInstance = new(() => new DeviceManager());
 
-    private IGazeController? _gazeController;
-
     private DeviceManager()
     {
     }
 
     public static DeviceManager Instance => LazyInstance.Value;
     public IEyeTrackingProvider? EyeTrackingProvider { get; private set; }
+    public IGazeController? CurrentController { get; private set; }
 
     public void Dispose()
     {
@@ -55,17 +54,17 @@ public class DeviceManager : IDisposable
     {
         try
         {
-            _gazeController?.Stop();
+            CurrentController?.Stop();
 
             var controllerType = App.AppSettings.Controller;
-            _gazeController = controllerType switch
+            CurrentController = controllerType switch
             {
                 "Zoom Pursuit" => new ZoomPursuitController(),
                 "Zoom Center" => new ZoomCenterController(),
                 "Zoom Pad" => new ZoomPadController(),
                 _ => new ZoomPursuitController()
             };
-            _gazeController.Start();
+            CurrentController.Start();
             Log.Information("Controller initialized: {ControllerType}", controllerType);
             return true;
         }
@@ -115,7 +114,7 @@ public class DeviceManager : IDisposable
 
     public void StopDevices()
     {
-        _gazeController?.Stop();
+        CurrentController?.Stop();
         EyeTrackingProvider?.Stop();
         Log.Information("Devices stopped.");
     }

@@ -22,8 +22,8 @@ public partial class AccuracyAssessmentWindow : Window
 
         ExperimentLoggingManager.BeginGazeLogging();
 
-        const int xCount = 2;
-        const int yCount = 2;
+        const int xCount = 6;
+        const int yCount = 5;
         const float marginXPercentage = 0.1f;
         const float marginYPercentage = 0.1f;
         const float xStep = (1 - 2 * marginXPercentage) / (xCount - 1);

@@ -5,7 +5,6 @@ using GazeControl.SystemHelpers;
 using GazeControl.UserControls.Crops;
 using GazeControl.UserControls.Gaze;
 using GazeControl.UserControls.Visuals;
-using GazeControl.Controller;
 
 namespace GazeControl.Controller.ZoomCenter;
 
@@ -95,6 +94,13 @@ public class ZoomCenterController : GazeController
     protected override void OnLongPressUp()
     {
         base.OnLongPressUp();
+        CommitMagnify();
+    }
+
+    private void CommitMagnify()
+    {
+        if (_state != ZoomCenterState.Magnified) return;
+
         _state = ZoomCenterState.Locking;
         EmitMagnify(BaseMagnifyFactor * _extraFactor, ControllerEventKind.MagnifyEnd, ScreenPoint.ScreenCenter());
 
@@ -134,5 +140,10 @@ public class ZoomCenterController : GazeController
         var dy = y - centerY;
         var distanceSquared = dx * dx + dy * dy;
         return distanceSquared <= radius * radius;
+    }
+
+    public override void ForceCommit()
+    {
+        CommitMagnify();
     }
 }

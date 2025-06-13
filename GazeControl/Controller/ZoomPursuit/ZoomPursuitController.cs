@@ -4,7 +4,6 @@ using GazeControl.SystemHelpers;
 using GazeControl.UserControls.Gaze;
 using GazeControl.UserControls.Visuals;
 using Serilog;
-using GazeControl.Controller;
 
 namespace GazeControl.Controller.ZoomPursuit;
 
@@ -185,6 +184,17 @@ public class ZoomPursuitController : GazeController
         ZoomState.ZoomOffset = ScreenPoint.Zero();
         ZoomState.CancelMode = false;
         CancelMaskEvent.Hide();
+    }
+
+    public override void ForceCommit()
+    {
+        if (State == ZoomPursuitState.Magnify)
+        {
+            EmitMagnify(ZoomState.CurrentZoomLevel, ControllerEventKind.MagnifyEnd, _data.Corrected);
+            ZoomConfirm();
+            CancelMaskEvent.Hide();
+            State = ZoomPursuitState.Idle;
+        }
     }
 
     #region shortcut control

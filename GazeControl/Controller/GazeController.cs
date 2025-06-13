@@ -3,7 +3,6 @@ using GazeControl.Screen;
 using GazeControl.Services;
 using GazeControl.SystemHelpers;
 using Serilog;
-using GazeControl.Controller;
 
 namespace GazeControl.Controller;
 
@@ -14,20 +13,6 @@ public abstract class GazeController : IGazeController
 
     // unified semantic event
     public event EventHandler<ControllerEvent>? EventOccurred;
-
-    protected void Emit(ControllerEventKind kind,
-        ScreenPoint? actionPoint = null,
-        ScreenPoint? gazePoint   = null,
-        double? magnification    = null,
-        ScreenPoint? refPoint    = null,
-        GazePointRecord? sample  = null,
-        object? extra            = null)
-    {
-        var evt = new ControllerEvent(kind, DateTime.UtcNow, actionPoint, gazePoint, magnification, refPoint, sample, extra);
-        EventOccurred?.Invoke(this, evt);
-
-        Log.Information("{@CtrlEvt}", new { Type = "ControllerEvent", Controller = ControllerName, evt });
-    }
 
     public void Start()
     {
@@ -60,6 +45,28 @@ public abstract class GazeController : IGazeController
         KeyboardShortcutManager.Stop();
 
         OnStop();
+    }
+
+    // default: simulate click
+    public virtual void ForceCommit()
+    {
+        WindowsMouseHelper.Click();
+        Emit(ControllerEventKind.PressEnd);
+    }
+
+    protected void Emit(ControllerEventKind kind,
+        ScreenPoint? actionPoint = null,
+        ScreenPoint? gazePoint = null,
+        double? magnification = null,
+        ScreenPoint? refPoint = null,
+        GazePointRecord? sample = null,
+        object? extra = null)
+    {
+        var evt = new ControllerEvent(kind, DateTime.UtcNow, actionPoint, gazePoint, magnification, refPoint, sample,
+            extra);
+        EventOccurred?.Invoke(this, evt);
+
+        Log.Information("{@CtrlEvt}", new { Type = "ControllerEvent", Controller = ControllerName, evt });
     }
 
     protected virtual void OnStart()

@@ -62,11 +62,6 @@ public partial class MainWindow : Window
             _experimentProgress = new ExperimentProgress(_experimentConditions);
             _currentState = ExperimentState.AccuracyAssessment;
             UpdateUi();
-
-            var pointingWindow =
-                new PrecisePointingTaskWindow(_experimentConditions[_currentMethodIndex], _experimentProgress!);
-            pointingWindow.Closed += OnTaskWindowClosed;
-            pointingWindow.Show();
         }
         catch (Exception ex)
         {

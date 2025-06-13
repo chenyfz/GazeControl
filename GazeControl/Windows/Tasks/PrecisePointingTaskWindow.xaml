@@ -10,7 +10,8 @@
         Top="0" Left="0"
         Width="{Binding Source={x:Static sys:SystemParameters.PrimaryScreenWidth}}"
         Height="{Binding Source={x:Static sys:SystemParameters.PrimaryScreenHeight}}">
-    <Grid Background="#FF222222">
+    <Grid x:Name="RootGrid" Background="#FF222222">
+        <Border x:Name="CountdownBorder" BorderThickness="5" BorderBrush="Transparent" />
         <Canvas x:Name="PointsCanvas" Background="Transparent" />
 
         <Button x:Name="CloseButton"
