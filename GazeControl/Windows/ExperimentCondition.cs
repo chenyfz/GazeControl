@@ -7,26 +7,51 @@ public enum ControllerEnum
     ZoomPursuit
 }
 
-public class ExperimentCondition(ControllerEnum controllerName, string sizeOrder)
+public class ExperimentCondition(ControllerEnum controllerName)
 {
     public ControllerEnum ControllerName = controllerName;
-    public string SizeOrder = sizeOrder;
+
+    // Progress flags
+    public bool TrialCompleted { get; private set; }
+    public bool Task1Completed { get; private set; }
+    public bool Task2Completed { get; private set; }
+    public bool QuestionnaireCompleted { get; private set; }
+
+    // Markers
+    public void MarkTrialCompleted()
+    {
+        TrialCompleted = true;
+    }
+
+    public void MarkTask1Completed()
+    {
+        Task1Completed = true;
+    }
+
+    public void MarkTask2Completed()
+    {
+        Task2Completed = true;
+    }
+
+    public void MarkQuestionnaireCompleted()
+    {
+        QuestionnaireCompleted = true;
+    }
 
     public static List<ExperimentCondition> GenerateExperimentConditionFromString(string value)
     {
         if (value.Length < 3)
             throw new ArgumentException("Input string must have at least 3 characters.");
 
-        var sizeOrder = value.Length > 3 ? value[3..] : "";
         var list = new List<ExperimentCondition>(3);
 
         for (var i = 0; i < 3; i++)
         {
             var condition = value[i] switch
             {
-                'A' => new ExperimentCondition(ControllerEnum.ZoomCenter, sizeOrder),
-                'B' => new ExperimentCondition(ControllerEnum.ZoomPad, sizeOrder),
-                'C' => new ExperimentCondition(ControllerEnum.ZoomPursuit, sizeOrder),
+                'A' => new ExperimentCondition(ControllerEnum.ZoomCenter),
+                'B' => new ExperimentCondition(ControllerEnum.ZoomPad),
+                'C' => new ExperimentCondition(ControllerEnum.ZoomPursuit),
                 _ => throw new ArgumentException($"Invalid character '{value[i]}' at position {i}")
             };
 

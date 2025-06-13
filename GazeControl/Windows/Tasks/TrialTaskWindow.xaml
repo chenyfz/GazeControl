@@ -24,5 +24,13 @@
                 Background="#FF555555"
                 BorderBrush="#FF777777"
                 Click="OnCloseButtonClick" />
+
+        <!-- Mock completion button for testing -->
+        <Button Content="Mock Complete"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Bottom"
+                Margin="0,0,0,20"
+                Padding="8 4"
+                Click="OnCloseButtonClick" />
     </Grid>
 </Window>

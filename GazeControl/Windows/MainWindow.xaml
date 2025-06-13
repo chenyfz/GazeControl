@@ -31,7 +31,7 @@
 
         <Grid Grid.Row="1">
             <!-- State 1: Participant information and Condition Input -->
-            <StackPanel x:Name="ConditionInputPanel" Visibility="Visible">
+            <StackPanel x:Name="ConditionInputPanel" Visibility="Collapsed">
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                     <TextBlock Text="Participant ID: " VerticalAlignment="Center" Margin="0,0,10,0" />
                     <TextBox x:Name="ParticipantIdTextBox" Width="100" FontSize="14" VerticalContentAlignment="Center" />
@@ -72,20 +72,39 @@
             </StackPanel>
 
             <!-- State 3: Method Execution -->
-            <StackPanel x:Name="MethodExecutionPanel" Visibility="Collapsed" VerticalAlignment="Top">
+            <StackPanel x:Name="MethodExecutionPanel" Visibility="Visible" VerticalAlignment="Top">
                 <TextBlock x:Name="MethodTitleText"
                            Text="Step 2: Method A"
                            FontWeight="Bold" />
 
                 <!-- Task Buttons -->
-                <StackPanel Orientation="Horizontal" Margin="0,12,0, 32">
-                    <Button x:Name="TrialButton" Content="Trial" Padding="12 4" Margin="0 8 8 8" Click="OnTrialTask" />
-                    <TextBlock Text="→" FontSize="14" VerticalAlignment="Center" />
-                    <Button x:Name="PointingTaskButton" Content="Pointing Task" Padding="12 4" Margin="8"
-                            Click="OnPointingTask" />
-                    <TextBlock Text="→" FontSize="14" VerticalAlignment="Center" />
-                    <Button x:Name="FormFillingTaskButton" Content="Form Filling Task" Padding="12 4" Margin="8"
-                            Click="OnFormFillingTask" />
+                <StackPanel Orientation="Vertical" Margin="0,12,0, 32">
+                    <!-- Buttons Row -->
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="TrialButton" Content="Trial" Padding="12 4" Margin="0 8 8 8"
+                                Click="OnStartTrialTask" />
+                        <TextBlock Text="→" FontSize="14" VerticalAlignment="Center" />
+                        <Button x:Name="PrecisePointingTaskButton" Content="Task 1" Padding="12 4" Margin="8"
+                                Click="OnStartPrecisePointingTask" />
+                        <TextBlock Text="→" FontSize="14" VerticalAlignment="Center" />
+                        <Button x:Name="FastPointingTaskButton" Content="Task 2" Padding="12 4" Margin="8"
+                                Click="OnStartFastPointingTask" />
+                        <TextBlock Text="→" FontSize="14" VerticalAlignment="Center" />
+                        <Button x:Name="QuestionnaireButton" Content="Questionnaire" Padding="12 4" Margin="8"
+                                Click="OnQuestionnaireDone" />
+                    </StackPanel>
+
+                    <!-- Status Row -->
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                        <TextBlock x:Name="TrialStatusText" Text="" FontSize="12" Width="60" TextAlignment="Center" />
+                        <TextBlock Text="" Width="20" />
+                        <TextBlock x:Name="Task1StatusText" Text="" FontSize="12" Width="60" TextAlignment="Center" />
+                        <TextBlock Text="" Width="20" />
+                        <TextBlock x:Name="Task2StatusText" Text="" FontSize="12" Width="60" TextAlignment="Center" />
+                        <TextBlock Text="" Width="20" />
+                        <TextBlock x:Name="QuestionnaireStatusText" Text="" FontSize="12" Width="80"
+                                   TextAlignment="Center" />
+                    </StackPanel>
                 </StackPanel>
 
                 <!-- Navigation Buttons -->

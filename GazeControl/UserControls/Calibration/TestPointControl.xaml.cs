@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using GazeControl.EyeTrackingProvider;
 using GazeControl.Screen;
 
@@ -30,6 +31,8 @@ public partial class TestPointControl : UserControl
     private const double FixationThresholdDeg = 5;
     private const int FixationTimeThresholdMs = 500;
     private const int CompletionTimeThresholdMs = 1000;
+
+    private static readonly Duration AnimationDuration = new(TimeSpan.FromMilliseconds(250));
     private readonly List<GazePointRecord> _collectedData = [];
 
     private TestPointState _currentStateField;
@@ -44,7 +47,7 @@ public partial class TestPointControl : UserControl
         Position = position;
         Canvas.SetLeft(this, Position.LogicalX - Width / 2);
         Canvas.SetTop(this, Position.LogicalY - Height / 2);
-        VisualHost.CornerRadius = new CornerRadius(100);
+        // Ellipse 无 CornerRadius，保留初始外观即可
 
         CurrentState = TestPointState.Hidden;
         UpdateVisualState();
@@ -173,24 +176,49 @@ public partial class TestPointControl : UserControl
         }
     }
 
+    private void AnimateVisual(double targetSize, Color targetColor)
+    {
+        SolidColorBrush scb;
+        if (VisualHost.Fill is SolidColorBrush existing && !existing.IsFrozen)
+        {
+            scb = existing;
+        }
+        else
+        {
+            scb = new SolidColorBrush(targetColor);
+            VisualHost.Fill = scb;
+        }
+
+        var widthAnim = new DoubleAnimation(targetSize, AnimationDuration)
+        {
+            EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
+        };
+        var heightAnim = new DoubleAnimation(targetSize, AnimationDuration)
+        {
+            EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
+        };
+        var colorAnim = new ColorAnimation(targetColor, AnimationDuration)
+        {
+            EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
+        };
+
+        VisualHost.BeginAnimation(WidthProperty, widthAnim);
+        VisualHost.BeginAnimation(HeightProperty, heightAnim);
+        scb.BeginAnimation(SolidColorBrush.ColorProperty, colorAnim);
+    }
+
     private void ShowAsIdle()
     {
-        VisualHost.Background = Brushes.Gray;
-        VisualHost.Width = 16;
-        VisualHost.Height = 16;
+        AnimateVisual(32, Colors.Gray);
     }
 
     private void ShowAsActivated()
     {
-        VisualHost.Background = Brushes.LightBlue;
-        VisualHost.Width = 10;
-        VisualHost.Height = 10;
+        AnimateVisual(12, Colors.LightBlue);
     }
 
     private void ShowAsFixating()
     {
-        VisualHost.Background = Brushes.Orange;
-        VisualHost.Width = 10;
-        VisualHost.Height = 10;
+        AnimateVisual(12, Colors.Orange);
     }
 }

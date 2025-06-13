@@ -17,11 +17,11 @@ internal class IMotionsEvent
 
 public class IMotionsProvider : IEyeTrackingProvider, IDisposable
 {
+    private readonly SynchronizationContext? _synchronizationContext;
     private IMotionsEvent? _bufferedEvent;
     private CancellationTokenSource? _cancellationTokenSource;
     private bool _disposed;
     private bool _isRunning;
-    private readonly SynchronizationContext? _synchronizationContext;
 
     public IMotionsProvider()
     {

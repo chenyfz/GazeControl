@@ -52,7 +52,6 @@ public partial class ZoomCenterCrop : IDisposable
             {
                 GazeVisualizationEvent.ShowGazeVisualization = false;
 
-
                 if (!useBufferFrame)
                 {
                     await Task.Delay(64);

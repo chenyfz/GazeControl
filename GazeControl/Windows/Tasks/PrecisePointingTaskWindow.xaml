@@ -1,4 +1,4 @@
-﻿<Window x:Class="GazeControl.Windows.Tasks.PointingTaskWindow"
+﻿<Window x:Class="GazeControl.Windows.Tasks.PrecisePointingTaskWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -11,7 +11,7 @@
         Width="{Binding Source={x:Static sys:SystemParameters.PrimaryScreenWidth}}"
         Height="{Binding Source={x:Static sys:SystemParameters.PrimaryScreenHeight}}">
     <Grid Background="#FF222222">
-        <Canvas x:Name="PointsCanvas" />
+        <Canvas x:Name="PointsCanvas" Background="Transparent" />
 
         <Button x:Name="CloseButton"
                 Content="✕"
@@ -23,6 +23,14 @@
                 Foreground="White"
                 Background="#FF555555"
                 BorderBrush="#FF777777"
+                Click="OnCloseButtonClick" />
+
+        <!-- Mock completion button for testing -->
+        <Button Content="Mock Complete"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Bottom"
+                Margin="0,0,0,20"
+                Padding="8 4"
                 Click="OnCloseButtonClick" />
     </Grid>
 </Window>

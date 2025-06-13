@@ -6,10 +6,16 @@
              mc:Ignorable="d"
              d:DesignHeight="50" d:DesignWidth="50" Width="50" Height="50">
     <Grid>
-        <Border x:Name="VisualHost"
-                Width="10"
-                Height="10"
-                Background="Gray"
-                CornerRadius="5" />
+        <Ellipse x:Name="VisualHost"
+                 Width="10"
+                 Height="10"
+                 Fill="Gray" />
+
+        <!-- fixation dot -->
+        <Ellipse x:Name="FixationDot"
+                 Width="4" Height="4"
+                 Fill="black"
+                 HorizontalAlignment="Center"
+                 VerticalAlignment="Center" />
     </Grid>
 </UserControl>

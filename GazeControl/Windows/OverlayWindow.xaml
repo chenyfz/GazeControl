@@ -19,11 +19,11 @@
         Cursor="None"
         SnapsToDevicePixels="True">
     <Grid>
-        <gaze:GazeVisualization x:Name="GazeVisualizationControl" />
         <visualization:CalibrationVisualization x:Name="CalibrationVisualizationControl" />
         <visualization:ArtificialDriftVisualization x:Name="ArtificialDriftVisualizationControl" />
         <crops:ZoomCenterCrop x:Name="ZoomCenterCropControl" />
         <crops:ZoomPadCrop x:Name="ZoomPadCropControl" />
         <visuals:CancelMask x:Name="RadialMaskControl" />
+        <gaze:GazeVisualization x:Name="GazeVisualizationControl" />
     </Grid>
 </Window>

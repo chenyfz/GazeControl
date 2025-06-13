@@ -19,6 +19,7 @@ public partial class MainWindow : Window
     // Experiment state management
     private ExperimentState _currentState = ExperimentState.ConditionInput;
     private List<ExperimentCondition> _experimentConditions = [];
+    private ExperimentProgress? _experimentProgress;
 
     private AppSettingWindow? _settingWindow;
 
@@ -58,8 +59,14 @@ public partial class MainWindow : Window
         {
             var condition = ConditionTextBox.Text.Trim();
             _experimentConditions = ExperimentCondition.GenerateExperimentConditionFromString(condition);
+            _experimentProgress = new ExperimentProgress(_experimentConditions);
             _currentState = ExperimentState.AccuracyAssessment;
             UpdateUi();
+
+            var pointingWindow =
+                new PrecisePointingTaskWindow(_experimentConditions[_currentMethodIndex], _experimentProgress!);
+            pointingWindow.Closed += OnTaskWindowClosed;
+            pointingWindow.Show();
         }
         catch (Exception ex)
         {
@@ -67,9 +74,6 @@ public partial class MainWindow : Window
                 $"{ex.Message}\n",
                 "Input Error", MessageBoxButton.OK, MessageBoxImage.Error);
         }
-
-        var pointTest = new PointingTaskWindow(ExperimentCondition.GenerateExperimentConditionFromString("ABC12")[0]);
-        pointTest.Show();
     }
 
     private void UpdateUi()
@@ -100,17 +104,32 @@ public partial class MainWindow : Window
     private void UpdateMethodExecutionUi()
     {
         if (_experimentConditions.Count == 0) throw new Exception("No experiment conditions found.");
-        var currentMethod = _experimentConditions[_currentMethodIndex];
+        var currentCondition = _experimentConditions[_currentMethodIndex];
         MethodTitleText.Text = $"Method ({_currentMethodIndex + 1}/3): ";
 
+        // Update button enabled state – only allow next unfinished step
+        TrialButton.IsEnabled = !currentCondition.TrialCompleted;
+        PrecisePointingTaskButton.IsEnabled = currentCondition.TrialCompleted && !currentCondition.Task1Completed;
+        FastPointingTaskButton.IsEnabled = currentCondition.Task1Completed && !currentCondition.Task2Completed;
+        QuestionnaireButton.IsEnabled = currentCondition.Task2Completed && !currentCondition.QuestionnaireCompleted;
+
+        // Update completion markers
+        TrialStatusText.Text = currentCondition.TrialCompleted ? "✅" : string.Empty;
+        Task1StatusText.Text = currentCondition.Task1Completed ? "✅" : string.Empty;
+        Task2StatusText.Text = currentCondition.Task2Completed ? "✅" : string.Empty;
+        QuestionnaireStatusText.Text = currentCondition.QuestionnaireCompleted ? "✅" : string.Empty;
+
+        // Navigation buttons visibility
         if (_currentMethodIndex >= 2)
         {
             NextMethodButton.Visibility = Visibility.Collapsed;
-            FinishButton.Visibility = Visibility.Visible;
+            FinishButton.Visibility =
+                currentCondition.QuestionnaireCompleted ? Visibility.Visible : Visibility.Collapsed;
         }
         else
         {
-            NextMethodButton.Visibility = Visibility.Visible;
+            NextMethodButton.Visibility =
+                currentCondition.QuestionnaireCompleted ? Visibility.Visible : Visibility.Collapsed;
             FinishButton.Visibility = Visibility.Collapsed;
         }
     }
@@ -138,28 +157,32 @@ public partial class MainWindow : Window
         UpdateUi();
     }
 
-    private void OnTrialTask(object sender, RoutedEventArgs e)
+    private void OnStartTrialTask(object sender, RoutedEventArgs e)
     {
         Log.Information("Trial task started for method {MethodIndex} ({Method})",
             _currentMethodIndex + 1, _experimentConditions[_currentMethodIndex].ControllerName);
-        var trialWindow = new TrialTaskWindow(_experimentConditions[_currentMethodIndex]);
+        var trialWindow = new TrialTaskWindow(_experimentConditions[_currentMethodIndex], _experimentProgress!);
+        trialWindow.Closed += OnTaskWindowClosed;
         trialWindow.Show();
     }
 
-    private void OnPointingTask(object sender, RoutedEventArgs e)
+    private void OnStartPrecisePointingTask(object sender, RoutedEventArgs e)
     {
-        Log.Information("Pointing task started for method {MethodIndex} ({Method})",
+        Log.Information("Precise pointing task started for method {MethodIndex} ({Method})",
             _currentMethodIndex + 1, _experimentConditions[_currentMethodIndex].ControllerName);
-        var pointingWindow = new PointingTaskWindow(_experimentConditions[_currentMethodIndex]);
+        var pointingWindow =
+            new PrecisePointingTaskWindow(_experimentConditions[_currentMethodIndex], _experimentProgress!);
+        pointingWindow.Closed += OnTaskWindowClosed;
         pointingWindow.Show();
     }
 
-    private void OnFormFillingTask(object sender, RoutedEventArgs e)
+    private void OnStartFastPointingTask(object sender, RoutedEventArgs e)
     {
-        Log.Information("Form filling task started for method {MethodIndex} ({Method})",
+        Log.Information("Fast Pointing task started for method {MethodIndex} ({Method})",
             _currentMethodIndex + 1, _experimentConditions[_currentMethodIndex].ControllerName);
-        var formFillingWindow = new FormFillingTaskWindow(_experimentConditions[_currentMethodIndex]);
-        formFillingWindow.Show();
+        var fastWindow = new FastPointingTaskWindow(_experimentConditions[_currentMethodIndex], _experimentProgress!);
+        fastWindow.Closed += OnTaskWindowClosed;
+        fastWindow.Show();
     }
 
     private void OnNextMethod(object sender, RoutedEventArgs e)
@@ -199,5 +222,19 @@ public partial class MainWindow : Window
         if (App.AppSettings.EyeTracker.EnableArtificialDrift == EnableDriftCheckBox.IsChecked) return;
         App.AppSettings.EyeTracker.EnableArtificialDrift = EnableDriftCheckBox.IsChecked ?? false;
         App.NotifySettingsUpdated();
+    }
+
+    // Event handler for questionnaire done
+    private void OnQuestionnaireDone(object sender, RoutedEventArgs e)
+    {
+        var currentCondition = _experimentConditions[_currentMethodIndex];
+        currentCondition.MarkQuestionnaireCompleted();
+        UpdateMethodExecutionUi();
+    }
+
+    private void OnTaskWindowClosed(object? sender, EventArgs e)
+    {
+        // Update status based on what was completed in the condition
+        UpdateMethodExecutionUi();
     }
 }

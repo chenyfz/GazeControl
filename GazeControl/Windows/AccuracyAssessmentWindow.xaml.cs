@@ -1,7 +1,9 @@
 ﻿using System.Windows;
 using System.Windows.Media;
+using GazeControl.Logging;
 using GazeControl.Screen;
 using GazeControl.UserControls.Calibration;
+using Serilog;
 
 namespace GazeControl.Windows;
 
@@ -17,6 +19,8 @@ public partial class AccuracyAssessmentWindow : Window
     {
         InitializeComponent();
         Focus();
+
+        ExperimentLoggingManager.BeginGazeLogging();
 
         const int xCount = 2;
         const int yCount = 2;
@@ -69,6 +73,7 @@ public partial class AccuracyAssessmentWindow : Window
     private void OnPointDataCollectionCompleted(object? sender, DataCollectionCompletedEventArgs e)
     {
         _collectedResults.Add(e);
+        LogPointData(e);
         _completedPointsCount++;
 
         if (_completedPointsCount < _activeTestControls.Count) return;
@@ -83,10 +88,45 @@ public partial class AccuracyAssessmentWindow : Window
         }
     }
 
+    private void LogPointData(DataCollectionCompletedEventArgs result)
+    {
+        var pointLogObj = new
+        {
+            Type = "AccuracyPoint",
+            Target = result.TargetPosition,
+            SampleCount = result.CollectedData.Count,
+            Samples = result.CollectedData
+        };
+
+        Log.Information("{@PointData}", pointLogObj);
+    }
+
     private void ProcessResults()
     {
         CleanupCurrentBatchControls();
+        SaveResultsToLog();
         DisplayCollectedData();
+
+        MessageBox.Show("Accuracy assessment completed!", "Completed", MessageBoxButton.OK,
+            MessageBoxImage.Information);
+
+        Close();
+    }
+
+    private void SaveResultsToLog()
+    {
+        var summary = new
+        {
+            Type = "AccuracyAssessmentSummary",
+            TotalPoints = _collectedResults.Count,
+            Points = _collectedResults.Select(r => new
+            {
+                Target = r.TargetPosition,
+                Samples = r.CollectedData
+            })
+        };
+
+        Log.Information("{@Assessment}", summary);
     }
 
     private void DisplayCollectedData()
@@ -124,6 +164,7 @@ public partial class AccuracyAssessmentWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         CleanupCurrentBatchControls();
+        ExperimentLoggingManager.EndGazeLogging();
         base.OnClosed(e);
     }
 
@@ -141,6 +182,11 @@ public partial class AccuracyAssessmentWindow : Window
 
     private void OnCloseButtonClick(object sender, RoutedEventArgs e)
     {
+        var confirm = MessageBox.Show("Please do not exit unless the researcher confirms", "Exit",
+            MessageBoxButton.YesNo, MessageBoxImage.Question);
+        if (confirm != MessageBoxResult.Yes) return;
+
+        SaveResultsToLog();
         Close();
     }
 }
