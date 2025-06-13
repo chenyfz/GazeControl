@@ -58,6 +58,7 @@ public partial class AccuracyAssessmentWindow : Window
         foreach (var pointControl in currentBatchScreenPoints.Select(CreateTestPoint))
         {
             pointControl.DataCollectionCompleted += OnPointDataCollectionCompleted;
+            pointControl.Activated += OnPointActivated;
             pointControl.StartTracking();
             _activeTestControls.Add(pointControl);
         }
@@ -85,6 +86,21 @@ public partial class AccuracyAssessmentWindow : Window
         else
         {
             ProcessResults();
+        }
+    }
+
+    private void OnPointActivated(object? sender, EventArgs e)
+    {
+        if (sender is not TestPointControl activated) return;
+
+        foreach (var point in _activeTestControls)
+        {
+            if (point == activated) continue;
+
+            if (point.CurrentState is TestPointState.Activated or TestPointState.Fixation)
+            {
+                point.ResetToIdle();
+            }
         }
     }
 
@@ -173,6 +189,7 @@ public partial class AccuracyAssessmentWindow : Window
         foreach (var point in _activeTestControls)
         {
             point.DataCollectionCompleted -= OnPointDataCollectionCompleted;
+            point.Activated -= OnPointActivated;
             point.StopTracking();
             TestPointsCanvas.Children.Remove(point);
         }

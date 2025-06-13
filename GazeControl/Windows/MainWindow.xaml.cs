@@ -1,6 +1,7 @@
 using System.Windows;
 using GazeControl.Windows.Tasks;
 using Serilog;
+using GazeControl.Controller;
 
 namespace GazeControl.Windows;
 
@@ -149,11 +150,14 @@ public partial class MainWindow : Window
         _currentState = ExperimentState.MethodExecution;
         _currentMethodIndex = 0;
         Log.Information("Starting method execution phase");
+        ApplyControllerForCurrentCondition();
+        DeviceManager.Instance.ResetEyeTrackerCalibration();
         UpdateUi();
     }
 
     private void OnStartTrialTask(object sender, RoutedEventArgs e)
     {
+        ApplyControllerForCurrentCondition();
         Log.Information("Trial task started for method {MethodIndex} ({Method})",
             _currentMethodIndex + 1, _experimentConditions[_currentMethodIndex].ControllerName);
         var trialWindow = new TrialTaskWindow(_experimentConditions[_currentMethodIndex], _experimentProgress!);
@@ -163,6 +167,8 @@ public partial class MainWindow : Window
 
     private void OnStartPrecisePointingTask(object sender, RoutedEventArgs e)
     {
+        ApplyControllerForCurrentCondition();
+        ResetCalibrationAndSetCalibrationFlag(false);
         Log.Information("Precise pointing task started for method {MethodIndex} ({Method})",
             _currentMethodIndex + 1, _experimentConditions[_currentMethodIndex].ControllerName);
         var pointingWindow =
@@ -173,6 +179,8 @@ public partial class MainWindow : Window
 
     private void OnStartFastPointingTask(object sender, RoutedEventArgs e)
     {
+        ApplyControllerForCurrentCondition();
+        ResetCalibrationAndSetCalibrationFlag(true);
         Log.Information("Fast Pointing task started for method {MethodIndex} ({Method})",
             _currentMethodIndex + 1, _experimentConditions[_currentMethodIndex].ControllerName);
         var fastWindow = new FastPointingTaskWindow(_experimentConditions[_currentMethodIndex], _experimentProgress!);
@@ -188,6 +196,8 @@ public partial class MainWindow : Window
         Log.Information("Completed method {MethodIndex} ({Method}), moving to next method",
             _currentMethodIndex + 1, currentMethod);
         _currentMethodIndex++;
+        ApplyControllerForCurrentCondition();
+        DeviceManager.Instance.ResetEyeTrackerCalibration();
         UpdateMethodExecutionUi();
     }
 
@@ -231,5 +241,39 @@ public partial class MainWindow : Window
     {
         // Update status based on what was completed in the condition
         UpdateMethodExecutionUi();
+    }
+
+    // Helper to set the controller according to current condition
+    private void ApplyControllerForCurrentCondition()
+    {
+        if (_experimentConditions.Count == 0) return;
+        var controllerEnum = _experimentConditions[_currentMethodIndex].ControllerName;
+        var controllerNameStr = controllerEnum switch
+        {
+            ControllerEnum.ZoomCenter   => "Zoom Center",
+            ControllerEnum.ZoomPad     => "Zoom Pad",
+            ControllerEnum.ZoomPursuit => "Zoom Pursuit",
+            _                           => "Zoom Pursuit"
+        };
+
+        if (App.AppSettings.Controller != controllerNameStr)
+        {
+            App.AppSettings.Controller = controllerNameStr;
+            DeviceManager.Instance.InitializeController();
+            App.NotifySettingsUpdated();
+            Log.Information("Switched controller to {Controller}", controllerNameStr);
+        }
+    }
+
+    private void ResetCalibrationAndSetCalibrationFlag(bool enable)
+    {
+        DeviceManager.Instance.ResetEyeTrackerCalibration();
+
+        if (App.AppSettings.ZoomPursuitParameters.EnableCalibration != enable)
+        {
+            App.AppSettings.ZoomPursuitParameters.EnableCalibration = enable;
+            App.NotifySettingsUpdated();
+            Log.Information("Calibration flag set to {Flag}", enable);
+        }
     }
 }

@@ -61,12 +61,19 @@ public partial class TestPointControl : UserControl
         set
         {
             if (_currentStateField == value) return;
+            var old = _currentStateField;
             _currentStateField = value;
+
+            if (value == TestPointState.Activated && old != TestPointState.Activated)
+            {
+                Activated?.Invoke(this, EventArgs.Empty);
+            }
             UpdateVisualState();
         }
     }
 
     public event EventHandler<DataCollectionCompletedEventArgs>? DataCollectionCompleted;
+    public event EventHandler? Activated;
 
     public void StartTracking()
     {
@@ -220,5 +227,11 @@ public partial class TestPointControl : UserControl
     private void ShowAsFixating()
     {
         AnimateVisual(12, Colors.Orange);
+    }
+
+    public void ResetToIdle()
+    {
+        _inFixation = false;
+        CurrentState = TestPointState.Idle;
     }
 }

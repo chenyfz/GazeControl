@@ -3,9 +3,9 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Animation;
 using System.Windows.Shapes;
-using System.Windows.Threading;
+using System.Collections.Generic;
+using System.Linq;
 using GazeControl.Screen;
 
 namespace GazeControl.Windows.Tasks;
@@ -15,23 +15,10 @@ public partial class FastPointingTaskWindow : Window
     private const double LineThickness = 1;
     private const double HitRadiusPx = 60;
 
-    private static readonly string[] Emojis = ["😊", "👍", "🎉", "✨", "🌟", "💯", "🔥"];
-    private static readonly string[] Words = ["Great!", "Perfect!", "Nice!", "Excellent!", "Awesome!"];
-
     private readonly Ellipse _clickMarker = new()
-        { Width = 8, Height = 8, Stroke = Brushes.White, StrokeThickness = 2, Opacity = 0, IsHitTestVisible = false };
+        { Width = 8, Height = 8, Stroke = Brushes.White, StrokeThickness = 2, Visibility = Visibility.Collapsed, IsHitTestVisible = false };
 
     private readonly ExperimentCondition _condition;
-
-    private readonly TextBlock _feedback = new()
-    {
-        Text = "✓",
-        FontSize = 24,
-        Foreground = Brushes.White,
-        FontFamily = new FontFamily("Segoe UI Emoji"),
-        Visibility = Visibility.Collapsed,
-        Opacity = 0
-    };
 
     private readonly Line _hLine = new();
     private readonly ExperimentProgress _progress;
@@ -41,7 +28,6 @@ public partial class FastPointingTaskWindow : Window
     private readonly Line _vLine = new();
     private int _currentSequenceIndex = -1;
     private List<int> _displayOrder = [];
-    private bool _waitingForNext;
 
     public FastPointingTaskWindow(ExperimentCondition condition, ExperimentProgress progress)
     {
@@ -66,7 +52,7 @@ public partial class FastPointingTaskWindow : Window
         _vLine.Stroke = Brushes.Yellow;
         _vLine.StrokeThickness = LineThickness;
 
-        var diameterPx = ScreenInfoManager.Instance.CurrentScreenInfo.LogicalPxPerDegree * 0.5;
+        var diameterPx = ScreenInfoManager.Instance.CurrentScreenInfo.LogicalPxPerDegree * 1;
         _targetDot.Width = diameterPx;
         _targetDot.Height = diameterPx;
         _targetDot.Fill = Brushes.White;
@@ -78,7 +64,6 @@ public partial class FastPointingTaskWindow : Window
         PointsCanvas.Children.Add(_hLine);
         PointsCanvas.Children.Add(_vLine);
         PointsCanvas.Children.Add(_targetDot);
-        PointsCanvas.Children.Add(_feedback);
         PointsCanvas.Children.Add(_clickMarker);
 
         // register click handler
@@ -115,7 +100,6 @@ public partial class FastPointingTaskWindow : Window
 
     private void OnCanvasClick(object? sender, MouseButtonEventArgs e)
     {
-        if (_waitingForNext) return;
         if (_currentSequenceIndex < 0 || _currentSequenceIndex >= _displayOrder.Count) return;
         var targetPos = _targetPositions[_displayOrder[_currentSequenceIndex]];
 
@@ -130,7 +114,20 @@ public partial class FastPointingTaskWindow : Window
         PointTargetClicked?.Invoke(this,
             new PointTargetClickedEventArgs(overallIndex, _currentSequenceIndex, null!, targetPos, DateTime.UtcNow));
 
-        ShowFeedbackAndProceed(targetPos, clickPos);
+        // optional: show small click marker for visual confirmation (no animation)
+        Canvas.SetLeft(_clickMarker, clickPos.X - _clickMarker.Width / 2);
+        Canvas.SetTop(_clickMarker, clickPos.Y - _clickMarker.Height / 2);
+        _clickMarker.Visibility = Visibility.Visible;
+
+        ShowNextTarget();
+
+        if (_currentSequenceIndex >= _displayOrder.Count)
+        {
+            MessageBox.Show("All targets completed!", "Completed", MessageBoxButton.OK, MessageBoxImage.Information);
+            _progress.EndTask(_condition, ExperimentProgress.SubTask.FastPointing);
+            _condition.MarkTask2Completed();
+            Close();
+        }
     }
 
     private void MoveCrossTo(Point pos)
@@ -192,61 +189,5 @@ public partial class FastPointingTaskWindow : Window
         }
 
         return order.Select(idx => gridPoints[idx]).ToList();
-    }
-
-    private void ShowFeedbackAndProceed(Point targetPos, Point clickPos)
-    {
-        _waitingForNext = true;
-        var rand = RandomNumberGenerator.GetInt32(Emojis.Length);
-        var rand2 = RandomNumberGenerator.GetInt32(Words.Length);
-        _feedback.Text = $"{Emojis[rand]}  {Words[rand2]}";
-
-        var offsetX = 20;
-        var offsetY = -40;
-        Canvas.SetLeft(_feedback, targetPos.X + offsetX);
-        Canvas.SetTop(_feedback, targetPos.Y + offsetY);
-
-        Canvas.SetLeft(_clickMarker, clickPos.X - _clickMarker.Width / 2);
-        Canvas.SetTop(_clickMarker, clickPos.Y - _clickMarker.Height / 2);
-
-        var fadeIn = new DoubleAnimation(0, 1, TimeSpan.FromSeconds(0.2));
-        _feedback.Visibility = Visibility.Visible;
-        _clickMarker.Visibility = Visibility.Visible;
-        _feedback.BeginAnimation(OpacityProperty, fadeIn);
-        _clickMarker.BeginAnimation(OpacityProperty, fadeIn);
-
-        var holdTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-        holdTimer.Tick += (_, _) =>
-        {
-            holdTimer.Stop();
-
-            var fadeOut = new DoubleAnimation(1, 0, TimeSpan.FromSeconds(0.2));
-
-            var pending = 2;
-
-            fadeOut.Completed += CheckDone;
-            _feedback.BeginAnimation(OpacityProperty, fadeOut);
-            var fadeOutMarker = fadeOut.Clone();
-            fadeOutMarker.Completed += CheckDone;
-            _clickMarker.BeginAnimation(OpacityProperty, fadeOutMarker);
-            return;
-
-            void CheckDone(object? s, EventArgs e)
-            {
-                if (--pending != 0) return;
-                _feedback.Visibility = Visibility.Collapsed;
-                _clickMarker.Visibility = Visibility.Collapsed;
-                _waitingForNext = false;
-                ShowNextTarget();
-
-                if (_currentSequenceIndex < _displayOrder.Count) return;
-                MessageBox.Show("All targets completed!", "Completed", MessageBoxButton.OK,
-                    MessageBoxImage.Information);
-                _progress.EndTask(_condition, ExperimentProgress.SubTask.FastPointing);
-                _condition.MarkTask2Completed();
-                Close();
-            }
-        };
-        holdTimer.Start();
     }
 }
