@@ -158,6 +158,12 @@ public class ZoomPursuitController : GazeController
 
     private void ZoomConfirm()
     {
+        if (ZoomState.CancelMode)
+        {
+            Emit(ControllerEventKind.Cancel, gazePoint: _data.Corrected);
+            return;
+        }
+
         WindowsMouseHelper.Click();
         _data.SnapshotCorrected();
         if (ZoomState.CurrentZoomLevel > 1f &&
@@ -185,13 +191,11 @@ public class ZoomPursuitController : GazeController
 
     public override void ForceCommit()
     {
-        if (State == ZoomPursuitState.Magnify)
-        {
-            EmitMagnify(ZoomState.CurrentZoomLevel, ControllerEventKind.MagnifyEnd, _data.Corrected);
-            ZoomConfirm();
-            CancelMaskEvent.Hide();
-            State = ZoomPursuitState.Idle;
-        }
+        if (State != ZoomPursuitState.Magnify) return;
+        ZoomConfirm();
+        CancelMaskEvent.Hide();
+        Recover(); // ensure system state and CancelMode reset
+        State = ZoomPursuitState.Idle;
     }
 
     #region shortcut control
@@ -234,7 +238,7 @@ public class ZoomPursuitController : GazeController
     {
         base.OnLongPressUp();
 
-        if (!ZoomState.CancelMode) ZoomConfirm();
+        ZoomConfirm();
         Recover();
     }
 

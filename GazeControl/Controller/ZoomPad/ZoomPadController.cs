@@ -137,19 +137,29 @@ public class ZoomPadController : GazeController
     private void CommitMagnify()
     {
         if (_state != ZoomPadState.Magnified) return;
+        
+        if (ZoomState.CancelMode)
+        {
+            Emit(ControllerEventKind.Cancel, gazePoint: _data.Calibrated);
+        }
+        else
+        {
+            WindowsMouseHelper.Click();
+            EmitMagnify(BaseMagnifyFactor, ControllerEventKind.MagnifyEnd, _data.CurrentZoomCenterPoint);
 
-        WindowsMouseHelper.Click();
-        EmitMagnify(BaseMagnifyFactor, ControllerEventKind.MagnifyEnd, _data.CurrentZoomCenterPoint);
+            if (App.AppSettings.EyeTracker.EnableCalibrationDataCollecting)
+                EyeTrackingDataSource.Instance.Calibrator.AddCalibrationData(
+                    _data.OriginalZoomCenterPoint,
+                    _data.CurrentZoomCenterPoint);
+        }
+
         ZoomPadCropEvent.Hide();
         CancelMaskEvent.Hide();
 
         _state = KeyboardShortcutManager.IsModifierPressed ? ZoomPadState.Holding : ZoomPadState.Idle;
         if (_state is ZoomPadState.Holding) GazeVisualizationEvent.ShowGazeVisualization = true;
 
-        if (App.AppSettings.EyeTracker.EnableCalibrationDataCollecting)
-            EyeTrackingDataSource.Instance.Calibrator.AddCalibrationData(
-                _data.OriginalZoomCenterPoint,
-                _data.CurrentZoomCenterPoint);
+        ZoomState.CancelMode = false;
     }
 
     public override void ForceCommit()

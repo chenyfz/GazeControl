@@ -111,22 +111,30 @@ public class ZoomCenterController : GazeController
 
         _state = ZoomCenterState.Locking;
 
+        if (ZoomState.CancelMode)
+        {
+            Emit(ControllerEventKind.Cancel, gazePoint: _data.Gaze);
+        }
+        else
+        {
+            var targetPoint = GetGazeLocationAfterMagnified();
+            WindowsMouseHelper.MoveCursor(targetPoint);
+            WindowsMouseHelper.Click();
+            EmitMagnify(BaseMagnifyFactor * _extraFactor, ControllerEventKind.MagnifyEnd, targetPoint);
+
+            if (App.AppSettings.EyeTracker.EnableCalibrationDataCollecting)
+                EyeTrackingDataSource.Instance.Calibrator.AddCalibrationData(
+                    _data.GazeSnapshot,
+                    targetPoint);
+        }
+
         ZoomCenterCropEvent.Hide();
         CancelMaskEvent.Hide();
 
-        var targetPoint = GetGazeLocationAfterMagnified();
-        WindowsMouseHelper.MoveCursor(targetPoint);
-        WindowsMouseHelper.Click();
-        EmitMagnify(BaseMagnifyFactor * _extraFactor, ControllerEventKind.MagnifyEnd, targetPoint);
-
-
-        if (App.AppSettings.EyeTracker.EnableCalibrationDataCollecting)
-            EyeTrackingDataSource.Instance.Calibrator.AddCalibrationData(
-                _data.GazeSnapshot,
-                targetPoint);
-
         _state = KeyboardShortcutManager.IsModifierPressed ? ZoomCenterState.Holding : ZoomCenterState.Idle;
         _extraFactor = 1;
+
+        ZoomState.CancelMode = false;
     }
 
     private ScreenPoint GetGazeLocationAfterMagnified()
