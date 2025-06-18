@@ -110,7 +110,7 @@ public partial class CrossTargetControl : UserControl
 
         // ---- compute final canvas size with margins for labels ----
         // Base distance from a ring edge to its label
-        const double labelOffsetPx = 16;
+        const double labelOffsetPx = 12;
         // One step (0.5°) in pixels, used to fine-tune label x-offsets
         var stepPx = pxPerDeg * 0.5;
 
