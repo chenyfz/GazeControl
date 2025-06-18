@@ -8,39 +8,31 @@ namespace GazeControl.Utils;
 /// </summary>
 public static class TaskPointLayout
 {
-    private static readonly List<ScreenPoint> _points;
+    public static readonly List<ScreenPoint> Points;
 
     static TaskPointLayout()
     {
-        _points = GeneratePoints();
+        Points = GeneratePoints();
     }
-
-    public static IReadOnlyList<ScreenPoint> Points => _points;
-
-    /// <summary>
-    ///     4×3 网格，边距 10%，与旧实现保持一致。
-    /// </summary>
+    
     private static List<ScreenPoint> GeneratePoints()
     {
-        const int totalCols = 5; // grid columns
-        const int totalRows = 4; // grid rows
+        const int totalCols = 7; // grid columns
+        const int totalRows = 6; // grid rows
 
         const int innerCols = totalCols - 2; // 5 columns after removing left + right margin
         const int innerRows = totalRows - 2; // 4 rows after removing top + bottom margin
 
         var list = new List<ScreenPoint>();
 
-        var stepX = 1f / totalCols;
-        var stepY = 1f / totalRows;
-
-        var marginX = stepX; // one-cell margin on both sides
-        var marginY = stepY;
+        const float stepX = 1f / totalCols;
+        const float stepY = 1f / totalRows;
 
         for (var y = 0; y < innerRows; y++)
         for (var x = 0; x < innerCols; x++)
         {
-            var px = marginX + (x + 0.5f) * stepX;
-            var py = marginY + (y + 0.5f) * stepY;
+            var px = stepX + (x + 0.5f) * stepX; // 1 cell margin
+            var py = stepY + (y + 0.5f) * stepY;
             list.Add(ScreenPoint.FromPercentage(px, py));
         }
 
