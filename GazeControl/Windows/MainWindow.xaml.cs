@@ -105,7 +105,7 @@ public partial class MainWindow : Window
             _currentState = ExperimentState.MethodExecution;
             UpdateUi();
 
-            var angleParam = Err1DegRadio.IsChecked == true ? "1" : "2.5";
+            var angleParam = Err1DegRadio.IsChecked == true ? "1" : "3";
             var initialSurveyUrl =
                 $"https://survey.uu.nl/jfe/form/SV_cPfHIMxiIMw9DG6?pid={Uri.EscapeDataString(_participantId)}&order={Uri.EscapeDataString(_conditionOrder)}&angle={angleParam}";
             try
@@ -359,7 +359,7 @@ public partial class MainWindow : Window
         if (Err1DegRadio.IsChecked == true)
             BiasConfig.TargetMeanErrorDeg = 1.0;
         else if (Err3DegRadio.IsChecked == true)
-            BiasConfig.TargetMeanErrorDeg = 2.5;
+            BiasConfig.TargetMeanErrorDeg = 3.0;
         Log.Information("Target mean error set to {ErrDeg}°", BiasConfig.TargetMeanErrorDeg);
     }
 }

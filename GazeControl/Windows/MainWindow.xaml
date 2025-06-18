@@ -47,7 +47,7 @@
                     <TextBlock Text="Target Error:" VerticalAlignment="Center" Margin="0,0,10,0" />
                     <RadioButton x:Name="Err1DegRadio" Content="1°" GroupName="ErrOpt" IsChecked="True"
                                  Checked="OnTargetErrorChanged" Margin="0,0,10,0" />
-                    <RadioButton x:Name="Err3DegRadio" Content="2.5°" GroupName="ErrOpt" Checked="OnTargetErrorChanged" />
+                    <RadioButton x:Name="Err3DegRadio" Content="3°" GroupName="ErrOpt" Checked="OnTargetErrorChanged" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                     <Button x:Name="ConfirmConditionButton" Content="Confirm" Padding="15,5" Click="OnConfirmCondition" />
