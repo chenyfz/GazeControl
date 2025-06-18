@@ -1,5 +1,6 @@
 ﻿using GazeControl.Screen;
 using GazeControl.UserControls.Visualization;
+using GazeControl.Windows;
 using MathNet.Numerics.LinearAlgebra;
 using MathNet.Numerics.LinearAlgebra.Double;
 using Serilog;
@@ -28,9 +29,12 @@ public class PolynomialMappingCalibrator : ICalibrator
 
         if (closestKey != null) _gridData[closestKey.Value] = (estimatedPoint, actualPoint, true);
 
+        var controllerName = DeviceManager.Instance.CurrentController?.ControllerName ?? "Unknown";
+
         Log.ForContext("estimatedPoint", estimatedPoint, true)
             .ForContext("actualPoint", actualPoint, true)
             .ForContext("gridData", _gridData, true)
+            .ForContext("Controller", controllerName)
             .Information("New Point - Calibration Grid Updated");
         FitPolynomialModel();
         CalibrationVisualizationEvent.InvokeUpdateVisualization();
@@ -42,7 +46,7 @@ public class PolynomialMappingCalibrator : ICalibrator
         _polynomialParams = null;
         InitializeGrid();
         FitPolynomialModel();
-        Log.Information("Calibration Reset");
+        Log.Information("[PolynomialMappingCalibrator] Calibration Reset");
     }
 
     public ScreenPoint GetCalibratedGaze(ScreenPoint point)

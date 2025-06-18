@@ -17,6 +17,7 @@ internal enum ZoomPursuitState
 public class ZoomPursuitController : GazeController
 {
     private readonly ZoomPursuitGazeData _data = new(4);
+    private int _holdingInvokeCount; // counter for long-press holding executions
     private ZoomPursuitState _state = ZoomPursuitState.Idle;
 
     private ZoomPursuitState State
@@ -36,8 +37,6 @@ public class ZoomPursuitController : GazeController
 
     public override string ControllerName { get; set; } = "Zoom Pursuit Controller";
     public override bool ShowShortcutLog { get; set; } = true;
-
-    private float BaseMagnifyFactor => App.AppSettings.ZoomPursuitParameters.InitialZoomFactor;
 
     protected override void OnEyeTrackingUpdate(ScreenPoint data)
     {
@@ -146,17 +145,15 @@ public class ZoomPursuitController : GazeController
         _data.CurrentCorrection = ScreenPoint.Zero();
 
         var targetZoom = ZoomState.CurrentZoomLevel + App.AppSettings.ZoomPursuitParameters.ZoomFactorSteps;
-
         _ = WindowsMagnificationHelper.Magnify(
             ZoomState.CurrentZoomLevel,
             targetZoom,
             ZoomState.ZoomOffset,
             _data.CorrectedSnapshot
         );
+        CancelMaskEvent.SetShow(true, _data.CorrectedSnapshot, targetZoom);
 
         EmitMagnify(targetZoom, ControllerEventKind.MagnifyUpdate, _data.CorrectedSnapshot);
-
-        CancelMaskEvent.SetShow(true, _data.CorrectedSnapshot, targetZoom);
     }
 
     private void ZoomConfirm()
@@ -164,7 +161,7 @@ public class ZoomPursuitController : GazeController
         WindowsMouseHelper.Click();
         _data.SnapshotCorrected();
         if (ZoomState.CurrentZoomLevel > 1f &&
-            App.AppSettings.ZoomPursuitParameters.EnableCalibration) // todo: think a better condition
+            App.AppSettings.EyeTracker.EnableCalibrationDataCollecting) // todo: think a better condition
             EyeTrackingDataSource.Instance.Calibrator.AddCalibrationData(
                 _data.UncalibratedSnapshot,
                 _data.Corrected);
@@ -212,19 +209,23 @@ public class ZoomPursuitController : GazeController
     protected override void OnShortPress()
     {
         base.OnShortPress();
-        WindowsMouseHelper.Click();
+        // WindowsMouseHelper.Click();
         CancelMaskEvent.Hide();
     }
 
     protected override void OnLongPressDown()
     {
         base.OnLongPressDown();
+        _holdingInvokeCount = 0; // reset counter at the beginning of a long press
         InitialZoom();
     }
 
     protected override void OnLongPressHolding()
     {
+        if (_holdingInvokeCount >= 1) return; // limit to two follow-up zooms
+
         base.OnLongPressHolding();
+        _holdingInvokeCount++;
 
         FollowUpZoom();
     }

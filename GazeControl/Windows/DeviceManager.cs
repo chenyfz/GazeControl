@@ -19,7 +19,7 @@ public class DeviceManager : IDisposable
 
     public static DeviceManager Instance => LazyInstance.Value;
     public IEyeTrackingProvider? EyeTrackingProvider { get; private set; }
-    public IGazeController? CurrentController { get; private set; }
+    public GazeController? CurrentController { get; private set; }
 
     public void Dispose()
     {
@@ -33,13 +33,28 @@ public class DeviceManager : IDisposable
         try
         {
             ScreenInfoManager.Instance.UpdateScreenInfo();
+
+            // 创建新的底层 provider
+            var providerName = App.AppSettings.EyeTracker.Name;
+            var newProvider = GetEyeTrackingProviderByName(providerName);
+
+            // 如果当前 provider 是带残差缩放的 wrapper，则仅替换其内部 provider
+            if (EyeTrackingProvider is ScaledResidualEyeTrackingProvider scaledProvider)
+            {
+                scaledProvider.ReplaceSourceProvider(newProvider);
+                Log.Information("Eye tracking provider updated inside ScaledResidual wrapper: {ProviderName}",
+                    providerName);
+                return true;
+            }
+
+            // 否则按照常规流程替换整个 provider
             EyeTrackingProvider?.Stop();
             EyeTrackingProvider?.Dispose();
 
-            EyeTrackingProvider = GetEyeTrackingProviderByName(App.AppSettings.EyeTracker.Name);
+            EyeTrackingProvider = newProvider;
             EyeTrackingProvider.Start();
             EyeTrackingProvider.EyeTrackingUpdate += EyeTrackingDataSource.Instance.AddData;
-            Log.Information("Eye tracking provider initialized: {ProviderName}", App.AppSettings.EyeTracker.Name);
+            Log.Information("Eye tracking provider initialized: {ProviderName}", providerName);
             return true;
         }
         catch (Exception ex)
@@ -84,15 +99,6 @@ public class DeviceManager : IDisposable
             _ => throw new ArgumentException($"Invalid eye tracking provider name: {name}", nameof(name))
         };
 
-        if (App.AppSettings.EyeTracker.EnableArtificialDrift)
-        {
-            var driftSettings = App.AppSettings.EyeTracker.ArtificialDrift;
-            provider = new ArtificiallyDriftedProvider(provider,
-                driftSettings.OffsetXDegrees,
-                driftSettings.OffsetYDegrees,
-                driftSettings.DistortionFactor);
-        }
-
         return provider;
     }
 
@@ -117,5 +123,37 @@ public class DeviceManager : IDisposable
         CurrentController?.Stop();
         EyeTrackingProvider?.Stop();
         Log.Information("Devices stopped.");
+    }
+
+    public void ReplaceEyeTrackingProvider(IEyeTrackingProvider newProvider)
+    {
+        if (EyeTrackingProvider != null)
+            EyeTrackingProvider.EyeTrackingUpdate -= EyeTrackingDataSource.Instance.AddData;
+
+        EyeTrackingProvider = newProvider;
+        EyeTrackingProvider.Start();
+        EyeTrackingProvider.EyeTrackingUpdate += EyeTrackingDataSource.Instance.AddData;
+
+        Log.Information("Eye tracking provider replaced: {ProviderType}", newProvider.GetType().Name);
+    }
+
+    public void ClearScaledResidualCorrection()
+    {
+        if (EyeTrackingProvider is not ScaledResidualEyeTrackingProvider)
+            return;
+
+        // 停止并释放包装器
+        EyeTrackingProvider.EyeTrackingUpdate -= EyeTrackingDataSource.Instance.AddData;
+        EyeTrackingProvider.Stop();
+        EyeTrackingProvider.Dispose();
+
+        // 创建新的原始 provider
+        var providerName = App.AppSettings.EyeTracker.Name;
+        var newProvider = GetEyeTrackingProviderByName(providerName);
+        EyeTrackingProvider = newProvider;
+        EyeTrackingProvider.Start();
+        EyeTrackingProvider.EyeTrackingUpdate += EyeTrackingDataSource.Instance.AddData;
+
+        Log.Information("Scaled residual correction cleared; provider reset to raw: {ProviderName}", providerName);
     }
 }

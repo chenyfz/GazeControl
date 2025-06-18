@@ -143,15 +143,24 @@ public class EyeTrackerSettings
 {
     public required string Name { get; set; }
     public required int SamplingHz { get; set; }
-    public bool EnableArtificialDrift { get; set; }
-    public ArtificialDriftSettings ArtificialDrift { get; set; } = new();
+
+    /// <summary>
+    ///     是否启用校准数据收集。
+    /// </summary>
+    public bool EnableCalibrationDataCollecting { get; set; } = true;
+
+    /// <summary>
+    ///     是否将校准应用到 gaze 数据上。
+    /// </summary>
+    public bool ApplyCalibration { get; set; } = false;
 }
 
-public class ArtificialDriftSettings
+// ReSharper disable once ClassNeverInstantiated.Global
+internal class ArtificialDriftSettings
 {
-    public double OffsetXDegrees { get; set; } = 0;
-    public double OffsetYDegrees { get; set; } = 0;
-    public double DistortionFactor { get; set; } = 0;
+    public double OffsetXDegrees { get; set; }
+    public double OffsetYDegrees { get; set; }
+    public double DistortionFactor { get; set; }
 }
 
 public class FilterSettings

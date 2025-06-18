@@ -1,12 +1,11 @@
 namespace GazeControl.UserControls.Visualization;
 
-public abstract class ArtificialDriftVisualizationEvent
+public static class ScaledResidualVisualizationEvent
 {
     public static event Action? UpdateVisualization;
 
     public static void InvokeUpdateVisualization()
     {
-        Console.WriteLine("[Artificial Drift Visualization Event]: Invoke Update");
         UpdateVisualization?.Invoke();
     }
 }

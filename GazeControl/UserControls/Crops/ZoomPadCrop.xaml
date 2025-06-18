@@ -80,6 +80,59 @@
                       Stretch="Fill"
                       Cursor="Hand" />
             </Grid>
+
+            <!-- Outer Arrows -->
+            <Grid x:Name="UpOuterArrowContainer" Canvas.Left="0" Canvas.Top="0" Width="32" Height="32">
+                <Path Width="24" Height="12"
+                      Margin="4,4,4,16"
+                      Data="M 0,12 L 12,0 L 24,12 Z"
+                      Fill="White"
+                      Stretch="Fill"
+                      Opacity="0.6">
+                    <Path.Effect>
+                        <DropShadowEffect Color="Black" BlurRadius="4" ShadowDepth="0" />
+                    </Path.Effect>
+                </Path>
+            </Grid>
+
+            <Grid x:Name="DownOuterArrowContainer" Canvas.Left="0" Canvas.Top="0" Width="32" Height="32">
+                <Path Width="24" Height="12"
+                      Margin="4,16,4,4"
+                      Data="M 0,0 L 24,0 L 12,12 Z"
+                      Fill="White"
+                      Stretch="Fill"
+                      Opacity="0.6">
+                    <Path.Effect>
+                        <DropShadowEffect Color="Black" BlurRadius="4" ShadowDepth="0" />
+                    </Path.Effect>
+                </Path>
+            </Grid>
+
+            <Grid x:Name="LeftOuterArrowContainer" Canvas.Left="0" Canvas.Top="0" Width="32" Height="32">
+                <Path Width="12" Height="24"
+                      Margin="4,4,16,4"
+                      Data="M 12,0 L 12,24 L 0,12 Z"
+                      Fill="White"
+                      Stretch="Fill"
+                      Opacity="0.6">
+                    <Path.Effect>
+                        <DropShadowEffect Color="Black" BlurRadius="4" ShadowDepth="0" />
+                    </Path.Effect>
+                </Path>
+            </Grid>
+
+            <Grid x:Name="RightOuterArrowContainer" Canvas.Left="0" Canvas.Top="0" Width="32" Height="32">
+                <Path Width="12" Height="24"
+                      Margin="16,4,4,4"
+                      Data="M 0,0 L 12,12 L 0,24 Z"
+                      Fill="White"
+                      Stretch="Fill"
+                      Opacity="0.6">
+                    <Path.Effect>
+                        <DropShadowEffect Color="Black" BlurRadius="4" ShadowDepth="0" />
+                    </Path.Effect>
+                </Path>
+            </Grid>
         </Canvas>
     </Grid>
 </UserControl>

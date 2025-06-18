@@ -62,21 +62,14 @@
                     <TextBox x:Name="EyeTrackerSamplingHzInput"
                              Style="{StaticResource SettingInputStyle}" />
                 </StackPanel>
-                <TextBlock Text="Artificial Drift:" FontWeight="SemiBold" Margin="0,8,0,4" />
-                <WrapPanel>
-                    <StackPanel Style="{StaticResource SettingUnitStyle}">
-                        <TextBlock Text="Offset X (°):" Style="{StaticResource SettingLabelStyle}" />
-                        <TextBox x:Name="DriftOffsetXInput" Style="{StaticResource SettingInputStyle}" />
-                    </StackPanel>
-                    <StackPanel Style="{StaticResource SettingUnitStyle}">
-                        <TextBlock Text="Offset Y (°):" Style="{StaticResource SettingLabelStyle}" />
-                        <TextBox x:Name="DriftOffsetYInput" Style="{StaticResource SettingInputStyle}" />
-                    </StackPanel>
-                    <StackPanel Style="{StaticResource SettingUnitStyle}">
-                        <TextBlock Text="Distortion:" Style="{StaticResource SettingLabelStyle}" />
-                        <TextBox x:Name="DriftDistortionInput" Style="{StaticResource SettingInputStyle}" />
-                    </StackPanel>
-                </WrapPanel>
+                <StackPanel Style="{StaticResource SettingUnitStyle}">
+                    <TextBlock Text="Enable Calibration Data Collecting:" Style="{StaticResource SettingLabelStyle}" />
+                    <CheckBox x:Name="EyeTrackerEnableCalibrationCheckbox" Margin="8,0,0,0" />
+                </StackPanel>
+                <StackPanel Style="{StaticResource SettingUnitStyle}">
+                    <TextBlock Text="Apply Calibration:" Style="{StaticResource SettingLabelStyle}" />
+                    <CheckBox x:Name="EyeTrackerApplyCalibrationCheckbox" Margin="8,0,0,0" />
+                </StackPanel>
             </StackPanel>
 
             <!-- Screen Settings -->
@@ -124,10 +117,6 @@
             <!-- Zoom Pursuit Parameters -->
             <TextBlock Text="Zoom Pursuit Parameters" Style="{StaticResource SectionHeaderStyle}" />
             <WrapPanel Margin="0,4,0,0">
-                <StackPanel Style="{StaticResource SettingUnitStyle}">
-                    <TextBlock Text="Enable Calibration:" Style="{StaticResource SettingLabelStyle}" />
-                    <CheckBox x:Name="ZoomPursuitEnableCalibrationCheckbox" Margin="8,0,0,0" />
-                </StackPanel>
                 <StackPanel Style="{StaticResource SettingUnitStyle}">
                     <TextBlock Text="Initial Zoom:" Style="{StaticResource SettingLabelStyle}" />
                     <TextBox x:Name="ZoomPursuitInitialZoomFactorInput" Style="{StaticResource SettingInputStyle}" />

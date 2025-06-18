@@ -16,6 +16,7 @@ public class ExperimentCondition(ControllerEnum controllerName)
     public bool Task1Completed { get; private set; }
     public bool Task2Completed { get; private set; }
     public bool QuestionnaireCompleted { get; private set; }
+    public bool AccuracyAssessmentCompleted { get; private set; }
 
     // Markers
     public void MarkTrialCompleted()
@@ -36,6 +37,11 @@ public class ExperimentCondition(ControllerEnum controllerName)
     public void MarkQuestionnaireCompleted()
     {
         QuestionnaireCompleted = true;
+    }
+
+    public void MarkAccuracyAssessmentCompleted()
+    {
+        AccuracyAssessmentCompleted = true;
     }
 
     public static List<ExperimentCondition> GenerateExperimentConditionFromString(string value)

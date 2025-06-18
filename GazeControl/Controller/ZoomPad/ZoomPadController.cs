@@ -17,7 +17,7 @@ internal enum ZoomPadState
 
 public class ZoomPadController : GazeController
 {
-    private readonly ZoomPadGazeData _data = new(8);
+    private readonly ZoomPadGazeData _data = new(4);
     private ZoomPadState _state = ZoomPadState.Idle;
     public override string ControllerName { get; set; } = "Zoom Pad Controller";
     public override bool ShowShortcutLog { get; set; } = true;
@@ -37,8 +37,6 @@ public class ZoomPadController : GazeController
                 break;
             case ZoomPadState.Magnified:
                 HandleMagnifiedState();
-
-                // streaming gaze during magnify
                 EmitGazeStreaming(_data.Calibrated, _data.CurrentZoomCenterPoint, gazePointRecord);
                 break;
             case ZoomPadState.Idle:
@@ -50,18 +48,34 @@ public class ZoomPadController : GazeController
 
     private void HandleMagnifiedState()
     {
-        var distance = EyeTrackingDataSource.Instance.GetCalibratedGaze(_data.UnfilteredGaze) -
-                       _data.CurrentZoomCenterPoint;
-        var moveDirection = ScreenPoint.FromLogical(
-            Math.Abs(distance.LogicalX) > Math.Abs(distance.LogicalY) ? Math.Sign(distance.LogicalX) : 0,
-            Math.Abs(distance.LogicalX) <= Math.Abs(distance.LogicalY) ? Math.Sign(distance.LogicalY) : 0
-        );
+        var distanceVec = EyeTrackingDataSource.Instance.GetCalibratedGaze(_data.UnfilteredGaze) -
+                          _data.CurrentZoomCenterPoint;
 
         var arrowControlDistanceThreshold = App.AppSettings.ZoomPadParameters.ArrowControlDistanceThreshold;
-        if (Math.Abs(distance.LogicalX) <= arrowControlDistanceThreshold &&
-            Math.Abs(distance.LogicalY) <= arrowControlDistanceThreshold) return;
+        if (Math.Abs(distanceVec.LogicalX) <= arrowControlDistanceThreshold &&
+            Math.Abs(distanceVec.LogicalY) <= arrowControlDistanceThreshold) return;
 
-        ZoomState.CancelMode = distance.LogicalLengthSquare() > 600 * 600;
+        var angle = Math.Atan2(distanceVec.LogicalY, distanceVec.LogicalX) * 180 / Math.PI; // -180~180
+        int dirX = 0, dirY = 0;
+        switch (angle)
+        {
+            case >= -45 and < 45:
+                dirX = 1; // right
+                break;
+            case >= 45 and < 135:
+                dirY = 1; // down
+                break;
+            case >= -135 and < -45:
+                dirY = -1; // up
+                break;
+            default:
+                dirX = -1; // left
+                break;
+        }
+
+        var moveDirection = ScreenPoint.FromLogical(dirX, dirY);
+
+        ZoomState.CancelMode = distanceVec.LogicalLengthSquare() > 600 * 600;
         if (ZoomState.CancelMode)
         {
             ZoomState.RenderPointDuringZoom = _data.Calibrated;
@@ -79,7 +93,6 @@ public class ZoomPadController : GazeController
         ZoomPadCropEvent.SetShow(true, newCenter, true);
         CancelMaskEvent.SetShow(true, newCenter);
 
-        // emit center movement as MagnifyUpdate (factor unchanged)
         EmitMagnify(BaseMagnifyFactor, ControllerEventKind.MagnifyUpdate, newCenter);
     }
 
@@ -100,13 +113,12 @@ public class ZoomPadController : GazeController
     protected override void OnShortPress()
     {
         base.OnShortPress();
-        WindowsMouseHelper.Click();
+        // WindowsMouseHelper.Click();
     }
 
     protected override void OnLongPressDown()
     {
         base.OnLongPressDown();
-        _data.SetZoomCenterPoint();
         _data.SetZoomCenterPoint();
         EmitMagnify(BaseMagnifyFactor, ControllerEventKind.MagnifyBegin, _data.CurrentZoomCenterPoint);
         GazeVisualizationEvent.ShowGazeVisualization = false;
@@ -134,7 +146,7 @@ public class ZoomPadController : GazeController
         _state = KeyboardShortcutManager.IsModifierPressed ? ZoomPadState.Holding : ZoomPadState.Idle;
         if (_state is ZoomPadState.Holding) GazeVisualizationEvent.ShowGazeVisualization = true;
 
-        if (App.AppSettings.ZoomPursuitParameters.EnableCalibration)
+        if (App.AppSettings.EyeTracker.EnableCalibrationDataCollecting)
             EyeTrackingDataSource.Instance.Calibrator.AddCalibrationData(
                 _data.OriginalZoomCenterPoint,
                 _data.CurrentZoomCenterPoint);

@@ -3,8 +3,8 @@
 public static class KeyConsts
 {
     // public const int A = 0x41;
-    // public const int B = 0x42;
-    // public const int C = 0x43;
+    public const int B = 0x42;
+    public const int C = 0x43;
     public const int D = 0x44;
 
     // public const int E = 0x45;

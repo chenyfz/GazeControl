@@ -19,6 +19,8 @@ public partial class OverlayWindow : Window, IDisposable
         ZoomCenterCropControl.Dispose();
         ZoomPadCropControl.Dispose();
         RadialMaskControl.Dispose();
+        ScaledResidualVisualizationControl.Dispose();
+        AppliedBiasVisualizationControl.Dispose();
     }
 
     protected override void OnSourceInitialized(EventArgs e)

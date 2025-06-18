@@ -8,13 +8,14 @@ using GazeControl.Windows;
 
 namespace GazeControl.UserControls.Visualization;
 
-public partial class ArtificialDriftVisualization : ArrowVisualizationBase
+public partial class ScaledResidualVisualization : ArrowVisualizationBase
 {
-    public ArtificialDriftVisualization()
+    public ScaledResidualVisualization()
     {
         InitializeComponent();
-        ArtificialDriftVisualizationEvent.UpdateVisualization += GenerateAndDrawArrows;
+        ScaledResidualVisualizationEvent.UpdateVisualization += GenerateAndDrawArrows;
         KeyboardShortcutManager.ModifiedKeyDown += OnModifiedKeyDown;
+        // Auto show when provider applied
         GenerateAndDrawArrows();
     }
 
@@ -24,15 +25,15 @@ public partial class ArtificialDriftVisualization : ArrowVisualizationBase
 
     public override void Dispose()
     {
-        ArtificialDriftVisualizationEvent.UpdateVisualization -= GenerateAndDrawArrows;
+        ScaledResidualVisualizationEvent.UpdateVisualization -= GenerateAndDrawArrows;
         KeyboardShortcutManager.ModifiedKeyDown -= OnModifiedKeyDown;
     }
 
     private void OnModifiedKeyDown(int vkCode)
     {
-        if (vkCode != KeyConsts.D) return;
+        if (vkCode != KeyConsts.C) return; // toggle with C key
         IsShow = !IsShow;
-        Console.WriteLine("[Artificial Drift Visualization]: Show is set to " + IsShow);
+        Console.WriteLine("[Scaled Residual Visualization]: Show is set to " + IsShow);
 
         if (IsShow) GenerateAndDrawArrows();
         else Clear();
@@ -40,7 +41,8 @@ public partial class ArtificialDriftVisualization : ArrowVisualizationBase
 
     private void GenerateAndDrawArrows()
     {
-        if (!IsShow || DeviceManager.Instance.EyeTrackingProvider is not ArtificiallyDriftedProvider driftedProvider)
+        if (!IsShow ||
+            DeviceManager.Instance.EyeTrackingProvider is not ScaledResidualEyeTrackingProvider scaledProvider)
         {
             Clear();
             return;
@@ -58,15 +60,17 @@ public partial class ArtificialDriftVisualization : ArrowVisualizationBase
             var fx = (int)((x + 0.5) / ArrowGridCols * w);
             var fy = (int)((y + 0.5) / ArrowGridRows * h);
             var originalPoint = ScreenPoint.FromLogical(fx, fy);
-            var distortedPoint = driftedProvider.ApplyDistortion(originalPoint);
+            var residual = scaledProvider.GetResidual(originalPoint);
+            var factor = 1 - scaledProvider.ScaleFactor;
+            var correctedPoint = originalPoint - residual * (float)factor;
 
             Arrows.Add(new Arrow
             {
                 From = new Point(originalPoint.LogicalX, originalPoint.LogicalY),
-                To = new Point(distortedPoint.LogicalX, distortedPoint.LogicalY)
+                To = new Point(correctedPoint.LogicalX, correctedPoint.LogicalY)
             });
         }
 
-        DrawAllArrows(Brushes.Red, 9);
+        DrawAllArrows(Brushes.LimeGreen, 4);
     }
 }

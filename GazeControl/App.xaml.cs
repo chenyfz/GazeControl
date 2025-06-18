@@ -65,7 +65,7 @@ public partial class App : Application
     {
         var gestureService = GestureService.Instance;
         gestureService.EnableDebugLogs = true;
-        // gestureService.Start();
+        // gestureService.Start(); // Disable for experiment
 
         Console.WriteLine("[App]: Gesture recognition service initialized");
     }

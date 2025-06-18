@@ -66,8 +66,11 @@ public partial class AppSettingWindow : Window
             App.AppSettings.ZoomPursuitParameters.InitialZoomFactor.ToString(CultureInfo.InvariantCulture);
         ZoomPursuitZoomFactorStepsInput.Text =
             App.AppSettings.ZoomPursuitParameters.ZoomFactorSteps.ToString(CultureInfo.InvariantCulture);
-        ZoomPursuitEnableCalibrationCheckbox.IsChecked =
-            App.AppSettings.ZoomPursuitParameters.EnableCalibration;
+        // 校准相关设置
+        EyeTrackerEnableCalibrationCheckbox.IsChecked =
+            App.AppSettings.EyeTracker.EnableCalibrationDataCollecting;
+        EyeTrackerApplyCalibrationCheckbox.IsChecked =
+            App.AppSettings.EyeTracker.ApplyCalibration;
 
         ZoomCenterZoomFactorInput.Text =
             App.AppSettings.ZoomCenterParameters.ZoomFactor.ToString(CultureInfo.InvariantCulture);
@@ -112,12 +115,6 @@ public partial class AppSettingWindow : Window
         }
 
         EyeTrackerSamplingHzInput.Text = App.AppSettings.EyeTracker.SamplingHz.ToString();
-        DriftOffsetXInput.Text =
-            App.AppSettings.EyeTracker.ArtificialDrift.OffsetXDegrees.ToString(CultureInfo.InvariantCulture);
-        DriftOffsetYInput.Text =
-            App.AppSettings.EyeTracker.ArtificialDrift.OffsetYDegrees.ToString(CultureInfo.InvariantCulture);
-        DriftDistortionInput.Text =
-            App.AppSettings.EyeTracker.ArtificialDrift.DistortionFactor.ToString(CultureInfo.InvariantCulture);
     }
 
     private void ApplyUiSettingsToAppSettings()
@@ -148,14 +145,8 @@ public partial class AppSettingWindow : Window
         settings.SamplingHz =
             InputUtils.GetIntFromInput(EyeTrackerSamplingHzInput, settings.SamplingHz, positiveOnly: true);
 
-        var driftSettings = settings.ArtificialDrift;
-        driftSettings.OffsetXDegrees =
-            InputUtils.GetDoubleFromInput(DriftOffsetXInput, driftSettings.OffsetXDegrees);
-        driftSettings.OffsetYDegrees =
-            InputUtils.GetDoubleFromInput(DriftOffsetYInput, driftSettings.OffsetYDegrees);
-        driftSettings.DistortionFactor =
-            InputUtils.GetDoubleFromInput(DriftDistortionInput, driftSettings.DistortionFactor);
-        settings.ArtificialDrift = driftSettings;
+        settings.EnableCalibrationDataCollecting = EyeTrackerEnableCalibrationCheckbox.IsChecked ?? true;
+        settings.ApplyCalibration = EyeTrackerApplyCalibrationCheckbox.IsChecked ?? true;
 
         App.AppSettings.EyeTracker = settings;
     }
@@ -191,7 +182,6 @@ public partial class AppSettingWindow : Window
             InputUtils.GetFloatFromInput(ZoomPursuitInitialZoomFactorInput, settings.InitialZoomFactor, true);
         settings.ZoomFactorSteps =
             InputUtils.GetFloatFromInput(ZoomPursuitZoomFactorStepsInput, settings.ZoomFactorSteps, true);
-        settings.EnableCalibration = ZoomPursuitEnableCalibrationCheckbox.IsChecked ?? true;
         App.AppSettings.ZoomPursuitParameters = settings;
     }
 

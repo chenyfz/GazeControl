@@ -5,8 +5,8 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
         Title="GazeControl - Main Control Panel"
-        Width="380"
-        Height="280"
+        Width="480"
+        Height="350"
         WindowStartupLocation="CenterScreen">
 
     <Grid Margin="24">
@@ -34,42 +34,29 @@
             <StackPanel x:Name="ConditionInputPanel" Visibility="Collapsed">
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                     <TextBlock Text="Participant ID: " VerticalAlignment="Center" Margin="0,0,10,0" />
-                    <TextBox x:Name="ParticipantIdTextBox" Width="100" FontSize="14" VerticalContentAlignment="Center" />
+                    <TextBox x:Name="ParticipantIdTextBox" Text="test" Width="100" FontSize="14"
+                             VerticalContentAlignment="Center" />
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                     <TextBlock Text="Condition: " VerticalAlignment="Center" Margin="0,0,10,0" />
-                    <TextBox x:Name="ConditionTextBox" Width="120" FontSize="14" VerticalContentAlignment="Center" />
+                    <TextBox x:Name="ConditionTextBox" Text="ABC" Width="120" FontSize="14"
+                             VerticalContentAlignment="Center" />
                 </StackPanel>
-                <CheckBox x:Name="EnableDriftCheckBox"
-                          Content="Enable Artificial Drift"
-                          VerticalAlignment="Center"
-                          Margin="0,0,0,32"
-                          Checked="OnEnableDriftChanged"
-                          Unchecked="OnEnableDriftChanged" />
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,32">
+                    <TextBlock Text="Target Error:" VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <RadioButton x:Name="Err1DegRadio" Content="1°" GroupName="ErrOpt" IsChecked="True"
+                                 Checked="OnTargetErrorChanged" Margin="0,0,10,0" />
+                    <RadioButton x:Name="Err3DegRadio" Content="2.5°" GroupName="ErrOpt" Checked="OnTargetErrorChanged" />
+                </StackPanel>
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                     <Button x:Name="ConfirmConditionButton" Content="Confirm" Padding="15,5" Click="OnConfirmCondition" />
                 </StackPanel>
             </StackPanel>
 
             <!-- State 2: Accuracy Assessment -->
-            <StackPanel x:Name="AccuracyAssessmentPanel" Visibility="Collapsed">
-                <TextBlock Text="Step 1: " FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,10,0" />
-                <StackPanel Orientation="Horizontal" Visibility="Visible" VerticalAlignment="Top" Margin="0 0 0 64">
-                    <TextBlock Text="Accuracy Assessment" VerticalAlignment="Center" Margin="0,0,10,0" />
-                    <Button x:Name="AccuracyAssessmentButton"
-                            Content="Start"
-                            Padding="12 4"
-                            Click="OnStartAccuracyAssessment" />
-                </StackPanel>
-                <StackPanel Orientation="Horizontal">
-                    <Button x:Name="NextToMethodsButton"
-                            Content="Next"
-                            Padding="12 4"
-                            Visibility="Collapsed"
-                            Click="OnNextToMethods" />
-                </StackPanel>
-            </StackPanel>
+            <!-- Empty placeholder panel for potential future use -->
+            <StackPanel x:Name="AccuracyAssessmentPanel" Visibility="Collapsed" />
 
             <!-- State 3: Method Execution -->
             <StackPanel x:Name="MethodExecutionPanel" Visibility="Visible" VerticalAlignment="Top">
@@ -79,16 +66,16 @@
 
                 <!-- Task Buttons -->
                 <StackPanel Orientation="Vertical" Margin="0,12,0, 32">
-                    <!-- Buttons Row -->
+                    <!-- Buttons Row: Accuracy -> Trial -> Task1 -> Questionnaire -->
                     <StackPanel Orientation="Horizontal">
-                        <Button x:Name="TrialButton" Content="Trial" Padding="12 4" Margin="0 8 8 8"
+                        <Button x:Name="AccuracyAssessmentButton" Content="Accuracy" Padding="12 4" Margin="0 8 8 8"
+                                Click="OnStartAccuracyAssessment" />
+                        <TextBlock Text="→" FontSize="14" VerticalAlignment="Center" />
+                        <Button x:Name="TrialButton" Content="Trial" Padding="12 4" Margin="8"
                                 Click="OnStartTrialTask" />
                         <TextBlock Text="→" FontSize="14" VerticalAlignment="Center" />
                         <Button x:Name="PrecisePointingTaskButton" Content="Task 1" Padding="12 4" Margin="8"
                                 Click="OnStartPrecisePointingTask" />
-                        <TextBlock Text="→" FontSize="14" VerticalAlignment="Center" />
-                        <Button x:Name="FastPointingTaskButton" Content="Task 2" Padding="12 4" Margin="8"
-                                Click="OnStartFastPointingTask" />
                         <TextBlock Text="→" FontSize="14" VerticalAlignment="Center" />
                         <Button x:Name="QuestionnaireButton" Content="Questionnaire" Padding="12 4" Margin="8"
                                 Click="OnQuestionnaireDone" />
@@ -96,11 +83,11 @@
 
                     <!-- Status Row -->
                     <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                        <TextBlock x:Name="AccuracyStatusText" Text="" FontSize="12" Width="60" TextAlignment="Center" />
+                        <TextBlock Text="" Width="20" />
                         <TextBlock x:Name="TrialStatusText" Text="" FontSize="12" Width="60" TextAlignment="Center" />
                         <TextBlock Text="" Width="20" />
                         <TextBlock x:Name="Task1StatusText" Text="" FontSize="12" Width="60" TextAlignment="Center" />
-                        <TextBlock Text="" Width="20" />
-                        <TextBlock x:Name="Task2StatusText" Text="" FontSize="12" Width="60" TextAlignment="Center" />
                         <TextBlock Text="" Width="20" />
                         <TextBlock x:Name="QuestionnaireStatusText" Text="" FontSize="12" Width="80"
                                    TextAlignment="Center" />
@@ -108,19 +95,35 @@
                 </StackPanel>
 
                 <!-- Navigation Buttons -->
-                <StackPanel Orientation="Horizontal">
-                    <Button x:Name="NextMethodButton"
-                            Content="Next Method"
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Left group: Next / Finish -->
+                    <StackPanel Orientation="Horizontal" Grid.Column="0">
+                        <Button x:Name="NextMethodButton"
+                                Content="Next Method"
+                                Padding="12 4"
+                                Margin="0,10"
+                                Click="OnNextMethod" />
+                        <Button x:Name="FinishButton"
+                                Content="Finish"
+                                Padding="12 4"
+                                Margin="0,10"
+                                Visibility="Collapsed"
+                                Click="OnFinishExperiment" />
+                    </StackPanel>
+
+                    <!-- Right-aligned Skip button -->
+                    <Button x:Name="SkipMethodButton"
+                            Content="Skip Method"
                             Padding="12 4"
-                            Margin="0,10"
-                            Click="OnNextMethod" />
-                    <Button x:Name="FinishButton"
-                            Content="Finish"
-                            Padding="12 4"
-                            Margin="0,10"
-                            Visibility="Collapsed"
-                            Click="OnFinishExperiment" />
-                </StackPanel>
+                            Margin="8,10,0,10"
+                            Grid.Column="1"
+                            Click="OnSkipMethod" />
+                </Grid>
             </StackPanel>
         </Grid>
     </Grid>

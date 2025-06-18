@@ -20,7 +20,8 @@
         SnapsToDevicePixels="True">
     <Grid>
         <visualization:CalibrationVisualization x:Name="CalibrationVisualizationControl" />
-        <visualization:ArtificialDriftVisualization x:Name="ArtificialDriftVisualizationControl" />
+        <visualization:ScaledResidualVisualization x:Name="ScaledResidualVisualizationControl" />
+        <visualization:AppliedBiasVisualization x:Name="AppliedBiasVisualizationControl" />
         <crops:ZoomCenterCrop x:Name="ZoomCenterCropControl" />
         <crops:ZoomPadCrop x:Name="ZoomPadCropControl" />
         <visuals:CancelMask x:Name="RadialMaskControl" />

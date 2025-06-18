@@ -10,7 +10,7 @@
         Top="0" Left="0"
         Width="{Binding Source={x:Static sys:SystemParameters.PrimaryScreenWidth}}"
         Height="{Binding Source={x:Static sys:SystemParameters.PrimaryScreenHeight}}">
-    <Grid x:Name="RootGrid" Background="#FF222222">
+    <Grid x:Name="RootGrid" Background="#FF555555">
         <Border x:Name="CountdownBorder" BorderThickness="5" BorderBrush="Transparent" />
         <Canvas x:Name="PointsCanvas" Background="Transparent" />
 
@@ -22,16 +22,17 @@
                 Width="30" Height="30"
                 FontWeight="Bold"
                 Foreground="White"
-                Background="#FF555555"
-                BorderBrush="#FF777777"
+                Background="#FF888888"
+                BorderBrush="#FF999999"
                 Click="OnCloseButtonClick" />
 
-        <!-- Mock completion button for testing -->
-        <Button Content="Mock Complete"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Bottom"
-                Margin="0,0,0,20"
-                Padding="8 4"
-                Click="OnCloseButtonClick" />
+        <TextBlock x:Name="TotalScoreText"
+                   Text="Total Score: 0"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Top"
+                   Margin="0,40,0,0"
+                   FontSize="24"
+                   Foreground="White"
+                   FontWeight="Bold" />
     </Grid>
 </Window>

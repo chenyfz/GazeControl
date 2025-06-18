@@ -7,7 +7,7 @@ namespace GazeControl.SystemHelpers;
 
 public static class KeyboardShortcutManager
 {
-    private const int LongPressThresholdMs = 128;
+    private const int LongPressThresholdMs = 300;
     private const int LongPressHoldingEventThresholdMs = 3000;
 
     private static Timer? _longPressTimer;

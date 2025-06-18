@@ -19,7 +19,9 @@ internal enum ZoomCenterState
 public class ZoomCenterController : GazeController
 {
     private readonly ZoomCenterGazeData _data = new(8);
+    private ScreenPoint _currentCenter = ScreenPoint.Zero();
     private int _extraFactor = 1;
+    private int _holdingInvokeCount; // counter for OnLongPressHolding calls
     private ZoomCenterState _state = ZoomCenterState.Idle;
     private float BaseMagnifyFactor => App.AppSettings.ZoomCenterParameters.ZoomFactor;
 
@@ -38,7 +40,7 @@ public class ZoomCenterController : GazeController
         if (_state is ZoomCenterState.Magnified) HandleMagnifiedState();
 
         if (_state is ZoomCenterState.Magnified)
-            EmitGazeStreaming(gazePoint.Calibrated, ScreenPoint.ScreenCenter(), gazePoint);
+            EmitGazeStreaming(gazePoint.Calibrated, GetGazeLocationAfterMagnified(), gazePoint);
     }
 
     private void HandleMagnifiedState()
@@ -70,14 +72,16 @@ public class ZoomCenterController : GazeController
     protected override void OnShortPress()
     {
         base.OnShortPress();
-        WindowsMouseHelper.Click();
+        // WindowsMouseHelper.Click();
     }
 
     protected override void OnLongPressDown()
     {
         base.OnLongPressDown();
+        _holdingInvokeCount = 0; // reset counter
         _data.Snapshot();
-        EmitMagnify(BaseMagnifyFactor, ControllerEventKind.MagnifyBegin, ScreenPoint.ScreenCenter());
+        _currentCenter = _data.GazeSnapshot;
+        EmitMagnify(BaseMagnifyFactor, ControllerEventKind.MagnifyBegin, _currentCenter);
         _state = ZoomCenterState.Magnified;
         CancelMaskEvent.SetShow(true, ScreenPoint.ScreenCenter());
         ZoomCenterCropEvent.SetShow(true, _data.GazeSnapshot, _extraFactor, false);
@@ -85,10 +89,14 @@ public class ZoomCenterController : GazeController
 
     protected override void OnLongPressHolding()
     {
+        if (_holdingInvokeCount >= 1) return; // limit to two extra zoom steps
+
         base.OnLongPressHolding();
+        _holdingInvokeCount++;
         _extraFactor *= (int)App.AppSettings.ZoomCenterParameters.ExtraZoomFactorStep;
-        EmitMagnify(BaseMagnifyFactor * _extraFactor, ControllerEventKind.MagnifyUpdate, ScreenPoint.ScreenCenter());
-        ZoomCenterCropEvent.SetShow(true, GetGazeLocationAfterMagnified(), _extraFactor, true);
+        _currentCenter = GetGazeLocationAfterMagnified();
+        EmitMagnify(BaseMagnifyFactor * _extraFactor, ControllerEventKind.MagnifyUpdate, _currentCenter);
+        ZoomCenterCropEvent.SetShow(true, _currentCenter, _extraFactor, true);
     }
 
     protected override void OnLongPressUp()
@@ -102,7 +110,6 @@ public class ZoomCenterController : GazeController
         if (_state != ZoomCenterState.Magnified) return;
 
         _state = ZoomCenterState.Locking;
-        EmitMagnify(BaseMagnifyFactor * _extraFactor, ControllerEventKind.MagnifyEnd, ScreenPoint.ScreenCenter());
 
         ZoomCenterCropEvent.Hide();
         CancelMaskEvent.Hide();
@@ -110,8 +117,10 @@ public class ZoomCenterController : GazeController
         var targetPoint = GetGazeLocationAfterMagnified();
         WindowsMouseHelper.MoveCursor(targetPoint);
         WindowsMouseHelper.Click();
+        EmitMagnify(BaseMagnifyFactor * _extraFactor, ControllerEventKind.MagnifyEnd, targetPoint);
 
-        if (App.AppSettings.ZoomPursuitParameters.EnableCalibration)
+
+        if (App.AppSettings.EyeTracker.EnableCalibrationDataCollecting)
             EyeTrackingDataSource.Instance.Calibrator.AddCalibrationData(
                 _data.GazeSnapshot,
                 targetPoint);
@@ -124,14 +133,13 @@ public class ZoomCenterController : GazeController
     {
         var target = _data.Gaze;
         var centerPoint = ScreenPoint.ScreenCenter();
-        if (!IsPointInCircle(target.LogicalX, target.LogicalX,
-                centerPoint.LogicalX, centerPoint.LogicalX,
+        if (!IsPointInCircle(target.LogicalX, target.LogicalY,
+                centerPoint.LogicalX, centerPoint.LogicalY,
                 App.AppSettings.ZoomCenterParameters.ImageSize / 2))
             return _data.Gaze;
 
         var offset = (target - centerPoint) / BaseMagnifyFactor / _extraFactor;
-        var location = _data.GazeSnapshot + offset;
-        return location;
+        return _currentCenter + offset;
     }
 
     private static bool IsPointInCircle(int x, int y, float centerX, float centerY, int radius)

@@ -29,8 +29,8 @@ public partial class TestPointControl : UserControl
 {
     private const double ActivateThresholdDeg = 10;
     private const double FixationThresholdDeg = 5;
-    private const int FixationTimeThresholdMs = 500;
-    private const int CompletionTimeThresholdMs = 1000;
+    private const int FixationTimeThresholdMs = 700;
+    private const int CompletionTimeThresholdMs = 1200;
 
     private static readonly Duration AnimationDuration = new(TimeSpan.FromMilliseconds(250));
     private readonly List<GazePointRecord> _collectedData = [];
@@ -65,9 +65,7 @@ public partial class TestPointControl : UserControl
             _currentStateField = value;
 
             if (value == TestPointState.Activated && old != TestPointState.Activated)
-            {
                 Activated?.Invoke(this, EventArgs.Empty);
-            }
             UpdateVisualState();
         }
     }

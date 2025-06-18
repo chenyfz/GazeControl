@@ -1,7 +1,12 @@
+using System.Diagnostics;
+using System.IO;
 using System.Windows;
+using GazeControl.Logging;
+using GazeControl.Screen;
+using GazeControl.Utils;
 using GazeControl.Windows.Tasks;
+using Microsoft.VisualBasic;
 using Serilog;
-using GazeControl.Controller;
 
 namespace GazeControl.Windows;
 
@@ -14,13 +19,14 @@ public enum ExperimentState
 
 public partial class MainWindow : Window
 {
-    private bool _accuracyAssessmentCompleted;
+    private string _conditionOrder = string.Empty;
     private int _currentMethodIndex;
 
-    // Experiment state management
     private ExperimentState _currentState = ExperimentState.ConditionInput;
     private List<ExperimentCondition> _experimentConditions = [];
     private ExperimentProgress? _experimentProgress;
+
+    private string _participantId = string.Empty;
 
     private AppSettingWindow? _settingWindow;
 
@@ -29,8 +35,6 @@ public partial class MainWindow : Window
         InitializeComponent();
         InitializeDevices();
         UpdateUi();
-
-        EnableDriftCheckBox.IsChecked = App.AppSettings.EyeTracker.EnableArtificialDrift;
 
         App.AppSettingsUpdated += OnAppSettingsUpdated;
     }
@@ -59,10 +63,59 @@ public partial class MainWindow : Window
         try
         {
             var condition = ConditionTextBox.Text.Trim();
+            var participantId = ParticipantIdTextBox.Text.Trim();
+
+            _participantId = participantId;
+            _conditionOrder = condition;
+
+            var documentsPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            var participantDir =
+                Path.Combine(documentsPath, "GazeControl_Experiment_Data", $"Participant_{participantId}");
+            var logFilePath = Path.Combine(participantDir, $"Information_P{participantId}.jsonl");
+            if (File.Exists(logFilePath))
+            {
+                var msg = $"A log file for participant '{participantId}' already exists.\n\n" +
+                          "Click Yes to continue and append to the existing file, or No to cancel.";
+                var res = MessageBox.Show(msg, "Existing Log File Detected", MessageBoxButton.YesNo,
+                    MessageBoxImage.Warning);
+                if (res != MessageBoxResult.Yes) return;
+            }
+
+            LogConfig.Configure(participantId);
+            Log.Information("Logging started for Participant {Pid}", participantId);
+
+            var screenInfo = ScreenInfoManager.Instance.CurrentScreenInfo;
+            var screenInfoLogObj = new
+            {
+                Type = "ScreenInfo",
+                screenInfo.LogicalScreenWidth,
+                screenInfo.LogicalScreenHeight,
+                screenInfo.PhysicalScreenWidth,
+                screenInfo.PhysicalScreenHeight,
+                screenInfo.LogicalPxPerDegree,
+                screenInfo.DegreePerLogicalPx,
+                screenInfo.DpiScalingFactor
+            };
+            Log.Information("{@ScreenInfo}", screenInfoLogObj);
+
+            ExperimentLoggingManager.BeginGazeLogging();
+
             _experimentConditions = ExperimentCondition.GenerateExperimentConditionFromString(condition);
             _experimentProgress = new ExperimentProgress(_experimentConditions);
-            _currentState = ExperimentState.AccuracyAssessment;
+            _currentState = ExperimentState.MethodExecution;
             UpdateUi();
+
+            var angleParam = Err1DegRadio.IsChecked == true ? "1" : "2.5";
+            var initialSurveyUrl =
+                $"https://survey.uu.nl/jfe/form/SV_cPfHIMxiIMw9DG6?pid={Uri.EscapeDataString(_participantId)}&order={Uri.EscapeDataString(_conditionOrder)}&angle={angleParam}";
+            try
+            {
+                Process.Start(new ProcessStartInfo { FileName = initialSurveyUrl, UseShellExecute = true });
+            }
+            catch (Exception ex)
+            {
+                Log.Warning(ex, "Failed to open initial survey link");
+            }
         }
         catch (Exception ex)
         {
@@ -75,18 +128,12 @@ public partial class MainWindow : Window
     private void UpdateUi()
     {
         ConditionInputPanel.Visibility = Visibility.Collapsed;
-        AccuracyAssessmentPanel.Visibility = Visibility.Collapsed;
         MethodExecutionPanel.Visibility = Visibility.Collapsed;
 
         switch (_currentState)
         {
             case ExperimentState.ConditionInput:
                 ConditionInputPanel.Visibility = Visibility.Visible;
-                break;
-            case ExperimentState.AccuracyAssessment:
-                AccuracyAssessmentPanel.Visibility = Visibility.Visible;
-                NextToMethodsButton.Visibility =
-                    _accuracyAssessmentCompleted ? Visibility.Visible : Visibility.Collapsed;
                 break;
             case ExperimentState.MethodExecution:
                 MethodExecutionPanel.Visibility = Visibility.Visible;
@@ -97,22 +144,28 @@ public partial class MainWindow : Window
         }
     }
 
+    private bool ConfirmOverride(string message)
+    {
+        var input = Interaction.InputBox(message + "\n\nEnter password to continue:", "Confirmation", string.Empty);
+        return input == "p";
+    }
+
     private void UpdateMethodExecutionUi()
     {
         if (_experimentConditions.Count == 0) throw new Exception("No experiment conditions found.");
         var currentCondition = _experimentConditions[_currentMethodIndex];
         MethodTitleText.Text = $"Method ({_currentMethodIndex + 1}/3): ";
 
-        // Update button enabled state – only allow next unfinished step
-        TrialButton.IsEnabled = !currentCondition.TrialCompleted;
-        PrecisePointingTaskButton.IsEnabled = currentCondition.TrialCompleted && !currentCondition.Task1Completed;
-        FastPointingTaskButton.IsEnabled = currentCondition.Task1Completed && !currentCondition.Task2Completed;
-        QuestionnaireButton.IsEnabled = currentCondition.Task2Completed && !currentCondition.QuestionnaireCompleted;
+        // Buttons are always enabled
+        AccuracyAssessmentButton.IsEnabled = true;
+        TrialButton.IsEnabled = true;
+        PrecisePointingTaskButton.IsEnabled = true;
+        QuestionnaireButton.IsEnabled = true;
 
         // Update completion markers
+        AccuracyStatusText.Text = currentCondition.AccuracyAssessmentCompleted ? "✅" : string.Empty;
         TrialStatusText.Text = currentCondition.TrialCompleted ? "✅" : string.Empty;
         Task1StatusText.Text = currentCondition.Task1Completed ? "✅" : string.Empty;
-        Task2StatusText.Text = currentCondition.Task2Completed ? "✅" : string.Empty;
         QuestionnaireStatusText.Text = currentCondition.QuestionnaireCompleted ? "✅" : string.Empty;
 
         // Navigation buttons visibility
@@ -130,62 +183,102 @@ public partial class MainWindow : Window
         }
     }
 
+    // Accuracy button
     private void OnStartAccuracyAssessment(object sender, RoutedEventArgs e)
     {
-        Log.Information("Starting accuracy assessment");
-        var accuracyAssessmentWindow = new AccuracyAssessmentWindow();
-        accuracyAssessmentWindow.Closed += OnAccuracyAssessmentWindowClosed;
-        accuracyAssessmentWindow.Show();
+        var currentCondition = _experimentConditions[_currentMethodIndex];
+
+        if (currentCondition.AccuracyAssessmentCompleted)
+            if (!ConfirmOverride("Accuracy assessment already completed for this method. Re-run it?"))
+                return;
+
+        DeviceManager.Instance.ClearScaledResidualCorrection();
+        Log.Information("Starting per-method accuracy assessment (button) for method {Method}",
+            currentCondition.ControllerName);
+
+        var accWindow = new AccuracyAssessmentWindow(currentCondition);
+        accWindow.Closed += (_, _) =>
+        {
+            currentCondition.MarkAccuracyAssessmentCompleted();
+            UpdateMethodExecutionUi();
+        };
+        accWindow.Show();
     }
 
-    private void OnAccuracyAssessmentWindowClosed(object? sender, EventArgs e)
-    {
-        _accuracyAssessmentCompleted = true;
-        Log.Information("Accuracy assessment completed");
-        UpdateUi();
-    }
-
-    private void OnNextToMethods(object sender, RoutedEventArgs e)
-    {
-        _currentState = ExperimentState.MethodExecution;
-        _currentMethodIndex = 0;
-        Log.Information("Starting method execution phase");
-        ApplyControllerForCurrentCondition();
-        DeviceManager.Instance.ResetEyeTrackerCalibration();
-        UpdateUi();
-    }
-
+    // Override existing Trial handler to add password logic
     private void OnStartTrialTask(object sender, RoutedEventArgs e)
     {
+        var currentCondition = _experimentConditions[_currentMethodIndex];
+
+        if (!currentCondition.AccuracyAssessmentCompleted)
+            if (!ConfirmOverride("Accuracy assessment not completed yet. Continue to Trial anyway?"))
+                return;
+
         ApplyControllerForCurrentCondition();
-        Log.Information("Trial task started for method {MethodIndex} ({Method})",
-            _currentMethodIndex + 1, _experimentConditions[_currentMethodIndex].ControllerName);
-        var trialWindow = new TrialTaskWindow(_experimentConditions[_currentMethodIndex], _experimentProgress!);
+        ResetCalibrationAndSetCalibrationFlag(false);
+        Log.Information("Trial task started for method {Idx} ({Method})", _currentMethodIndex + 1,
+            currentCondition.ControllerName);
+        var trialWindow = new TrialTaskWindow(currentCondition, _experimentProgress!);
         trialWindow.Closed += OnTaskWindowClosed;
         trialWindow.Show();
     }
 
     private void OnStartPrecisePointingTask(object sender, RoutedEventArgs e)
     {
+        var currentCondition = _experimentConditions[_currentMethodIndex];
+
+        if (!currentCondition.TrialCompleted)
+            if (!ConfirmOverride("Trial not completed yet. Start Task 1 anyway?"))
+                return;
+
         ApplyControllerForCurrentCondition();
         ResetCalibrationAndSetCalibrationFlag(false);
-        Log.Information("Precise pointing task started for method {MethodIndex} ({Method})",
-            _currentMethodIndex + 1, _experimentConditions[_currentMethodIndex].ControllerName);
-        var pointingWindow =
-            new PrecisePointingTaskWindow(_experimentConditions[_currentMethodIndex], _experimentProgress!);
+        Log.Information("Task1 started for method {Idx} ({Method})", _currentMethodIndex + 1,
+            currentCondition.ControllerName);
+        var pointingWindow = new PrecisePointingTaskWindow(currentCondition, _experimentProgress!);
         pointingWindow.Closed += OnTaskWindowClosed;
         pointingWindow.Show();
     }
 
-    private void OnStartFastPointingTask(object sender, RoutedEventArgs e)
+    private void OnQuestionnaireDone(object sender, RoutedEventArgs e)
     {
-        ApplyControllerForCurrentCondition();
-        ResetCalibrationAndSetCalibrationFlag(true);
-        Log.Information("Fast Pointing task started for method {MethodIndex} ({Method})",
-            _currentMethodIndex + 1, _experimentConditions[_currentMethodIndex].ControllerName);
-        var fastWindow = new FastPointingTaskWindow(_experimentConditions[_currentMethodIndex], _experimentProgress!);
-        fastWindow.Closed += OnTaskWindowClosed;
-        fastWindow.Show();
+        var currentCondition = _experimentConditions[_currentMethodIndex];
+
+        if (!currentCondition.Task1Completed)
+            if (!ConfirmOverride("Task 1 not completed yet. Mark questionnaire as done anyway?"))
+                return;
+
+        // ----- Open per-method questionnaire link -----
+        if (!string.IsNullOrEmpty(_participantId) && !string.IsNullOrEmpty(_conditionOrder))
+        {
+            var methodChar = _conditionOrder.Length > _currentMethodIndex ? _conditionOrder[_currentMethodIndex] : 'A';
+            var methodSurveyUrl =
+                $"https://survey.uu.nl/jfe/form/SV_1Bt4AKssSFOZfQq?pid={Uri.EscapeDataString(_participantId)}&method={methodChar}";
+            try
+            {
+                Process.Start(new ProcessStartInfo { FileName = methodSurveyUrl, UseShellExecute = true });
+            }
+            catch (Exception ex)
+            {
+                Log.Warning(ex, "Failed to open method survey link");
+            }
+        }
+
+        currentCondition.MarkQuestionnaireCompleted();
+        UpdateMethodExecutionUi();
+    }
+
+    private void OnSkipMethod(object sender, RoutedEventArgs e)
+    {
+        if (!ConfirmOverride("Skip current method?")) return;
+
+        var currentCondition = _experimentConditions[_currentMethodIndex];
+        currentCondition.MarkAccuracyAssessmentCompleted();
+        currentCondition.MarkTrialCompleted();
+        currentCondition.MarkTask1Completed();
+        currentCondition.MarkQuestionnaireCompleted();
+
+        OnNextMethod(sender, e);
     }
 
     private void OnNextMethod(object sender, RoutedEventArgs e)
@@ -219,27 +312,12 @@ public partial class MainWindow : Window
         base.OnClosed(e);
         App.AppSettingsUpdated -= OnAppSettingsUpdated;
         DeviceManager.Instance.Dispose();
+        ExperimentLoggingManager.EndGazeLogging();
         Application.Current.Shutdown();
-    }
-
-    private void OnEnableDriftChanged(object sender, RoutedEventArgs e)
-    {
-        if (App.AppSettings.EyeTracker.EnableArtificialDrift == EnableDriftCheckBox.IsChecked) return;
-        App.AppSettings.EyeTracker.EnableArtificialDrift = EnableDriftCheckBox.IsChecked ?? false;
-        App.NotifySettingsUpdated();
-    }
-
-    // Event handler for questionnaire done
-    private void OnQuestionnaireDone(object sender, RoutedEventArgs e)
-    {
-        var currentCondition = _experimentConditions[_currentMethodIndex];
-        currentCondition.MarkQuestionnaireCompleted();
-        UpdateMethodExecutionUi();
     }
 
     private void OnTaskWindowClosed(object? sender, EventArgs e)
     {
-        // Update status based on what was completed in the condition
         UpdateMethodExecutionUi();
     }
 
@@ -250,10 +328,10 @@ public partial class MainWindow : Window
         var controllerEnum = _experimentConditions[_currentMethodIndex].ControllerName;
         var controllerNameStr = controllerEnum switch
         {
-            ControllerEnum.ZoomCenter   => "Zoom Center",
-            ControllerEnum.ZoomPad     => "Zoom Pad",
+            ControllerEnum.ZoomCenter => "Zoom Center",
+            ControllerEnum.ZoomPad => "Zoom Pad",
             ControllerEnum.ZoomPursuit => "Zoom Pursuit",
-            _                           => "Zoom Pursuit"
+            _ => "Zoom Pursuit"
         };
 
         if (App.AppSettings.Controller != controllerNameStr)
@@ -265,15 +343,23 @@ public partial class MainWindow : Window
         }
     }
 
-    private void ResetCalibrationAndSetCalibrationFlag(bool enable)
+    private void ResetCalibrationAndSetCalibrationFlag(bool applyCalibration)
     {
         DeviceManager.Instance.ResetEyeTrackerCalibration();
 
-        if (App.AppSettings.ZoomPursuitParameters.EnableCalibration != enable)
-        {
-            App.AppSettings.ZoomPursuitParameters.EnableCalibration = enable;
-            App.NotifySettingsUpdated();
-            Log.Information("Calibration flag set to {Flag}", enable);
-        }
+        if (App.AppSettings.EyeTracker.ApplyCalibration == applyCalibration) return;
+
+        App.AppSettings.EyeTracker.ApplyCalibration = applyCalibration;
+        App.NotifySettingsUpdated();
+        Log.Information("ApplyCalibration flag set to {Flag}", applyCalibration);
+    }
+
+    private void OnTargetErrorChanged(object sender, RoutedEventArgs e)
+    {
+        if (Err1DegRadio.IsChecked == true)
+            BiasConfig.TargetMeanErrorDeg = 1.0;
+        else if (Err3DegRadio.IsChecked == true)
+            BiasConfig.TargetMeanErrorDeg = 2.5;
+        Log.Information("Target mean error set to {ErrDeg}°", BiasConfig.TargetMeanErrorDeg);
     }
 }

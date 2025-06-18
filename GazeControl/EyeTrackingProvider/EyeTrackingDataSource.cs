@@ -11,7 +11,6 @@ public class EyeTrackingDataSource
     private const int DataQueueCapacity = 36;
     private static EyeTrackingDataSource? _instance;
     private readonly ConcurrentQueue<ScreenPoint> _dataQueue;
-    public readonly ICalibrator Calibrator;
     private IFilter _gazeFilter = null!;
     private ScreenPoint _lastData;
 
@@ -19,10 +18,18 @@ public class EyeTrackingDataSource
     {
         _dataQueue = new ConcurrentQueue<ScreenPoint>();
         _lastData = ScreenPoint.Zero();
-        Calibrator = new PolynomialMappingCalibrator();
+
+        InitCalibrator();
         InitFilter();
-        App.AppSettingsUpdated += InitFilter;
+
+        App.AppSettingsUpdated += () =>
+        {
+            InitFilter();
+            InitCalibrator();
+        };
     }
+
+    public ICalibrator Calibrator { get; private set; } = null!;
 
     public static EyeTrackingDataSource Instance
     {
@@ -53,6 +60,23 @@ public class EyeTrackingDataSource
         Log.Information("Using WA and Saccade Detect Filter.");
     }
 
+    private void InitCalibrator()
+    {
+        var eyeTrackerSettings = App.AppSettings.EyeTracker;
+
+        if (!eyeTrackerSettings.EnableCalibrationDataCollecting)
+        {
+            Calibrator = new DummyCalibrator();
+            return;
+        }
+
+        var baseCalibrator = new PolynomialMappingCalibrator();
+
+        Calibrator = eyeTrackerSettings.ApplyCalibration
+            ? baseCalibrator
+            : new DataCollectingCalibrator(baseCalibrator);
+    }
+
     public event Action<ScreenPoint>? OnDataUpdated;
 
     public void AddData(ScreenPoint data)
@@ -78,9 +102,6 @@ public class EyeTrackingDataSource
         var calibrated = GetCalibratedGaze(uncalibrated);
 
         gazePoint = new GazePointRecord(calibrated, uncalibrated, unfiltered);
-
-        Log.ForContext("gaze", gazePoint, true).Verbose("Gaze");
-
         return !_dataQueue.IsEmpty;
     }
 

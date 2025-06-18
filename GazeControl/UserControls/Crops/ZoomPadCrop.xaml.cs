@@ -89,18 +89,31 @@ public partial class ZoomPadCrop : IDisposable
 
         // arrows
         var distanceFromCenter = zoomParams.BorderSize / 2 + 10;
+        var outerOffset = distanceFromCenter + 100;
         const int arrowSize = 32;
 
         Canvas.SetLeft(UpArrowContainer, location.LogicalX - arrowSize / 2f);
         Canvas.SetTop(UpArrowContainer, location.LogicalY - distanceFromCenter - arrowSize);
 
+        Canvas.SetLeft(UpOuterArrowContainer, location.LogicalX - arrowSize / 2f);
+        Canvas.SetTop(UpOuterArrowContainer, location.LogicalY - outerOffset - arrowSize);
+
         Canvas.SetLeft(DownArrowContainer, location.LogicalX - arrowSize / 2f);
         Canvas.SetTop(DownArrowContainer, location.LogicalY + distanceFromCenter);
+
+        Canvas.SetLeft(DownOuterArrowContainer, location.LogicalX - arrowSize / 2f);
+        Canvas.SetTop(DownOuterArrowContainer, location.LogicalY + outerOffset);
 
         Canvas.SetLeft(LeftArrowContainer, location.LogicalX - distanceFromCenter - arrowSize);
         Canvas.SetTop(LeftArrowContainer, location.LogicalY - arrowSize / 2f);
 
+        Canvas.SetLeft(LeftOuterArrowContainer, location.LogicalX - outerOffset - arrowSize);
+        Canvas.SetTop(LeftOuterArrowContainer, location.LogicalY - arrowSize / 2f);
+
         Canvas.SetLeft(RightArrowContainer, location.LogicalX + distanceFromCenter);
         Canvas.SetTop(RightArrowContainer, location.LogicalY - arrowSize / 2f);
+
+        Canvas.SetLeft(RightOuterArrowContainer, location.LogicalX + outerOffset);
+        Canvas.SetTop(RightOuterArrowContainer, location.LogicalY - arrowSize / 2f);
     }
 }

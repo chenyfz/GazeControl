@@ -1,9 +1,14 @@
 ﻿using System.Windows;
 using System.Windows.Media;
+using GazeControl.EyeTrackingProvider;
 using GazeControl.Logging;
 using GazeControl.Screen;
 using GazeControl.UserControls.Calibration;
+using GazeControl.UserControls.Visualization;
+using GazeControl.Utils;
 using Serilog;
+
+// 引入 ExperimentCondition
 
 namespace GazeControl.Windows;
 
@@ -12,38 +17,38 @@ public partial class AccuracyAssessmentWindow : Window
     private readonly List<TestPointControl> _activeTestControls = [];
     private readonly List<List<ScreenPoint>> _allBatches = [];
     private readonly List<DataCollectionCompletedEventArgs> _collectedResults = [];
+    private readonly ExperimentCondition _condition;
     private int _completedPointsCount;
     private int _currentBatchIndex;
+    private int _recollectRound;
 
-    public AccuracyAssessmentWindow()
+    public AccuracyAssessmentWindow(ExperimentCondition condition)
     {
         InitializeComponent();
         Focus();
 
+        _condition = condition;
+
         ExperimentLoggingManager.BeginGazeLogging();
 
-        const int xCount = 6;
-        const int yCount = 5;
-        const float marginXPercentage = 0.1f;
-        const float marginYPercentage = 0.1f;
-        const float xStep = (1 - 2 * marginXPercentage) / (xCount - 1);
-        const float yStep = (1 - 2 * marginYPercentage) / (yCount - 1);
+        const int xCount = 5;
+        var allPoints = TaskPointLayout.Points;
 
-        var batch0Points = new List<ScreenPoint>();
-        var batch1Points = new List<ScreenPoint>();
+        var batch0 = new List<ScreenPoint>();
+        var batch1 = new List<ScreenPoint>();
 
-        for (var y = 0; y < yCount; y++)
-        for (var x = 0; x < xCount; x++)
+        for (var i = 0; i < allPoints.Count; i++)
         {
-            var screenPoint = ScreenPoint.FromPercentage(marginXPercentage + x * xStep, marginYPercentage + y * yStep);
-            if (y % 2 == x % 2)
-                batch0Points.Add(screenPoint);
+            var pt = allPoints[i];
+            var (xIdx, yIdx) = (i % xCount, i / xCount);
+            if (yIdx % 2 == xIdx % 2)
+                batch0.Add(pt);
             else
-                batch1Points.Add(screenPoint);
+                batch1.Add(pt);
         }
 
-        _allBatches.Add(batch0Points);
-        _allBatches.Add(batch1Points);
+        _allBatches.Add(batch0);
+        _allBatches.Add(batch1);
 
         LoadBatch(_currentBatchIndex);
     }
@@ -97,10 +102,7 @@ public partial class AccuracyAssessmentWindow : Window
         {
             if (point == activated) continue;
 
-            if (point.CurrentState is TestPointState.Activated or TestPointState.Fixation)
-            {
-                point.ResetToIdle();
-            }
+            if (point.CurrentState is TestPointState.Activated or TestPointState.Fixation) point.ResetToIdle();
         }
     }
 
@@ -109,6 +111,7 @@ public partial class AccuracyAssessmentWindow : Window
         var pointLogObj = new
         {
             Type = "AccuracyPoint",
+            Controller = _condition.ControllerName.ToString(),
             Target = result.TargetPosition,
             SampleCount = result.CollectedData.Count,
             Samples = result.CollectedData
@@ -120,8 +123,29 @@ public partial class AccuracyAssessmentWindow : Window
     private void ProcessResults()
     {
         CleanupCurrentBatchControls();
+
+        var lowQualityTargets = IdentifyLowQualityTargets();
+
+        if (lowQualityTargets.Count > 0)
+        {
+            Log.Information("{Count} low-quality targets detected, enqueue for recollection…", lowQualityTargets.Count);
+
+            _collectedResults.RemoveAll(r => lowQualityTargets.Any(t =>
+                Math.Abs(t.PercentageX - r.TargetPosition.PercentageX) < 1e-4 &&
+                Math.Abs(t.PercentageY - r.TargetPosition.PercentageY) < 1e-4));
+
+            foreach (var tgt in lowQualityTargets) _allBatches.Add([tgt]);
+            _currentBatchIndex = _allBatches.Count - lowQualityTargets.Count;
+            LoadBatch(_currentBatchIndex);
+            return;
+        }
+
         SaveResultsToLog();
         DisplayCollectedData();
+
+        ApplyScaledResidualProvider();
+
+        Log.Information("Scaled residual eye-tracking provider has been applied.");
 
         MessageBox.Show("Accuracy assessment completed!", "Completed", MessageBoxButton.OK,
             MessageBoxImage.Information);
@@ -129,11 +153,74 @@ public partial class AccuracyAssessmentWindow : Window
         Close();
     }
 
+    private List<ScreenPoint> IdentifyLowQualityTargets()
+    {
+        var badTargets = new List<ScreenPoint>();
+        var screenInfo = ScreenInfoManager.Instance.CurrentScreenInfo;
+
+        var perPointStats = new List<(ScreenPoint target, double meanErr, double stdErr, double corr)>();
+
+        foreach (var res in _collectedResults)
+        {
+            var samples = res.CollectedData;
+            if (samples.Count < 5)
+            {
+                perPointStats.Add((res.TargetPosition, double.MaxValue, double.MaxValue, 0));
+                continue;
+            }
+
+            var errsDeg = samples.Select(s =>
+            {
+                var distPx = Math.Sqrt((s.Calibrated - res.TargetPosition).PhysicalLengthSquare());
+                return distPx * screenInfo.DegreePerPhysicalPx;
+            }).ToList();
+
+            var meanErr = errsDeg.Average();
+            var stdErr = Math.Sqrt(errsDeg.Average(e => Math.Pow(e - meanErr, 2)));
+
+            double corr = 0;
+            if (samples.Count > 1)
+            {
+                var xs = samples.Select(s => (double)s.Calibrated.LogicalX).ToList();
+                var ys = samples.Select(s => (double)s.Calibrated.LogicalY).ToList();
+                var meanX = xs.Average();
+                var meanY = ys.Average();
+                double sumXY = 0, sumX2 = 0, sumY2 = 0;
+                for (var i = 0; i < xs.Count; i++)
+                {
+                    var dx = xs[i] - meanX;
+                    var dy = ys[i] - meanY;
+                    sumXY += dx * dy;
+                    sumX2 += dx * dx;
+                    sumY2 += dy * dy;
+                }
+
+                var denom = Math.Sqrt(sumX2 * sumY2);
+                if (denom > 0) corr = sumXY / denom;
+            }
+
+            perPointStats.Add((res.TargetPosition, meanErr, stdErr, corr));
+        }
+
+        var validStats = perPointStats.Where(s => s.meanErr < double.MaxValue).ToList();
+        var overallMean = validStats.Count != 0 ? validStats.Average(s => s.meanErr) : 0;
+        var overallStd =
+            validStats.Count != 0 ? Math.Sqrt(validStats.Average(s => Math.Pow(s.meanErr - overallMean, 2))) : 0;
+
+        foreach (var stat in perPointStats)
+            if (stat.meanErr > overallMean + 2 * overallStd || stat.stdErr > overallStd * 2 ||
+                Math.Abs(stat.corr) > 0.9)
+                badTargets.Add(stat.target);
+
+        return badTargets;
+    }
+
     private void SaveResultsToLog()
     {
         var summary = new
         {
             Type = "AccuracyAssessmentSummary",
+            Controller = _condition.ControllerName.ToString(),
             TotalPoints = _collectedResults.Count,
             Points = _collectedResults.Select(r => new
             {
@@ -205,5 +292,42 @@ public partial class AccuracyAssessmentWindow : Window
 
         SaveResultsToLog();
         Close();
+    }
+
+    private void ApplyScaledResidualProvider()
+    {
+        var currentProvider = DeviceManager.Instance.EyeTrackingProvider;
+        if (currentProvider == null)
+            return;
+
+        var pairs = new List<(ScreenPoint target, ScreenPoint measured)>();
+
+        foreach (var res in _collectedResults)
+        {
+            if (res.CollectedData.Count == 0) continue;
+
+            var avgMeasured = ScreenPoint.FromPercentage(
+                res.CollectedData.Average(r => r.Calibrated.PercentageX),
+                res.CollectedData.Average(r => r.Calibrated.PercentageY));
+
+            pairs.Add((res.TargetPosition, avgMeasured));
+        }
+
+        var scaledProvider = new ScaledResidualEyeTrackingProvider(
+            currentProvider, pairs, BiasConfig.TargetMeanErrorDeg, _condition.ControllerName.ToString());
+
+        var preErr = scaledProvider.PreMeanErrorDeg;
+        var postErr = preErr * scaledProvider.ScaleFactor;
+        Log.Information("{Summary}",
+            new
+            {
+                Type = "ScaledResidualSummary", PreMeanErrDeg = preErr, PostMeanErrDeg = postErr,
+                Controller = _condition.ControllerName.ToString(),
+                scaledProvider.ScaleFactor
+            });
+
+        DeviceManager.Instance.ReplaceEyeTrackingProvider(scaledProvider);
+
+        ScaledResidualVisualizationEvent.InvokeUpdateVisualization();
     }
 }
