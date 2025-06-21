@@ -13,6 +13,8 @@ data-analysis/data
 data-analysis/line-reader.json
 data-analysis/output
 data-analysis/.idea
+data-analysis/audio
+data-analysis/audio-output
 
 # Build results
 
