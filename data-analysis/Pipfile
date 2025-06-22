@@ -5,6 +5,10 @@ name = "pypi"
 
 [packages]
 openai-whisper = "*"
+matplotlib = "*"
+plotly = "*"
+pandas = "*"
+kaleido = "*"
 
 [dev-packages]
 
