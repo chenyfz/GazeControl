@@ -51,6 +51,12 @@ EVENT_RULES: list[EventRule] = [
 
     # Pointing Task End event finalizes a sequence.
     EventRule(lambda e: 'EndEvt' in e, event_handlers.handle_pointing_task_end),
+
+    # Task1 (Precise Pointing) start – enables subsequent controller event processing.
+    EventRule(
+        lambda e: e.get("@mt", "").startswith("Task1 started for method"),
+        event_handlers.handle_task1_start
+    ),
 ]
 
 def process_file(file_path: Path) -> Output:

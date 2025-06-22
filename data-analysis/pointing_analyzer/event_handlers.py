@@ -62,6 +62,10 @@ def handle_controller_event(event: dict[str, Any], context: Context):
     Handles events originating from a controller (wrapped in 'CtrlEvt').
     This is the primary handler for starting and populating pointing sequences.
     """
+    # Process controller events only within Task1 phase to avoid mixing with Trial data.
+    if not context.task1_active:
+        return
+
     ctrl_evt = event.get('CtrlEvt')
     if not isinstance(ctrl_evt, dict):
         return
@@ -258,7 +262,10 @@ def _parse_summary_field(summary_raw: Any) -> dict | None:
     return None
 
 def handle_accuracy_assessment_begin(event: dict, ctx: Context) -> None:
+    # Accuracy assessment begins – Task1 phase is ending. Reset related state.
     ctx.current_accuracy_points.clear()
+    ctx.task1_active = False
+    ctx._reset_target_state()
 
 def handle_accuracy_assessment_update(event: dict, ctx: Context) -> None:
     pts = event.get("Assessment", {}).get("Points", [])
@@ -281,4 +288,15 @@ def handle_scaled_residual_summary_init(event: dict, ctx: Context) -> None:
     assessment["PreMeanErrDeg"] = summary_obj.get("PreMeanErrDeg")
     assessment["TargetDeg"] = summary_obj.get("TargetDeg")
     assessment["ScaleFactor"] = summary_obj.get("ScaleFactor")
-    assessment["Points"] = ctx.current_accuracy_points.copy() 
+    assessment["Points"] = ctx.current_accuracy_points.copy()
+
+# --- Task1 (Precise Pointing) Start Handler ---
+
+def handle_task1_start(event: dict[str, Any], ctx: Context) -> None:
+    """Marks the beginning of the Precise Pointing Task (Task1).
+
+    When this event is detected, previous sequences (e.g., from Trial) are discarded
+    and the context is set to accept controller events for Task1 only.
+    """
+    ctx.task1_active = True
+    ctx._reset_target_state() 

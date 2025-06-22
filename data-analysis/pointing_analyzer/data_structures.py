@@ -31,6 +31,7 @@ class PointingTaskSequence:
     end_dt: float | None = None
 
     def is_valid(self) -> bool:
+        """A sequence is valid if it has a start, end, target, and method."""
         return all([
             self.start_time is not None,
             self.end_time is not None,
@@ -115,6 +116,9 @@ class Context:
     # 记录每种方法触发的 EndEvt 次数
     pointing_end_counts: dict[str, int] = field(default_factory=dict)
 
+    # Flag indicating whether we are currently within the "Task1" precise pointing phase.
+    task1_active: bool = False
+
     def start_sequence(self, method: str, start_time: str, start_pos: tuple[float, float] | None, target_pos: tuple[float, float] | None = None):
         if self.current_sequence:
             logging.warning(f"Starting a new pointing sequence for method '{method}' without a proper end to the previous one. Discarding previous.")
@@ -129,18 +133,21 @@ class Context:
     def add_gaze_point(self, pos: tuple[float, float]):
         self.last_gaze_pos = pos
         if self.current_sequence:
-            # This is a fallback. The stream is primarily populated by handle_controller_event.
+            # This is a fallback and should ideally not be the primary source of points
+            # The main logic in handle_controller_event now populates the stream directly
             pass
 
     def end_sequence(self, end_time: str) -> PointingTaskSequence | None:
         if not self.current_sequence:
             return None
             
+        # A sequence is only valid if it has gaze data in the stream.
         if not self.current_sequence.stream:
             logging.debug("Discarding sequence for method '%s' because it has no GazeStreaming data.", self.current_sequence.method)
             self.current_sequence = None
             return None
 
+        # 将 ISO 时间戳转换为 datetime 对象；解析失败立即抛错（快速失败）
         try:
             start_dt = datetime.fromisoformat(self.current_sequence.start_time.rstrip('Z'))
             end_dt_obj = datetime.fromisoformat(end_time.rstrip('Z'))
@@ -149,6 +156,7 @@ class Context:
 
         end_evt_ms = round((end_dt_obj - start_dt).total_seconds() * 1000, 2)
 
+        # 选择与 EndEvt 时间戳最接近的 streaming 采样点；如无法找到则抛错
         if not self.current_sequence.stream:
             raise ValueError("Streaming data unexpectedly empty during end_sequence despite earlier check.")
 
@@ -170,7 +178,7 @@ class Context:
             return None
         
         final_sequence = self.current_sequence
-        self.current_sequence = None  # Reset for the next sequence
+        self.current_sequence = None # Reset for the next sequence
         return final_sequence
 
     def _reset_target_state(self):

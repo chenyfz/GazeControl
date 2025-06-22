@@ -45,6 +45,9 @@ def build_figure(summary_paths: List[Path]) -> go.Figure:
     global_start_y: List[float] = []
     global_targets: set[tuple[float, float]] = set()
 
+    # Use dict to deduplicate by center coordinate
+    target_rings: dict[tuple[float, float], float] = {}
+
     for spath in summary_paths:
         data = load_summary(spath)
 
@@ -54,6 +57,13 @@ def build_figure(summary_paths: List[Path]) -> go.Figure:
         if not (screen_w and screen_h):
             print(f"[WARN] {spath.name}: missing screen dimensions, skip.")
             continue
+
+        # Determine px-per-degree for this summary (skip rings if unavailable)
+        px_per_deg = screen_info.get("px_per_degree") or screen_info.get("LogicalPxPerDegree")
+        try:
+            px_per_deg = float(px_per_deg) if px_per_deg is not None else None
+        except (TypeError, ValueError):
+            px_per_deg = None
 
         stats = data.get("pointing_stats", {})
 
@@ -74,19 +84,76 @@ def build_figure(summary_paths: List[Path]) -> go.Figure:
                 end = pct_to_px(end_pct, screen_w, screen_h)
                 target = pct_to_px(target_pct, screen_w, screen_h)
 
-                # Trajectory line
-                fig.add_trace(
-                    go.Scatter(
-                        x=[start[0], end[0]],
-                        y=[start[1], end[1]],
-                        mode="lines",
-                        line=dict(color="lightgray", width=0.8),
-                        opacity=0.3,
-                        showlegend=False,
-                        legendgroup=f"{spath.stem}_{method}",
-                        hoverinfo="skip",
+                # Determine if we need to split the trajectory at an update point
+                updates = seq.get("updates") or []
+                draw_split = method in ("ZoomCenter", "ZoomPursuit") and len(updates) > 0
+
+                if draw_split:
+                    # Use the last update sample as the split point
+                    _, upd_x_pct, upd_y_pct = updates[-1]
+                    update_px = pct_to_px([upd_x_pct, upd_y_pct], screen_w, screen_h)
+
+                    # Segment 1: start -> update
+                    fig.add_trace(
+                        go.Scatter(
+                            x=[start[0], update_px[0]],
+                            y=[start[1], update_px[1]],
+                            mode="lines+markers",
+                            line=dict(color="lightgray", width=1),
+                            marker=dict(size=2, color="lightgray"),
+                            opacity=0.3,
+                            showlegend=False,
+                            legendgroup=f"{spath.stem}_{method}",
+                            hoverinfo="skip",
+                        )
                     )
-                )
+
+                    # Segment 2: update -> end
+                    fig.add_trace(
+                        go.Scatter(
+                            x=[update_px[0], end[0]],
+                            y=[update_px[1], end[1]],
+                            mode="lines+markers",
+                            line=dict(color="lightgray", width=1),
+                            marker=dict(size=2, color="lightgray"),
+                            opacity=0.3,
+                            showlegend=False,
+                            legendgroup=f"{spath.stem}_{method}",
+                            hoverinfo="skip",
+                        )
+                    )
+
+                    # Mark update point with a subtle red dot
+                    upd_name = "Update Point"
+                    already_upd = any(t.name == upd_name for t in fig.data)
+                    fig.add_trace(
+                        go.Scatter(
+                            x=[update_px[0]],
+                            y=[update_px[1]],
+                            mode="markers",
+                            marker=dict(size=2, color="red"),
+                            opacity=0.4,
+                            name=upd_name if not already_upd else upd_name + " hidden",
+                            showlegend=not already_upd,
+                            legendgroup="updatepoints",
+                            hovertemplate="Update: (%{x:.0f}, %{y:.0f})<extra></extra>",
+                        )
+                    )
+                else:
+                    # Trajectory line (default behaviour)
+                    fig.add_trace(
+                        go.Scatter(
+                            x=[start[0], end[0]],
+                            y=[start[1], end[1]],
+                            mode="lines+markers",
+                            line=dict(color="lightgray", width=1),
+                            marker=dict(size=2, color="lightgray"),
+                            opacity=0.3,
+                            showlegend=False,
+                            legendgroup=f"{spath.stem}_{method}",
+                            hoverinfo="skip",
+                        )
+                    )
 
                 global_start_x.append(start[0])
                 global_start_y.append(start[1])
@@ -111,6 +178,8 @@ def build_figure(summary_paths: List[Path]) -> go.Figure:
                 )
 
                 global_targets.add(target)
+                if px_per_deg:
+                    target_rings.setdefault((target[0], target[1]), px_per_deg)
 
     # Plot all start points, toggleable via legend.
     if global_start_x:
@@ -142,6 +211,20 @@ def build_figure(summary_paths: List[Path]) -> go.Figure:
                 hovertemplate="Target: (%{x:.0f}, %{y:.0f})",
             )
         )
+
+    # Add concentric rings (0.5°-2°) around each target, subtle gray lines
+    if target_rings:
+        for (cx, cy), pxd in target_rings.items():
+            for deg in (0.5, 1.0, 1.5, 2.0):
+                r = pxd * deg
+                fig.add_shape(
+                    type="circle",
+                    xref="x", yref="y",
+                    x0=cx - r, x1=cx + r,
+                    y0=cy - r, y1=cy + r,
+                    line=dict(color="rgba(128,128,128,0.15)", width=1),
+                    layer="below",
+                )
 
     fig.update_yaxes(autorange="reversed", title_text="Screen Y (pixels)")
     fig.update_xaxes(title_text="Screen X (pixels)")

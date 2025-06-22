@@ -28,21 +28,24 @@ def post_process_sequences(sequences: list[PointingTaskSequence]) -> dict[str, l
     - Deduplicates consecutive sequences with the same target.
     - Caps the number of sequences per method to the last 20.
     """
+    # Group sequences by method
     by_method = defaultdict(list)
     for seq in sequences:
         by_method[seq.method].append(seq)
     
+    # Apply post-processing to each method's list of sequences
     processed_by_method = {}
     for method, seq_list in by_method.items():
         final_sequences = []
         for seq in seq_list:
-            # If consecutive sequences have the same target, keep only the latest one.
+            # 如果连续 target 相同，则用新的序列替换旧的（保留最新一次尝试）
             if final_sequences and final_sequences[-1].target_pos == seq.target_pos:
                 logging.debug(f"Replacing earlier EndEvt for {method} target={seq.target_pos}")
-                final_sequences[-1] = seq
+                final_sequences[-1] = seq  # 更新为最新序列
             else:
                 final_sequences.append(seq)
         
+        # Capping logic
         if len(final_sequences) > 20:
             final_sequences = final_sequences[-20:]
             
@@ -74,21 +77,22 @@ def main(input_dir: Path, output_dir: Path):
             logging.info(f"Processing: {log_file.name}")
             processed_output = process_file(log_file)
 
+            # Post-process the raw sequence list
             final_sequences_by_method = post_process_sequences(processed_output.sequences)
             
-            # Construct the output structure, same as in a previous analysis script.
+            # --- 构造与 main-backup.py 相同的输出结构 ---
             screen_info_dict = processed_output.screen_info.__dict__ if processed_output.screen_info else None
 
             # pointing_stats: { method: {"sequences": [...] } }
             pointing_stats = {
-                m: {"sequences": seqs}  # seqs is already a list[dict]
+                m: {"sequences": seqs}  # seqs 已经是 list[dict]
                 for m, seqs in final_sequences_by_method.items()
             }
 
-            # Counts of all EndEvt triggers from the processor.
+            # pointing_end_counts 直接来自处理器（包含所有 EndEvt）
             end_counts = processed_output.pointing_end_counts
 
-            # Counts of sequences that are actually written to the output file.
+            # 统计最终将写入的序列数量（每方法）
             seq_counts = {m: len(seqs) for m, seqs in final_sequences_by_method.items()}
 
             final_output_dict = {
@@ -103,13 +107,13 @@ def main(input_dir: Path, output_dir: Path):
             logging.info("Pointing end counts: %s", end_counts)
             logging.info("Effective sequences written: %s", seq_counts)
 
-            # Output human-readable (indented) file.
+            # --- Output human-readable (indented) file ---
             output_path_readable = output_dir / log_file.with_suffix('.json').name
             with output_path_readable.open('w', encoding='utf-8') as f:
                 json.dump(final_output_dict, f, indent=2, ensure_ascii=False)
             logging.info(f"Successfully wrote summary to {output_path_readable.name}")
 
-            # Output machine-readable (compact) file.
+            # --- Output machine-readable (compact) file ---
             output_path_compact = output_dir / log_file.with_suffix('.min.json').name
             with output_path_compact.open('w', encoding='utf-8') as f:
                 json.dump(final_output_dict, f, ensure_ascii=False)

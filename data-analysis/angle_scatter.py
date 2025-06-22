@@ -18,6 +18,7 @@ import plotly.express as px
 import pandas as pd
 import numpy as np
 import plotly.graph_objects as go
+import argparse  # 新增，用于解析命令行参数
 
 SCRIPT_DIR = Path(__file__).parent.resolve()
 DEFAULT_PATTERN = SCRIPT_DIR / "output" / "*.json"
@@ -97,7 +98,25 @@ def gather_rows(summary_files: List[Path]):
 
 
 def main():
-    paths_cli = [Path(p) for p in sys.argv[1:]]
+    # ------------- CLI 参数解析 -----------------------------
+    parser = argparse.ArgumentParser(
+        description="Interactive scatter plot of start vs. end angular error",
+    )
+    parser.add_argument(
+        "files",
+        nargs="*",
+        help="Path(s) to summary JSON files. Default: output/*.json",
+    )
+    parser.add_argument(
+        "--no-cook",
+        action="store_true",
+        help="Disable Cook distance based outlier removal in regression.",
+    )
+    args = parser.parse_args()
+
+    use_cook = not args.no_cook
+
+    paths_cli = [Path(p) for p in args.files]
     if paths_cli:
         summary_files = paths_cli
     else:
@@ -113,8 +132,16 @@ def main():
 
     df = pd.DataFrame(rows)
 
+    # --- Filter out sequences marked as unsuccessful -----------------------
+    before_success_cnt = len(df)
+    # 只过滤明确标记为 False 的记录，None 视为未知保留
+    df = df[df["success"] != False]
+    removed_success_cnt = before_success_cnt - len(df)
+    if removed_success_cnt > 0:
+        print(f"Removed {removed_success_cnt} sequences with success == False (out of {before_success_cnt}).")
+
     before_cnt = len(df)
-    df = df[(df["start_deg"] <= 10) & (df["end_deg"] <= 4)]
+    # df = df[(df["start_deg"] <= 10) & (df["end_deg"] <= 4)]
     after_cnt = len(df)
     if before_cnt != after_cnt:
         print(f"Filtered rows: {before_cnt - after_cnt} out of {before_cnt} (start>10° or end>4°)")
@@ -158,19 +185,66 @@ def main():
     fig_reg.update_layout(title="Angular Error: Start vs End with Regression")
     add_reference_lines(fig_reg)
 
+    total_outliers_removed = 0  # 记录全部剔除的高 Cook 距离点数量
+
     # Add linear regression lines
     for method, group in df.groupby("method"):
-        if len(group) < 2:
+        x_all = group["start_deg"].values
+        y_all = group["end_deg"].values
+        n = len(x_all)
+
+        # 当不开启 Cook 过滤或样本太少时，直接拟合
+        if (not use_cook) or n < 3:
+            slope, intercept = np.polyfit(x_all, y_all, 1)
+            print(f"{method}: y = {slope:.3f} * x + {intercept:.3f}  (n={n}, Cook OFF)")
+            x_line = np.linspace(0, x_all.max() if n else 0, 100)
+            y_line = slope * x_line + intercept
+            fig_reg.add_trace(go.Scatter(x=x_line, y=y_line, mode="lines",
+                                         line=dict(color=METHOD_COLORS.get(method, "black"), dash="solid"),
+                                         name=f"{method} fit"))
             continue
-        x = group["start_deg"].values
-        y = group["end_deg"].values
+
+        # ----------------- 执行 Cook 距离过滤 ----------------
+        slope_init, intercept_init = np.polyfit(x_all, y_all, 1)
+        y_pred = slope_init * x_all + intercept_init
+        residuals = y_all - y_pred
+
+        p = 2  # 参数数量（截距 + 斜率）
+        mse_den = n - p
+        if mse_den <= 0:
+            mask_inlier = np.full_like(residuals, True, dtype=bool)
+        else:
+            mse = np.sum(residuals ** 2) / mse_den
+            x_mean = x_all.mean()
+            sxx = np.sum((x_all - x_mean) ** 2)
+            if sxx == 0:
+                h_i = np.full_like(x_all, 1.0 / n)
+            else:
+                h_i = (1 / n) + ((x_all - x_mean) ** 2) / sxx
+            cook_d = (residuals ** 2) / (p * mse) * (h_i / (1 - h_i) ** 2)
+            threshold = 4 / n  # 常用经验阈值
+            mask_inlier = cook_d <= threshold
+
+        outliers_cnt = (~mask_inlier).sum()
+        total_outliers_removed += int(outliers_cnt)
+
+        x = x_all[mask_inlier]
+        y = y_all[mask_inlier]
+        if len(x) < 2:
+            x, y = x_all, y_all
+            outliers_cnt = 0
+
         slope, intercept = np.polyfit(x, y, 1)
-        print(f"{method}: y = {slope:.3f} * x + {intercept:.3f}  (n={len(group)})")
-        x_line = np.linspace(0, x.max(), 100)
+        print(f"{method}: y = {slope:.3f} * x + {intercept:.3f}  (n={len(x)}, removed Cook outliers={outliers_cnt})")
+
+        x_line = np.linspace(0, x.max() if len(x) else 0, 100)
         y_line = slope * x_line + intercept
         fig_reg.add_trace(go.Scatter(x=x_line, y=y_line, mode="lines",
                                      line=dict(color=METHOD_COLORS.get(method, "black"), dash="solid"),
                                      name=f"{method} fit"))
+
+    if use_cook and total_outliers_removed > 0:
+        print(f"Total Cook-outlier points removed in regression: {total_outliers_removed}.")
 
     fig_scatter.show()
     fig_reg.show()
