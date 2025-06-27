@@ -3,6 +3,7 @@ using GazeControl.Calibration;
 using GazeControl.Filter;
 using GazeControl.Screen;
 using Serilog;
+using GazeControl.Windows;
 
 namespace GazeControl.EyeTrackingProvider;
 
@@ -42,10 +43,32 @@ public class EyeTrackingDataSource
 
     private void InitFilter()
     {
-        if (App.AppSettings.Filter.EnableFilter == false)
+        // Determine current provider type (may be null during startup)
+        var providerTypeName = DeviceManager.Instance.EyeTrackingProvider?.GetType().Name ?? "<None>";
+
+        bool needFilter = App.AppSettings.Filter.EnableFilter;
+
+        // Hard-coded mapping:
+        // • IMotionsProvider → use the custom WA + Saccade filter
+        // • TobiiEyeTracker5Provider and TobiiProEyeTrackerProvider → disable application-level filtering
+        switch (providerTypeName)
+        {
+            case nameof(IMotionsProvider):
+                // keep setting value (EnableFilter)
+                break;
+            case nameof(TobiiEyeTracker5Provider):
+            case nameof(TobiiProEyeTrackerProvider):
+                needFilter = false;
+                break;
+            default:
+                // fallback to app setting
+                break;
+        }
+
+        if (!needFilter)
         {
             _gazeFilter = new DummyFilter();
-            Log.Information("Eye tracking filter is disabled by settings.");
+            Log.Information("Eye tracking filter disabled for provider {Provider}", providerTypeName);
             return;
         }
 
@@ -57,7 +80,7 @@ public class EyeTrackingDataSource
             App.AppSettings.Filter.CoolDownFrame,
             App.AppSettings.Filter.MadFactor)
         );
-        Log.Information("Using WA and Saccade Detect Filter.");
+        Log.Information("Using WA and Saccade Detect Filter for provider {Provider}", providerTypeName);
     }
 
     private void InitCalibrator()
@@ -108,5 +131,10 @@ public class EyeTrackingDataSource
     public ScreenPoint GetCalibratedGaze(ScreenPoint point)
     {
         return Calibrator.GetCalibratedGaze(point);
+    }
+
+    public void UpdateFilterByProvider()
+    {
+        InitFilter();
     }
 }

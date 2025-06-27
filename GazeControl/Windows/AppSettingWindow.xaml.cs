@@ -109,6 +109,9 @@ public partial class AppSettingWindow : Window
             case "iMotions":
                 EyeTrackerIMotionsRadio.IsChecked = true;
                 break;
+            case "Tobii Pro":
+                EyeTrackerTobiiProRadio.IsChecked = true;
+                break;
             default:
                 EyeTrackerTobiiRadio.IsChecked = true;
                 break;
@@ -142,6 +145,7 @@ public partial class AppSettingWindow : Window
         var settings = App.AppSettings.EyeTracker;
         if (EyeTrackerIMotionsRadio.IsChecked == true) settings.Name = "iMotions";
         else if (EyeTrackerTobiiRadio.IsChecked == true) settings.Name = "Tobii Eye Tracker 5";
+        else if (EyeTrackerTobiiProRadio.IsChecked == true) settings.Name = "Tobii Pro";
         settings.SamplingHz =
             InputUtils.GetIntFromInput(EyeTrackerSamplingHzInput, settings.SamplingHz, positiveOnly: true);
 

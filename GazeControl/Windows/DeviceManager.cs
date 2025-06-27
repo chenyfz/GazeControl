@@ -34,11 +34,12 @@ public class DeviceManager : IDisposable
         {
             ScreenInfoManager.Instance.UpdateScreenInfo();
 
-            // 创建新的底层 provider
+            // Create a new low-level provider instance
             var providerName = App.AppSettings.EyeTracker.Name;
             var newProvider = GetEyeTrackingProviderByName(providerName);
 
-            // 如果当前 provider 是带残差缩放的 wrapper，则仅替换其内部 provider
+            // If the current provider is wrapped by ScaledResidualEyeTrackingProvider,
+            // replace only its inner source provider
             if (EyeTrackingProvider is ScaledResidualEyeTrackingProvider scaledProvider)
             {
                 scaledProvider.ReplaceSourceProvider(newProvider);
@@ -47,13 +48,14 @@ public class DeviceManager : IDisposable
                 return true;
             }
 
-            // 否则按照常规流程替换整个 provider
+            // Otherwise dispose the old provider and attach the new one
             EyeTrackingProvider?.Stop();
             EyeTrackingProvider?.Dispose();
 
             EyeTrackingProvider = newProvider;
             EyeTrackingProvider.Start();
             EyeTrackingProvider.EyeTrackingUpdate += EyeTrackingDataSource.Instance.AddData;
+            EyeTrackingDataSource.Instance.UpdateFilterByProvider();
             Log.Information("Eye tracking provider initialized: {ProviderName}", providerName);
             return true;
         }
@@ -95,6 +97,7 @@ public class DeviceManager : IDisposable
         IEyeTrackingProvider provider = name.Trim() switch
         {
             "Tobii Eye Tracker 5" => new TobiiEyeTracker5Provider(),
+            "Tobii Pro" => new TobiiProEyeTrackerProvider(),
             "iMotions" => new IMotionsProvider(),
             _ => throw new ArgumentException($"Invalid eye tracking provider name: {name}", nameof(name))
         };
@@ -133,6 +136,7 @@ public class DeviceManager : IDisposable
         EyeTrackingProvider = newProvider;
         EyeTrackingProvider.Start();
         EyeTrackingProvider.EyeTrackingUpdate += EyeTrackingDataSource.Instance.AddData;
+        EyeTrackingDataSource.Instance.UpdateFilterByProvider();
 
         Log.Information("Eye tracking provider replaced: {ProviderType}", newProvider.GetType().Name);
     }
@@ -142,17 +146,18 @@ public class DeviceManager : IDisposable
         if (EyeTrackingProvider is not ScaledResidualEyeTrackingProvider)
             return;
 
-        // 停止并释放包装器
+        // Stop and dispose the residual wrapper
         EyeTrackingProvider.EyeTrackingUpdate -= EyeTrackingDataSource.Instance.AddData;
         EyeTrackingProvider.Stop();
         EyeTrackingProvider.Dispose();
 
-        // 创建新的原始 provider
+        // Create a fresh raw provider
         var providerName = App.AppSettings.EyeTracker.Name;
         var newProvider = GetEyeTrackingProviderByName(providerName);
         EyeTrackingProvider = newProvider;
         EyeTrackingProvider.Start();
         EyeTrackingProvider.EyeTrackingUpdate += EyeTrackingDataSource.Instance.AddData;
+        EyeTrackingDataSource.Instance.UpdateFilterByProvider();
 
         Log.Information("Scaled residual correction cleared; provider reset to raw: {ProviderName}", providerName);
     }

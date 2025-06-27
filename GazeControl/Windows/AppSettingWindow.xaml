@@ -54,6 +54,7 @@
                 <StackPanel Orientation="Vertical" Margin="0,0,0,5">
                     <RadioButton x:Name="EyeTrackerIMotionsRadio" GroupName="EyeTrackerOptions" Content="iMotions"
                                  Margin="0,0,0,6" />
+                    <RadioButton x:Name="EyeTrackerTobiiProRadio" GroupName="EyeTrackerOptions" Content="Tobii Pro" Margin="0,0,0,6" />
                     <RadioButton x:Name="EyeTrackerTobiiRadio" GroupName="EyeTrackerOptions"
                                  Content="Tobii Eye Tracker 5" Margin="0,0,0,0" />
                 </StackPanel>
