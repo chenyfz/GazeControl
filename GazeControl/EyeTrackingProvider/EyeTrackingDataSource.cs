@@ -54,10 +54,10 @@ public class EyeTrackingDataSource
         switch (providerTypeName)
         {
             case nameof(IMotionsProvider):
+            case nameof(TobiiProEyeTrackerProvider):
                 // keep setting value (EnableFilter)
                 break;
             case nameof(TobiiEyeTracker5Provider):
-            case nameof(TobiiProEyeTrackerProvider):
                 needFilter = false;
                 break;
             default:

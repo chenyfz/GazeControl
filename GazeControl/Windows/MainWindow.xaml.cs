@@ -215,7 +215,6 @@ public partial class MainWindow : Window
                 return;
 
         ApplyControllerForCurrentCondition();
-        ResetCalibrationAndSetCalibrationFlag(false);
         Log.Information("Trial task started for method {Idx} ({Method})", _currentMethodIndex + 1,
             currentCondition.ControllerName);
         var trialWindow = new TrialTaskWindow(currentCondition, _experimentProgress!);
@@ -232,7 +231,6 @@ public partial class MainWindow : Window
                 return;
 
         ApplyControllerForCurrentCondition();
-        ResetCalibrationAndSetCalibrationFlag(false);
         Log.Information("Task1 started for method {Idx} ({Method})", _currentMethodIndex + 1,
             currentCondition.ControllerName);
         var pointingWindow = new PrecisePointingTaskWindow(currentCondition, _experimentProgress!);

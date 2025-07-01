@@ -15,6 +15,7 @@ data-analysis/output
 data-analysis/.idea
 data-analysis/audio
 data-analysis/audio-output
+data-analysis/audio.bat
 
 # Build results
 
