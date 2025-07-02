@@ -9,11 +9,11 @@ If no paths are provided, it searches for JSON files in `output/*.json`.
 from __future__ import annotations
 
 import json
-import sys
 from pathlib import Path
 from typing import Dict, List
 
-import plotly.graph_objects as go
+import matplotlib.pyplot as plt
+import seaborn as sns
 
 SCRIPT_DIR = Path(__file__).parent.resolve()
 # Default search pattern: output/*.json in the script's directory.
@@ -37,8 +37,9 @@ def load_summary(fp: Path) -> Dict:
     with fp.open("r", encoding="utf-8") as f:
         return json.load(f)
 
-def build_figure(summary_paths: List[Path]) -> go.Figure:
-    fig = go.Figure()
+def build_figure(summary_paths: List[Path]):
+    sns.set_theme(style="whitegrid")
+    fig, ax = plt.subplots(figsize=(12, 8), dpi=150)
 
     # Collect all start points and unique targets
     global_start_x: List[float] = []
@@ -80,9 +81,19 @@ def build_figure(summary_paths: List[Path]) -> go.Figure:
                 if None in start_pct or None in end_pct or None in target_pct:
                     continue
 
-                start = pct_to_px(start_pct, screen_w, screen_h)
-                end = pct_to_px(end_pct, screen_w, screen_h)
-                target = pct_to_px(target_pct, screen_w, screen_h)
+                # 计算屏幕宽/高对应的视觉角
+                if not px_per_deg:
+                    continue  # 缺少关键转换参数
+
+                w_deg = screen_w / px_per_deg
+                h_deg = screen_h / px_per_deg
+
+                def pct_to_deg(pct):
+                    return pct[0] * w_deg, pct[1] * h_deg
+
+                start = pct_to_deg(start_pct)
+                end = pct_to_deg(end_pct)
+                target = pct_to_deg(target_pct)
 
                 # Determine if we need to split the trajectory at an update point
                 updates = seq.get("updates") or []
@@ -91,162 +102,72 @@ def build_figure(summary_paths: List[Path]) -> go.Figure:
                 if draw_split:
                     # Use the last update sample as the split point
                     _, upd_x_pct, upd_y_pct = updates[-1]
-                    update_px = pct_to_px([upd_x_pct, upd_y_pct], screen_w, screen_h)
+                    update_px = pct_to_deg([upd_x_pct, upd_y_pct])
 
                     # Segment 1: start -> update
-                    fig.add_trace(
-                        go.Scatter(
-                            x=[start[0], update_px[0]],
-                            y=[start[1], update_px[1]],
-                            mode="lines+markers",
-                            line=dict(color="lightgray", width=1),
-                            marker=dict(size=2, color="lightgray"),
-                            opacity=0.3,
-                            showlegend=False,
-                            legendgroup=f"{spath.stem}_{method}",
-                            hoverinfo="skip",
-                        )
-                    )
+                    ax.plot([start[0], update_px[0]], [start[1], update_px[1]], color="lightgray", linewidth=1, alpha=0.3)
 
                     # Segment 2: update -> end
-                    fig.add_trace(
-                        go.Scatter(
-                            x=[update_px[0], end[0]],
-                            y=[update_px[1], end[1]],
-                            mode="lines+markers",
-                            line=dict(color="lightgray", width=1),
-                            marker=dict(size=2, color="lightgray"),
-                            opacity=0.3,
-                            showlegend=False,
-                            legendgroup=f"{spath.stem}_{method}",
-                            hoverinfo="skip",
-                        )
-                    )
+                    ax.plot([update_px[0], end[0]], [update_px[1], end[1]], color="lightgray", linewidth=1, alpha=0.3)
 
                     # Mark update point with a subtle red dot
-                    upd_name = "Update Point"
-                    already_upd = any(t.name == upd_name for t in fig.data)
-                    fig.add_trace(
-                        go.Scatter(
-                            x=[update_px[0]],
-                            y=[update_px[1]],
-                            mode="markers",
-                            marker=dict(size=2, color="red"),
-                            opacity=0.4,
-                            name=upd_name if not already_upd else upd_name + " hidden",
-                            showlegend=not already_upd,
-                            legendgroup="updatepoints",
-                            hovertemplate="Update: (%{x:.0f}, %{y:.0f})<extra></extra>",
-                        )
-                    )
+                    ax.plot([update_px[0]], [update_px[1]], marker="o", markersize=2, color="red", alpha=0.4)
                 else:
                     # Trajectory line (default behaviour)
-                    fig.add_trace(
-                        go.Scatter(
-                            x=[start[0], end[0]],
-                            y=[start[1], end[1]],
-                            mode="lines+markers",
-                            line=dict(color="lightgray", width=1),
-                            marker=dict(size=2, color="lightgray"),
-                            opacity=0.3,
-                            showlegend=False,
-                            legendgroup=f"{spath.stem}_{method}",
-                            hoverinfo="skip",
-                        )
-                    )
+                    ax.plot([start[0], end[0]], [start[1], end[1]], color="lightgray", linewidth=1, alpha=0.3)
 
                 global_start_x.append(start[0])
                 global_start_y.append(start[1])
 
                 # End point marker
                 success = seq.get("success")
-                marker_symbol = "circle" if success else "x"
-                end_name = f"{method} ({'Success' if success else 'Failure'})"
-                already = any(t.name == end_name for t in fig.data)
-                fig.add_trace(
-                    go.Scatter(
-                        x=[end[0]],
-                        y=[end[1]],
-                        mode="markers",
-                        marker=dict(size=3, symbol=marker_symbol, color=color, line=dict(color="black", width=0.8)),
-                        opacity=0.3,
-                        name=end_name if not already else end_name + " hidden",
-                        showlegend=not already,
-                        legendgroup=end_name,
-                        hovertemplate=f"End: (%{{x:.0f}}, %{{y:.0f}})<br>success={success} <extra>{method}</extra>",
-                    )
-                )
+                marker_symbol = "o" if success else "x"
+                ax.plot([end[0]], [end[1]], marker=marker_symbol, markersize=3, color=color, alpha=0.3)
 
                 global_targets.add(target)
                 if px_per_deg:
-                    target_rings.setdefault((target[0], target[1]), px_per_deg)
+                    target_rings.setdefault((target[0], target[1]), 1.0)  # 半径单位直接用度
 
     # Plot all start points, toggleable via legend.
     if global_start_x:
-        fig.add_trace(
-            go.Scatter(
-                x=global_start_x,
-                y=global_start_y,
-                mode="markers",
-                marker=dict(size=2, color="lightgray"),
-                name="Start Points",
-                opacity=0.3,
-                legendgroup="startpoints",
-                hoverinfo="skip",
-            )
-        )
+        ax.scatter(global_start_x, global_start_y, s=2, color="lightgray", alpha=0.3)
 
     # Plot unique target locations as crosses.
     if global_targets:
         txs, tys = zip(*global_targets)
-        fig.add_trace(
-            go.Scatter(
-                x=list(txs),
-                y=list(tys),
-                mode="markers",
-                marker=dict(size=5, symbol="cross", color="black"),
-                name="Targets (+)",
-                legendgroup="targets",
-                showlegend=False,
-                hovertemplate="Target: (%{x:.0f}, %{y:.0f})",
-            )
-        )
+        ax.scatter(txs, tys, marker="x", s=5, color="black")
 
     # Add concentric rings (0.5°-2°) around each target, subtle gray lines
     if target_rings:
-        for (cx, cy), pxd in target_rings.items():
+        for (cx, cy), _ in target_rings.items():
             for deg in (0.5, 1.0, 1.5, 2.0):
-                r = pxd * deg
-                fig.add_shape(
-                    type="circle",
-                    xref="x", yref="y",
-                    x0=cx - r, x1=cx + r,
-                    y0=cy - r, y1=cy + r,
-                    line=dict(color="rgba(128,128,128,0.15)", width=1),
-                    layer="below",
-                )
+                r = deg
+                circle = plt.Circle((cx, cy), r, color="gray", fill=False, linewidth=1, alpha=0.15)
+                ax.add_artist(circle)
 
-    fig.update_yaxes(autorange="reversed", title_text="Screen Y (pixels)")
-    fig.update_xaxes(title_text="Screen X (pixels)")
-    fig.update_layout(title="Pointing Task Trajectories (Interactive)", legend_title_text="Legend")
-    fig.update_layout(template="plotly_white", hovermode="closest")
+    ax.set_xlabel("Horizontal visual angle (deg)")
+    ax.set_ylabel("Vertical visual angle (deg)")
+    ax.set_title("Pointing Task Trajectories (visual angle)")
+
+    # 设定坐标范围 0 到整屏视觉角
+    if 'w_deg' in locals() and 'h_deg' in locals():
+        ax.set_xlim(0, w_deg)
+        ax.set_ylim(h_deg, 0)
+
+    sns.despine()
 
     return fig
 
 
 def main():
-    # Use paths from CLI arguments if provided, otherwise search the default pattern.
-    paths_from_cli = [Path(p) for p in sys.argv[1:]]
-    if paths_from_cli:
-        summary_files = paths_from_cli
-    else:
-        summary_files = list(DEFAULT_PATTERN.parent.glob(DEFAULT_PATTERN.name))
-        if not summary_files:
-            print(f"No summary files found under {DEFAULT_PATTERN.parent}")
-            sys.exit(1)
+    # 简化：始终扫描默认 output 目录
+    summary_files = list(DEFAULT_PATTERN.parent.glob(DEFAULT_PATTERN.name))
+    if not summary_files:
+        print(f"No summary files found under {DEFAULT_PATTERN.parent}")
+        return
 
     fig = build_figure(summary_files)
-    fig.show()
+    plt.show()
 
 
 if __name__ == "__main__":

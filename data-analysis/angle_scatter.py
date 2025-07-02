@@ -14,11 +14,10 @@ import sys
 from pathlib import Path
 from typing import Dict, List
 
-import plotly.express as px
+import seaborn as sns
+import matplotlib.pyplot as plt
 import pandas as pd
 import numpy as np
-import plotly.graph_objects as go
-import argparse  # 新增，用于解析命令行参数
 
 SCRIPT_DIR = Path(__file__).parent.resolve()
 DEFAULT_PATTERN = SCRIPT_DIR / "output" / "*.json"
@@ -98,32 +97,13 @@ def gather_rows(summary_files: List[Path]):
 
 
 def main():
-    # ------------- CLI 参数解析 -----------------------------
-    parser = argparse.ArgumentParser(
-        description="Interactive scatter plot of start vs. end angular error",
-    )
-    parser.add_argument(
-        "files",
-        nargs="*",
-        help="Path(s) to summary JSON files. Default: output/*.json",
-    )
-    parser.add_argument(
-        "--no-cook",
-        action="store_true",
-        help="Disable Cook distance based outlier removal in regression.",
-    )
-    args = parser.parse_args()
+    # --------- 简化：默认启用 Cook 过滤，扫描默认目录 ---------
+    use_cook = True
 
-    use_cook = not args.no_cook
-
-    paths_cli = [Path(p) for p in args.files]
-    if paths_cli:
-        summary_files = paths_cli
-    else:
-        summary_files = list(DEFAULT_PATTERN.parent.glob(DEFAULT_PATTERN.name))
-        if not summary_files:
-            print("No summary *.json found.")
-            sys.exit(1)
+    summary_files = list(DEFAULT_PATTERN.parent.glob(DEFAULT_PATTERN.name))
+    if not summary_files:
+        print("No summary *.json found.")
+        sys.exit(1)
 
     rows = gather_rows(summary_files)
     if not rows:
@@ -146,44 +126,36 @@ def main():
     if before_cnt != after_cnt:
         print(f"Filtered rows: {before_cnt - after_cnt} out of {before_cnt} (start>10° or end>4°)")
 
-    def base_scatter(data: pd.DataFrame, weak: bool = False) -> go.Figure:
-        fig_base = px.scatter(
-            data,
-            x="start_deg",
-            y="end_deg",
-            color="method",
-            color_discrete_map=METHOD_COLORS,
-            hover_data=["pid", "method", "start_deg", "end_deg", "success"],
-            opacity=0.2 if weak else 0.4,
-        )
-        fig_base.update_traces(marker=dict(size=3 if weak else 4))
-        fig_base.update_layout(
-            xaxis_title="Start Error (deg)",
-            yaxis_title="End Error (deg)",
-            template="plotly_white",
-        )
-        return fig_base
+    sns.set_theme(style="whitegrid")
 
     max_val = max(df["start_deg"].max(), df["end_deg"].max())
 
-    def add_reference_lines(fig_obj: go.Figure):
-        fig_obj.add_shape(type="line", x0=0, y0=0, x1=max_val, y1=max_val,
-                          line=dict(dash="dash", color="rgba(128,128,128,0.3)"))
-        x_line = np.linspace(0, max_val, 100)
-        fig_obj.add_trace(go.Scatter(x=x_line, y=0.25 * x_line, mode="lines",
-                                      line=dict(color="rgba(0,0,0,0.3)", dash="dot"),
-                                      name="y = 0.25x"))
-        fig_obj.add_trace(go.Scatter(x=x_line, y=0.5 * x_line, mode="lines",
-                                      line=dict(color="rgba(0,0,0,0.3)", dash="dash"),
-                                      name="y = 0.5x"))
+    # ---------- 基础散点图 -----------------------------
+    fig_scatter, ax_scatter = plt.subplots(figsize=(8, 6), dpi=150)
+    sns.scatterplot(data=df, x="start_deg", y="end_deg", hue="method",
+                    palette=METHOD_COLORS, alpha=0.4, s=20, ax=ax_scatter)
 
-    fig_scatter = base_scatter(df, weak=False)
-    fig_scatter.update_layout(title="Angular Error: Start vs End (Scatter Only)")
-    add_reference_lines(fig_scatter)
+    # 参考线
+    ax_scatter.plot([0, 6], [0, 6], linestyle="--", color="gray", alpha=0.3)
+    x_line = np.linspace(0, 6, 100)
+    ax_scatter.plot(x_line, 0.25 * x_line, linestyle=":", color="black", alpha=0.3, label="y = 0.25x")
+    ax_scatter.plot(x_line, 0.5 * x_line, linestyle="-.", color="black", alpha=0.3, label="y = 0.5x")
 
-    fig_reg = base_scatter(df, weak=True)
-    fig_reg.update_layout(title="Angular Error: Start vs End with Regression")
-    add_reference_lines(fig_reg)
+    ax_scatter.set_xlim(0, 6)
+    ax_scatter.set_ylim(0, 4)
+    ax_scatter.set_xlabel("Start Error (deg)")
+    ax_scatter.set_ylabel("End Error (deg)")
+    ax_scatter.set_title("Angular Error: Start vs End (Scatter Only)")
+    ax_scatter.legend()
+
+    # ---------- 散点 + 回归 -----------------------------
+    fig_reg, ax_reg = plt.subplots(figsize=(8, 6), dpi=150)
+    sns.scatterplot(data=df, x="start_deg", y="end_deg", hue="method",
+                    palette=METHOD_COLORS, alpha=0.2, s=15, ax=ax_reg, legend=False)
+
+    ax_reg.plot([0, 6], [0, 6], linestyle="--", color="gray", alpha=0.3)
+    ax_reg.plot(x_line, 0.25 * x_line, linestyle=":", color="black", alpha=0.3)
+    ax_reg.plot(x_line, 0.5 * x_line, linestyle="-.", color="black", alpha=0.3)
 
     total_outliers_removed = 0  # 记录全部剔除的高 Cook 距离点数量
 
@@ -199,9 +171,10 @@ def main():
             print(f"{method}: y = {slope:.3f} * x + {intercept:.3f}  (n={n}, Cook OFF)")
             x_line = np.linspace(0, x_all.max() if n else 0, 100)
             y_line = slope * x_line + intercept
-            fig_reg.add_trace(go.Scatter(x=x_line, y=y_line, mode="lines",
-                                         line=dict(color=METHOD_COLORS.get(method, "black"), dash="solid"),
-                                         name=f"{method} fit"))
+            x_line_local = np.linspace(0, 6, 100)
+            y_line_local = slope * x_line_local + intercept
+            ax_reg.plot(x_line_local, y_line_local, color=METHOD_COLORS.get(method, "black"),
+                         label=f"{method} fit")
             continue
 
         # ----------------- 执行 Cook 距离过滤 ----------------
@@ -237,17 +210,22 @@ def main():
         slope, intercept = np.polyfit(x, y, 1)
         print(f"{method}: y = {slope:.3f} * x + {intercept:.3f}  (n={len(x)}, removed Cook outliers={outliers_cnt})")
 
-        x_line = np.linspace(0, x.max() if len(x) else 0, 100)
-        y_line = slope * x_line + intercept
-        fig_reg.add_trace(go.Scatter(x=x_line, y=y_line, mode="lines",
-                                     line=dict(color=METHOD_COLORS.get(method, "black"), dash="solid"),
-                                     name=f"{method} fit"))
+        x_line_local = np.linspace(0, 6, 100)
+        y_line_local = slope * x_line_local + intercept
+        ax_reg.plot(x_line_local, y_line_local, color=METHOD_COLORS.get(method, "black"),
+                     label=f"{method} fit")
 
     if use_cook and total_outliers_removed > 0:
         print(f"Total Cook-outlier points removed in regression: {total_outliers_removed}.")
 
-    fig_scatter.show()
-    fig_reg.show()
+    ax_reg.set_xlim(0, 6)
+    ax_reg.set_ylim(0, 4)
+    ax_reg.set_xlabel("Start Error (deg)")
+    ax_reg.set_ylabel("End Error (deg)")
+    ax_reg.set_title("Angular Error: Start vs End with Regression")
+    ax_reg.legend()
+
+    plt.show()
 
 
 if __name__ == "__main__":
