@@ -28,7 +28,16 @@ METHOD_COLORS = {
     "ZoomPursuit": "green",
     "Unknown": "gray",
 }
+POINT_SIZE = 5 
 
+plt.rcParams.update({
+    "font.size": 6,         # 基础字体
+    "axes.titlesize": 6,
+    "axes.labelsize": 6,
+    "legend.fontsize": 5,
+    "xtick.labelsize": 5,
+    "ytick.labelsize": 5,
+})
 
 def load_summary(fp: Path) -> Dict:
     with fp.open("r", encoding="utf-8") as f:
@@ -111,6 +120,7 @@ def main():
         sys.exit(0)
 
     df = pd.DataFrame(rows)
+    df["cook_outlier"] = False
 
     # --- Filter out sequences marked as unsuccessful -----------------------
     before_success_cnt = len(df)
@@ -133,7 +143,7 @@ def main():
     # ---------- 基础散点图 -----------------------------
     fig_scatter, ax_scatter = plt.subplots(figsize=(8, 6), dpi=150)
     sns.scatterplot(data=df, x="start_deg", y="end_deg", hue="method",
-                    palette=METHOD_COLORS, alpha=0.4, s=20, ax=ax_scatter)
+                    palette=METHOD_COLORS, alpha=0.4, s=POINT_SIZE, ax=ax_scatter)
 
     # 参考线
     ax_scatter.plot([0, 6], [0, 6], linestyle="--", color="gray", alpha=0.3)
@@ -146,18 +156,19 @@ def main():
     ax_scatter.set_xlabel("Start Error (deg)")
     ax_scatter.set_ylabel("End Error (deg)")
     ax_scatter.set_title("Angular Error: Start vs End (Scatter Only)")
-    ax_scatter.legend()
+    ax_scatter.legend(loc="upper right")
 
     # ---------- 散点 + 回归 -----------------------------
     fig_reg, ax_reg = plt.subplots(figsize=(8, 6), dpi=150)
     sns.scatterplot(data=df, x="start_deg", y="end_deg", hue="method",
-                    palette=METHOD_COLORS, alpha=0.2, s=15, ax=ax_reg, legend=False)
+                    palette=METHOD_COLORS, alpha=0.2, s=POINT_SIZE, ax=ax_reg, legend=False)
 
     ax_reg.plot([0, 6], [0, 6], linestyle="--", color="gray", alpha=0.3)
     ax_reg.plot(x_line, 0.25 * x_line, linestyle=":", color="black", alpha=0.3)
     ax_reg.plot(x_line, 0.5 * x_line, linestyle="-.", color="black", alpha=0.3)
 
     total_outliers_removed = 0  # 记录全部剔除的高 Cook 距离点数量
+    reg_params = {}
 
     # Add linear regression lines
     for method, group in df.groupby("method"):
@@ -175,6 +186,8 @@ def main():
             y_line_local = slope * x_line_local + intercept
             ax_reg.plot(x_line_local, y_line_local, color=METHOD_COLORS.get(method, "black"),
                          label=f"{method} fit")
+            mask_inlier = np.ones_like(x_all, dtype=bool)
+            reg_params[method] = (slope, intercept)
             continue
 
         # ----------------- 执行 Cook 距离过滤 ----------------
@@ -214,6 +227,9 @@ def main():
         y_line_local = slope * x_line_local + intercept
         ax_reg.plot(x_line_local, y_line_local, color=METHOD_COLORS.get(method, "black"),
                      label=f"{method} fit")
+        reg_params[method] = (slope, intercept)
+        # 将异常点在 df 中标记为 True
+        df.loc[group.index[~mask_inlier], "cook_outlier"] = True
 
     if use_cook and total_outliers_removed > 0:
         print(f"Total Cook-outlier points removed in regression: {total_outliers_removed}.")
@@ -223,8 +239,57 @@ def main():
     ax_reg.set_xlabel("Start Error (deg)")
     ax_reg.set_ylabel("End Error (deg)")
     ax_reg.set_title("Angular Error: Start vs End with Regression")
-    ax_reg.legend()
+    ax_reg.legend(loc="upper right")
 
+    # -------------- 关闭旧图，准备综合大图 ----------------
+    plt.close(fig_scatter)
+    plt.close(fig_reg)
+
+    # -------------- 创建 1x3 综合大图（双栏宽度） ----------
+    fig_big, axes_big = plt.subplots(1, 3, figsize=(10, 3), dpi=300)
+    method_order = ["ZoomCenter", "ZoomPad", "ZoomPursuit"]
+
+    # 个别方法独立子图
+    for idx, method in enumerate(method_order):
+        ax_sub = axes_big[idx]
+        sub_df = df[df["method"] == method]
+        # 分离 Cook 异常点
+        outliers = sub_df[sub_df["cook_outlier"]]
+        inliers = sub_df[~sub_df["cook_outlier"]]
+
+        # 先绘制异常点（更透明）
+        if not outliers.empty:
+            sns.scatterplot(data=outliers, x="start_deg", y="end_deg", color=METHOD_COLORS[method], alpha=0.1,
+                            s=POINT_SIZE, ax=ax_sub, legend=False)
+
+        # 再绘制正常点
+        sns.scatterplot(data=inliers, x="start_deg", y="end_deg", color=METHOD_COLORS[method], alpha=0.6,
+                        s=POINT_SIZE, ax=ax_sub, legend=False)
+
+        slope_i, intercept_i = reg_params.get(method, (None, None))
+        if slope_i is not None:
+            x_local = np.linspace(0, 6, 100)
+            ax_sub.plot(x_local, slope_i * x_local + intercept_i, color=METHOD_COLORS[method], label=f"{method} fit")
+
+        # 参考线
+        ax_sub.plot([0, 6], [0, 6], linestyle="--", color="gray", alpha=0.3)
+        x_ref = np.linspace(0, 6, 100)
+        ax_sub.plot(x_ref, 0.25 * x_ref, linestyle=":", color="black", alpha=0.3)
+        ax_sub.plot(x_ref, 0.5 * x_ref, linestyle="-.", color="black", alpha=0.3)
+
+        ax_sub.set_xlim(0, 6)
+        ax_sub.set_ylim(0, 4)
+        ax_sub.set_xlabel("Start Error (deg)" if idx == len(method_order)-1 else "")
+        ax_sub.set_ylabel("End Error (deg)" if idx == 0 else "")
+        if idx != 0:
+            ax_sub.tick_params(labelleft=False)
+        ax_sub.set_title(method)
+        # 方法子图不显示图例，避免冗余
+        ax_sub.legend_.remove() if ax_sub.get_legend() else None
+
+    # 缩小子图间距
+    fig_big.subplots_adjust(wspace=0.05)
+    plt.tight_layout()
     plt.show()
 
 

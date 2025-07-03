@@ -69,7 +69,7 @@ for fp in SUMMARY_PATTERN.parent.glob(SUMMARY_PATTERN.name):
     group = "1deg" if group_deg == 1.0 else "3deg"
 
     screen_info = data.get("screen_info", {})
-    for method in ("ZoomPursuit", "ZoomCenter", "ZoomPad"):
+    for method in ("ZoomPursuit",):
         seqs = (
             data.get("pointing_stats", {})
             .get(method, {})
@@ -99,28 +99,58 @@ if "method" not in df.columns:
 # Visualization & statistics
 sns.set_theme(style="whitegrid")
 
-methods_to_plot = ["ZoomPursuit", "ZoomCenter", "ZoomPad"]
+methods_to_plot = ["ZoomPursuit"]
+
+# ---------------- 新增：与 complex_error_time_distribution.py 保持一致的配置 ----------------
+ERR_BIN = 0.1  # bin 宽度
+# 使用 seaborn 默认 deep 调色盘，保持与初版一致
+PALETTE_SEQ = sns.color_palette()
+GROUP_PALETTE = {"1deg": PALETTE_SEQ[0], "3deg": PALETTE_SEQ[1]}
+# 动态计算 bin 上限（向上取整到最近 bin）
+max_err = df["error_deg"].max()
+ERR_EDGES = np.arange(0, (math.ceil(max_err / ERR_BIN) + 1) * ERR_BIN, ERR_BIN)
 
 for m in methods_to_plot:
     sub_df = df[df["method"] == m]
     if sub_df.empty:
         continue
 
-    # Hist + KDE
-    fig_hist, ax_hist = plt.subplots(figsize=(8, 4), dpi=150)
-    for grp, gdf in sub_df.groupby("group"):
-        sns.histplot(gdf["error_deg"], bins=30, kde=True, stat="density", alpha=0.4,
-                     label=f"{grp} (n={len(gdf)})", ax=ax_hist)
-    ax_hist.set_xlabel("Start angular error (deg)")
-    ax_hist.set_ylabel("Density")
-    ax_hist.set_title(f"{m} start-error distribution")
-    ax_hist.legend()
+    # Hist  – 采用百分比 & 并排柱状图，与 complex_error_time_distribution.py 一致
+    fig_hist, ax_hist = plt.subplots(figsize=(5, 3), dpi=300)
 
-    # Q-Q plots
-    fig_qq, axes = plt.subplots(1, 2, figsize=(10, 4), dpi=150)
-    for ax, (grp, gdf) in zip(axes, sub_df.groupby("group")):
-        stats.probplot(gdf["error_deg"], dist="norm", plot=ax)
-        ax.set_title(f"Q-Q plot – {m} – {grp}")
+    sns.histplot(
+        data=sub_df,
+        x="error_deg",
+        hue="group",
+        palette=GROUP_PALETTE,
+        bins=ERR_EDGES,
+        multiple="dodge",
+        stat="percent",
+        common_norm=False,
+        shrink=0.8,
+        edgecolor="white",
+        ax=ax_hist,
+    )
+
+    ax_hist.set_xlabel("Start angular error (deg)")
+    ax_hist.set_ylabel("Percentage (%)")
+    ax_hist.set_title("ZoomPursuit start-error distribution")
+    ax_hist.set_xlim(ERR_EDGES[0], ERR_EDGES[-1])
+
+    # 添加均值（虚线）与中位数（点划线）垂线
+    for grp, color in GROUP_PALETTE.items():
+        vals_grp = sub_df[sub_df["group"] == grp]["error_deg"].to_numpy()
+        if vals_grp.size:
+            mu = vals_grp.mean()
+            med = np.median(vals_grp)
+            ax_hist.axvline(mu, color=color, linestyle="--", linewidth=1.2,
+                             label=f"{grp} μ={mu:.2f}")
+            ax_hist.axvline(med, color=color, linestyle=":", linewidth=1.2,
+                             label=f"{grp} Md={med:.2f}")
+
+    # 整合 legend（条形 + 统计线）
+    handles, labels = ax_hist.get_legend_handles_labels()
+    ax_hist.legend(handles, labels, title="Group / Stats", frameon=True, fontsize=8)
 
     # Shapiro test
     print(f"\n—— {m} ——")

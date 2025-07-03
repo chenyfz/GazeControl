@@ -34,7 +34,7 @@ SUMMARY_DIR = SCRIPT_DIR / "output"
 SUMMARY_GLOB = SUMMARY_DIR.glob("*.json")
 
 # Binning rules
-ERR_BIN, ERR_OVF = 0.1, 2.0      # ≤ 2° in regular bins, overflow ≥ 2°
+ERR_BIN, ERR_OVF = 0.1, 2.5      # ≤ 2° in regular bins, overflow ≥ 2°
 DUR_BIN, DUR_OVF = 1.0, 20.0     # ≤ 20 s in regular bins, overflow ≥ 20 s
 
 COL_ORDER = [
@@ -44,7 +44,8 @@ COL_ORDER = [
     "ZoomPursuit_1x",
     "ZoomCenter_1x",
 ]
-GROUP_PALETTE = {"1deg": "tab:blue", "3deg": "tab:orange"}
+PALETTE_SEQ = sns.color_palette()
+GROUP_PALETTE = {"1deg": PALETTE_SEQ[0], "3deg": PALETTE_SEQ[1]}
 
 ###############################################################################
 # Helpers
@@ -163,8 +164,17 @@ row_max = math.ceil(max(row_max_pct.values()) * 1.05 / 5) * 5  # 5 % step
 ###############################################################################
 # Plotting
 ###############################################################################
-sns.set_theme(style="whitegrid")
-fig, axes = plt.subplots(2, len(COL_ORDER), figsize=(len(COL_ORDER) * 4, 9), sharey="row", dpi=150)
+sns.set_theme(style="whitegrid", context="paper", font_scale=1)
+
+FIG_W, FIG_H = 7, 4   # 高度可根据需要微调
+fig, axes = plt.subplots(
+    2,
+    len(COL_ORDER),
+    figsize=(FIG_W, FIG_H),
+    sharey="row",
+    dpi=300,
+    gridspec_kw={"wspace": 0.05, "hspace": 0.3, "height_ratios": [1, 0.9]},  # 调整行高比例
+)
 row_titles = ["Angular Error (°)", "Duration (s)"]
 
 for idx, col in enumerate(COL_ORDER):
@@ -188,9 +198,12 @@ for idx, col in enumerate(COL_ORDER):
     )
     ax_err.set_title(col)
     ax_err.set_ylabel("" if idx else row_titles[0])
-    ax_err.set_xlabel("Percentage (%)")
+    if idx == 0:
+        ax_err.set_xlabel("Percentage (%)")
+    else:
+        ax_err.set_xlabel("")
     ax_err.set_xlim(0, row_max)
-    ax_err.set_xticks(np.arange(0, row_max + 1, 5))
+    ax_err.set_xticks(np.arange(0, row_max + 1, 10))
     ax_err.set_ylim(err_edges[0], err_edges[-1])
     ax_err.invert_yaxis()
 
@@ -199,21 +212,19 @@ for idx, col in enumerate(COL_ORDER):
         vals_grp = sub[sub["group"] == grp]["error_cap"].to_numpy()
         if vals_grp.size:
             mu, med = vals_grp.mean(), np.median(vals_grp)
-            ax_err.axhline(mu, color=color, ls="--", lw=1)
-            ax_err.axhline(med, color=color, ls=":", lw=1)
+            ax_err.axhline(mu, color=color, ls="--", lw=0.75)
+            ax_err.axhline(med, color=color, ls=":", lw=0.75)
 
     # Style overflow bin
     for bar in ax_err.patches:
         if bar.get_y() >= ERR_OVF:
-            bar.set_hatch("///")
+            bar.set_hatch("////////")
             bar.set_edgecolor("black")
 
     # ---------------- Duration row ----------------
     ax_dur = axes[1, idx]
     if col.endswith("_1x"):
         ax_dur.axis("off")
-        msg = "1x stage\nall < 3 s" if not sub["duration_s"].empty else "No 1x data"
-        ax_dur.text(0.5, 0.5, msg, ha="center", va="center", transform=ax_dur.transAxes)
     else:
         sns.histplot(
             data=sub,
@@ -230,9 +241,12 @@ for idx, col in enumerate(COL_ORDER):
             legend=False,
         )
         ax_dur.set_ylabel("" if idx else row_titles[1])
-        ax_dur.set_xlabel("Percentage (%)")
+        if idx == 0:
+            ax_dur.set_xlabel("Percentage (%)")
+        else:
+            ax_dur.set_xlabel("")
         ax_dur.set_xlim(0, row_max)
-        ax_dur.set_xticks(np.arange(0, row_max + 1, 5))
+        ax_dur.set_xticks(np.arange(0, row_max + 1, 10))
         ax_dur.set_ylim(dur_edges[0], dur_edges[-1])
         ax_dur.invert_yaxis()
 
@@ -245,7 +259,7 @@ for idx, col in enumerate(COL_ORDER):
 
         for bar in ax_dur.patches:
             if bar.get_y() >= DUR_OVF:
-                bar.set_hatch("///")
+                bar.set_hatch("//////")
                 bar.set_edgecolor("black")
 
 ###############################################################################
@@ -254,26 +268,32 @@ for idx, col in enumerate(COL_ORDER):
 legend_handles = [
     mpatches.Patch(color=GROUP_PALETTE["1deg"], label="1 deg"),
     mpatches.Patch(color=GROUP_PALETTE["3deg"], label="3 deg"),
-    mpatches.Patch(facecolor="white", edgecolor="black", hatch="///", label="Overflow bin (≥2° / ≥20 s)"),
+    mpatches.Patch(facecolor="white", edgecolor="black", hatch="//////", label="Overflow bin (≥2.5° / ≥20 s)"),
     mlines.Line2D([], [], color="black", linestyle="--", label="Mean (μ)"),
     mlines.Line2D([], [], color="black", linestyle=":",  label="Median (Md)"),
 ]
+# Legend
 fig.legend(
     handles=legend_handles,
     loc="lower right",
-    bbox_to_anchor=(0.98, 0.02),
+    bbox_to_anchor=(0.99, 0.092),
     frameon=True,
-    fontsize=8,
+    fontsize="small",
 )
 
-fig.text(
-    0.5,
-    0.02,
-    "Striped bars group all samples beyond the axis limit.",
-    ha="center",
-    va="bottom",
-    fontsize=9,
-)
+# fig.text(
+#     0.63,
+#     0.4,
+#     "ZoomPursuit 1× and ZoomCenter 1× capture\n"
+#     "accuracy at the moment of the second zoom.\n"
+#     "All durations are manually clipped to < 3 s,\n"
+#     "making the time metric non-comparable across\n"
+#     "conditions; it is shown for reference only.",
+#     ha="left",
+#     va="center",
+#     fontsize="small",
+# )
 
-plt.tight_layout(rect=(0, 0.05, 1, 1))
+fig.subplots_adjust(left=0.08, right=0.98, top=0.95, bottom=0.11)
+
 plt.show()
