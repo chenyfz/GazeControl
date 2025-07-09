@@ -1,6 +1,3 @@
-using System;
-using System.Linq;
-using System.Threading;
 using GazeControl.Screen;
 using Tobii.Research;
 

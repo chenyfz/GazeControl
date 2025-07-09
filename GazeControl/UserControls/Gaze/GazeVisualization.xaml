@@ -12,11 +12,11 @@
                 <TranslateTransform />
             </Canvas.RenderTransform>
             <Ellipse x:Name="GazeEllipseOuter"
-                     Stroke="White" StrokeThickness="2" Opacity="0.5" Fill="Transparent"
-                     Width="160" Height="160" />
+                     Stroke="White" StrokeThickness="2" Opacity="0.2" Fill="Transparent"
+                     Width="80" Height="80" />
             <Ellipse x:Name="GazeEllipseInner"
-                     Stroke="Black" StrokeThickness="2" Opacity="0.5" Fill="Transparent"
-                     Width="158" Height="158" Canvas.Left="1" Canvas.Top="1" />
+                     Stroke="Black" StrokeThickness="2" Opacity="0.2" Fill="Transparent"
+                     Width="78" Height="78" Canvas.Left="1" Canvas.Top="1" />
         </Canvas>
 
         <!-- Center Point Group -->
@@ -25,11 +25,11 @@
                 <TranslateTransform />
             </Canvas.RenderTransform>
             <Ellipse x:Name="CenterPointOuterWhite"
-                     Stroke="White" StrokeThickness="2" Opacity="0.75" Fill="Transparent"
+                     Stroke="White" StrokeThickness="2" Opacity="0.2" Fill="Transparent"
                      Width="4" Height="4" />
             <Ellipse x:Name="CenterPointInnerBlack"
                      Fill="Black"
-                     Width="2" Height="2" Canvas.Left="1" Canvas.Top="1" />
+                     Width="2" Height="2" Canvas.Left="1" Opacity="0.2" Canvas.Top="1" />
         </Canvas>
     </Canvas>
 </UserControl>

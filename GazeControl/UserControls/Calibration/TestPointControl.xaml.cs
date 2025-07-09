@@ -47,7 +47,6 @@ public partial class TestPointControl : UserControl
         Position = position;
         Canvas.SetLeft(this, Position.LogicalX - Width / 2);
         Canvas.SetTop(this, Position.LogicalY - Height / 2);
-        // Ellipse 无 CornerRadius，保留初始外观即可
 
         CurrentState = TestPointState.Hidden;
         UpdateVisualState();

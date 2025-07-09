@@ -1,6 +1,5 @@
 using System.Windows.Controls;
 using System.Windows.Media;
-using GazeControl.Calibration;
 using GazeControl.EyeTrackingProvider;
 using GazeControl.Screen;
 using GazeControl.SystemHelpers;
@@ -61,10 +60,8 @@ public partial class CalibrationVisualization : ArrowVisualizationBase
             ScreenPoint calibrated;
             var calibrator = EyeTrackingDataSource.Instance.Calibrator;
             var rawPoint = ScreenPoint.FromLogical(fx, fy);
-            if (calibrator is DataCollectingCalibrator wrapper)
-                calibrated = wrapper.InnerCalibrator.GetCalibratedGaze(rawPoint);
-            else
-                calibrated = calibrator.GetCalibratedGaze(rawPoint);
+
+            calibrated = calibrator.GetCalibratedGaze(rawPoint);
 
             Arrows.Add(new Arrow
             {

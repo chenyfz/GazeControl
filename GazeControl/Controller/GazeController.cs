@@ -11,7 +11,6 @@ public abstract class GazeController : IGazeController
     public abstract string ControllerName { get; set; }
     public abstract bool ShowShortcutLog { get; set; }
 
-    // unified semantic event
     public event EventHandler<ControllerEvent>? EventOccurred;
 
     public void Start()
@@ -23,11 +22,12 @@ public abstract class GazeController : IGazeController
         KeyboardShortcutManager.LongPressDown += OnLongPressDown;
         KeyboardShortcutManager.LongPressUp += OnLongPressUp;
         KeyboardShortcutManager.LongPressHolding += OnLongPressHolding;
-        GestureService.Instance.HandLost += OnHandLost;
-        GestureService.Instance.HandDetected += OnHandDetected;
-        GestureService.Instance.PinchDetected += OnPinchDetected;
-        GestureService.Instance.RestingHandDetected += OnRestingHandDetected;
-        GestureService.Instance.IndexAndThumbOpenDetected += OnIndexAndThumbOpenDetected;
+
+        GestureService.Instance.HandAppeared += OnHandAppeared;
+        GestureService.Instance.HandDisappeared += OnHandDisappeared;
+        GestureService.Instance.HandGestureChanged += OnHandGestureChanged;
+        GestureService.Instance.ReleaseDetected += OnReleaseDetected;
+
         KeyboardShortcutManager.Start();
 
         OnStart();
@@ -43,6 +43,11 @@ public abstract class GazeController : IGazeController
         KeyboardShortcutManager.LongPressUp -= OnLongPressUp;
         KeyboardShortcutManager.LongPressHolding -= OnLongPressHolding;
         KeyboardShortcutManager.Stop();
+
+        GestureService.Instance.HandAppeared -= OnHandAppeared;
+        GestureService.Instance.HandDisappeared -= OnHandDisappeared;
+        GestureService.Instance.HandGestureChanged -= OnHandGestureChanged;
+        GestureService.Instance.ReleaseDetected -= OnReleaseDetected;
 
         OnStop();
     }
@@ -116,29 +121,24 @@ public abstract class GazeController : IGazeController
         if (ShowShortcutLog) Log.Information("[{S}]: Long Press Holding", ControllerName);
     }
 
-    protected virtual void OnHandLost()
+    protected virtual void OnHandAppeared()
     {
-        if (ShowShortcutLog) Log.Information("[{S}]: Hand Lost", ControllerName);
+        if (ShowShortcutLog) Log.Information("[{S}]: Hand Appeared", ControllerName);
     }
 
-    protected virtual void OnHandDetected()
+    protected virtual void OnHandDisappeared()
     {
-        if (ShowShortcutLog) Log.Information("[{S}]: Hand Detected", ControllerName);
+        if (ShowShortcutLog) Log.Information("[{S}]: Hand Disappeared", ControllerName);
     }
 
-    protected virtual void OnPinchDetected()
+    protected virtual void OnHandGestureChanged(GestureType gestureType)
     {
-        if (ShowShortcutLog) Log.Information("[{S}]: Pinch Detected", ControllerName);
+        if (ShowShortcutLog) Log.Information("[{S}]: Hand Gesture Changed to {G}", ControllerName, gestureType);
     }
 
-    protected virtual void OnRestingHandDetected()
+    protected virtual void OnReleaseDetected()
     {
-        if (ShowShortcutLog) Log.Information("[{S}]: Resting Hand Detected", ControllerName);
-    }
-
-    protected virtual void OnIndexAndThumbOpenDetected()
-    {
-        if (ShowShortcutLog) Log.Information("[{S}]: Index and Thumb Open Detected", ControllerName);
+        if (ShowShortcutLog) Log.Information("[{S}]: Release Detected", ControllerName);
     }
 
     protected virtual void Recover()

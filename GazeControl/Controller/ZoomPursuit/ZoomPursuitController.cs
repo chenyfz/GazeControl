@@ -1,178 +1,97 @@
-﻿using GazeControl.EyeTrackingProvider;
-using GazeControl.Screen;
-using GazeControl.SystemHelpers;
-using GazeControl.UserControls.Gaze;
-using GazeControl.UserControls.Visuals;
-using Serilog;
+﻿using GazeControl.Screen;
+using GazeControl.Services;
 
 namespace GazeControl.Controller.ZoomPursuit;
 
-internal enum ZoomPursuitState
-{
-    Idle,
-    Holding,
-    Magnify
-}
-
+/// <summary>
+///     The main controller for the ZoomPursuit feature, responsible for coordinating various components.
+/// </summary>
 public class ZoomPursuitController : GazeController
 {
     private readonly ZoomPursuitGazeData _data = new(4);
-    private int _holdingInvokeCount; // counter for long-press holding executions
-    private ZoomPursuitState _state = ZoomPursuitState.Idle;
+    private readonly ZoomPursuitEyeTrackingProcessor _eyeTrackingProcessor;
+    private readonly ZoomPursuitGestureHandler _gestureHandler;
+    private readonly HandControlSession _handControlSession = new();
+    private readonly ZoomPursuitHandEventRouter _handEventRouter;
+    private readonly ZoomPursuitKeyboardHandler _keyboardHandler;
+    private readonly ZoomPursuitMagnifier _magnifier;
+    private readonly PinchSession _pinchSession = new();
+    private readonly ZoomPursuitStateManager _stateManager;
+    private readonly ZoomPursuitUIManager _uiManager = new();
 
-    private ZoomPursuitState State
+    public ZoomPursuitController()
     {
-        get => _state;
-        set
-        {
-            if (_state == value) return;
-            var oldState = _state;
-            _state = value;
-            Log.ForContext("Name", ControllerName)
-                .ForContext("OldState", oldState.ToString())
-                .ForContext("NewState", value.ToString())
-                .Information("State changed");
-        }
+        _stateManager = new ZoomPursuitStateManager(ControllerName);
+        _gestureHandler = new ZoomPursuitGestureHandler(_pinchSession, _handControlSession, _data);
+        _magnifier = new ZoomPursuitMagnifier(_data, _pinchSession);
+        _keyboardHandler = new ZoomPursuitKeyboardHandler(_uiManager);
+        _handEventRouter = new ZoomPursuitHandEventRouter(_gestureHandler, _handControlSession, _pinchSession);
+        _eyeTrackingProcessor =
+            new ZoomPursuitEyeTrackingProcessor(_data, _handControlSession, _magnifier, _gestureHandler, _uiManager);
+
+        _gestureHandler.OnZoomRequested += InitialZoom;
+        _gestureHandler.OnRecoverRequested += Recover;
+        _gestureHandler.GetCurrentState += () => _stateManager.CurrentState;
+
+        _magnifier.OnMagnifyEvent += (zoom, kind, point) => EmitMagnify(zoom, kind, point);
+
+        _keyboardHandler.OnShortClickRequested += () => base.OnShortPress();
+        _keyboardHandler.OnInitialZoomRequested += InitialZoom;
+        _keyboardHandler.OnFollowUpZoomRequested += FollowUpZoom;
+        _keyboardHandler.OnZoomConfirmRequested += ZoomConfirm;
+        _keyboardHandler.OnRecoverRequested += Recover;
+        _keyboardHandler.GetCurrentState += () => _stateManager.CurrentState;
+        _keyboardHandler.SetCurrentState += state => _stateManager.SetState(state);
+
+        _handEventRouter.GetCurrentState += () => _stateManager.CurrentState;
+        _handEventRouter.SetCurrentState += state => _stateManager.SetState(state);
+
+        _eyeTrackingProcessor.GetCurrentState += () => _stateManager.CurrentState;
+        _eyeTrackingProcessor.OnGazeStreamingRequested += EmitGazeStreaming;
     }
 
-    public override string ControllerName { get; set; } = "Zoom Pursuit Controller";
+    private ZoomPursuitState State => _stateManager.CurrentState;
+
+    public sealed override string ControllerName { get; set; } = "Zoom Pursuit Controller";
     public override bool ShowShortcutLog { get; set; } = true;
 
     protected override void OnEyeTrackingUpdate(ScreenPoint data)
     {
         base.OnEyeTrackingUpdate(data);
-        if (!EyeTrackingDataSource.Instance.TryGetStableGazePoint(out var gazePoint))
-            return;
-
-        _data.Update(gazePoint.Calibrated, gazePoint.Uncalibrated);
-        switch (State)
-        {
-            case ZoomPursuitState.Holding:
-                WindowsMouseHelper.MoveCursor(_data.Calibrated);
-                break;
-            case ZoomPursuitState.Magnify:
-                HandleMagnifyState();
-                EmitGazeStreaming(gazePoint.Calibrated, _data.Corrected, gazePoint);
-                break;
-            case ZoomPursuitState.Idle:
-            default:
-                break;
-        }
+        _eyeTrackingProcessor.ProcessEyeTrackingData();
     }
 
     protected override void OnStart()
     {
         base.OnStart();
-        WindowsMagnificationHelper.Start();
+        _magnifier.StartMagnification();
     }
 
     protected override void OnStop()
     {
         base.OnStop();
-        WindowsMagnificationHelper.Stop();
-    }
-
-    private void HandleMagnifyState()
-    {
-        var z = ZoomState.CurrentZoomLevel;
-        var z0 = ZoomState.ZoomLevelBeforeMagnifying;
-
-        if (Math.Abs(z - z0) < 0.01f) return;
-
-        var baseGaze = Math.Abs(z0 - 1f) < 0.01f
-            ? _data.CalibratedSnapshot
-            : _data.CorrectedSnapshot;
-        var offset = _data.Calibrated - _data.CalibratedSnapshot;
-
-        var cancelThreshold = (int)(ScreenInfoManager.Instance.CurrentScreenInfo.LogicalScreenHeight /
-                                    ZoomState.CurrentZoomLevel);
-
-        ZoomState.CancelMode = offset.LogicalLengthSquare() > cancelThreshold * cancelThreshold;
-        if (ZoomState.CancelMode)
-        {
-            var currentGazeScreenPoint = _data.Calibrated / ZoomState.CurrentZoomLevel + ZoomState.ZoomOffset;
-            ZoomState.RenderPointDuringZoom = currentGazeScreenPoint;
-            WindowsMouseHelper.MoveCursor(currentGazeScreenPoint);
-            return;
-        }
-
-        _data.CurrentCorrection = offset / (z - z0 + 0.01f);
-        _data.UpdateCorrected(baseGaze + _data.CurrentCorrection);
-        ZoomState.RenderPointDuringZoom = _data.Corrected;
-        WindowsMouseHelper.MoveCursor(_data.Corrected);
-    }
-
-    private void ShowGazeVisualization()
-    {
-        base.OnModifiersDown();
-        State = ZoomPursuitState.Holding;
-        GazeVisualizationEvent.ShowGazeVisualization = true;
-    }
-
-    private void HideGazeVisualization()
-    {
-        base.OnModifiersUp();
-        State = ZoomPursuitState.Idle;
-        GazeVisualizationEvent.ShowGazeVisualization = false;
+        _magnifier.StopMagnification();
+        _gestureHandler.Cleanup();
+        _keyboardHandler.Reset();
     }
 
     private void InitialZoom()
     {
-        _data.SnapshotCalibrated();
-        _data.SnapshotUncalibrated();
-
-        var targetZoom = App.AppSettings.ZoomPursuitParameters.InitialZoomFactor;
-
-        _ = WindowsMagnificationHelper.Magnify(
-            1f,
-            targetZoom,
-            ScreenPoint.Zero(),
-            _data.CalibratedSnapshot
-        );
-
-        EmitMagnify(targetZoom, ControllerEventKind.MagnifyBegin, _data.CalibratedSnapshot);
-
-        CancelMaskEvent.SetShow(true, _data.CalibratedSnapshot, targetZoom);
-        State = ZoomPursuitState.Magnify;
+        _uiManager.EnterMagnifyState();
+        _magnifier.InitialZoom();
+        _stateManager.TransitionToMagnify();
     }
 
     private void FollowUpZoom()
     {
-        _data.SnapshotCorrected();
-        _data.SnapshotCalibrated();
-
-        _data.HistoryCorrection += _data.CurrentCorrection;
-        _data.CurrentCorrection = ScreenPoint.Zero();
-
-        var targetZoom = ZoomState.CurrentZoomLevel + App.AppSettings.ZoomPursuitParameters.ZoomFactorSteps;
-        _ = WindowsMagnificationHelper.Magnify(
-            ZoomState.CurrentZoomLevel,
-            targetZoom,
-            ZoomState.ZoomOffset,
-            _data.CorrectedSnapshot
-        );
-        CancelMaskEvent.SetShow(true, _data.CorrectedSnapshot, targetZoom);
-
-        EmitMagnify(targetZoom, ControllerEventKind.MagnifyUpdate, _data.CorrectedSnapshot);
+        _uiManager.EnterMagnifyState();
+        _magnifier.FollowUpZoom();
+        _pinchSession.Reset();
     }
 
     private void ZoomConfirm()
     {
-        if (ZoomState.CancelMode)
-        {
-            Emit(ControllerEventKind.Cancel, gazePoint: _data.Corrected);
-            return;
-        }
-
-        WindowsMouseHelper.Click();
-        _data.SnapshotCorrected();
-        if (ZoomState.CurrentZoomLevel > 1f &&
-            App.AppSettings.EyeTracker.EnableCalibrationDataCollecting) // todo: think a better condition
-            EyeTrackingDataSource.Instance.Calibrator.AddCalibrationData(
-                _data.UncalibratedSnapshot,
-                _data.Corrected);
-
-        EmitMagnify(ZoomState.CurrentZoomLevel, ControllerEventKind.MagnifyEnd, _data.Corrected);
+        _magnifier.ZoomConfirm();
     }
 
     protected override void Recover()
@@ -180,109 +99,92 @@ public class ZoomPursuitController : GazeController
         if (State != ZoomPursuitState.Magnify) return;
 
         base.Recover();
-        State = KeyboardShortcutManager.IsModifierPressed ? ZoomPursuitState.Holding : ZoomPursuitState.Idle;
-        _ = WindowsMagnificationHelper.Recover();
-        _data.ClearCorrection();
+        _stateManager.TransitionToIdle();
+        _magnifier.RecoverFromMagnification();
 
-        ZoomState.ZoomOffset = ScreenPoint.Zero();
-        ZoomState.CancelMode = false;
-        CancelMaskEvent.Hide();
+        if (_handControlSession.IsActive)
+        {
+            GestureService.Instance.HandPositionUpdated -= _gestureHandler.HandleHandMoveDuringHandControl;
+            _handControlSession.MarkRecovered();
+        }
+
+        _handControlSession.Reset();
+        _pinchSession.Reset();
+
+        _uiManager.UpdateStateOnRecover(GestureService.Instance.HasHandDetected);
     }
 
     public override void ForceCommit()
     {
         if (State != ZoomPursuitState.Magnify) return;
         ZoomConfirm();
-        CancelMaskEvent.Hide();
-        Recover(); // ensure system state and CancelMode reset
-        State = ZoomPursuitState.Idle;
+        Recover();
+        _stateManager.TransitionToIdle();
     }
 
     #region shortcut control
 
     protected override void OnModifiersDown()
     {
-        ShowGazeVisualization();
+        _keyboardHandler.HandleModifiersDown();
     }
 
     protected override void OnModifiersUp()
     {
-        HideGazeVisualization();
+        _keyboardHandler.HandleModifiersUp();
     }
 
     protected override void OnShortPress()
     {
-        base.OnShortPress();
-        // WindowsMouseHelper.Click();
-        CancelMaskEvent.Hide();
+        _keyboardHandler.HandleShortPress();
     }
 
     protected override void OnLongPressDown()
     {
         base.OnLongPressDown();
-        _holdingInvokeCount = 0; // reset counter at the beginning of a long press
-        InitialZoom();
+        _keyboardHandler.HandleLongPressDown();
     }
 
     protected override void OnLongPressHolding()
     {
-        if (_holdingInvokeCount >= 1) return; // limit to two follow-up zooms
-
         base.OnLongPressHolding();
-        _holdingInvokeCount++;
-
-        FollowUpZoom();
+        _keyboardHandler.HandleLongPressHolding();
     }
 
     protected override void OnLongPressUp()
     {
         base.OnLongPressUp();
-
-        ZoomConfirm();
-        Recover();
+        _keyboardHandler.HandleLongPressUp();
     }
 
     #endregion shortcut control
 
     #region hand gesture control
 
-    protected override void OnHandLost()
+    protected override void OnHandAppeared()
     {
-        base.OnHandLost();
-        HideGazeVisualization();
+        base.OnHandAppeared();
+        _handEventRouter.HandleHandAppeared();
+        _uiManager.UpdateStateOnHandAppeared(State);
     }
 
-    protected override void OnHandDetected()
+    protected override void OnHandDisappeared()
     {
-        base.OnHandDetected();
-        ShowGazeVisualization();
+        base.OnHandDisappeared();
+        _handEventRouter.HandleHandDisappeared();
+        _uiManager.UpdateStateOnHandDisappeared();
     }
 
-    protected override void OnPinchDetected()
+    protected override void OnHandGestureChanged(GestureType gestureType)
     {
-        base.OnPinchDetected();
-        if (State is ZoomPursuitState.Holding or ZoomPursuitState.Idle)
-        {
-            WindowsMouseHelper.MoveCursor(_data.Calibrated);
-            WindowsMouseHelper.Click();
-        }
-        else
-        {
-            ZoomConfirm();
-            Recover();
-        }
+        base.OnHandGestureChanged(gestureType);
+        _handEventRouter.HandleHandGestureChanged(gestureType);
     }
 
-    protected override void OnRestingHandDetected()
+    protected override void OnReleaseDetected()
     {
-        base.OnRestingHandDetected();
-        if (State is ZoomPursuitState.Magnify) Recover();
-    }
-
-    protected override void OnIndexAndThumbOpenDetected()
-    {
-        base.OnIndexAndThumbOpenDetected();
-        InitialZoom();
+        base.OnReleaseDetected();
+        _handEventRouter.HandleReleaseDetected();
     }
 
     #endregion

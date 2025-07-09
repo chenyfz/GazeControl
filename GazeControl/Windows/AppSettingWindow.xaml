@@ -5,8 +5,8 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
         Title="Application Settings - GazeControl"
-        Width="860"
-        Height="750"
+        Width="600"
+        Height="600"
         MinWidth="420"
         WindowStartupLocation="CenterScreen">
     <Window.Resources>
@@ -22,7 +22,7 @@
             <Setter Property="Width" Value="115" />
         </Style>
         <Style x:Key="SettingInputStyle" TargetType="TextBox">
-            <Setter Property="Width" Value="40" />
+            <Setter Property="Width" Value="60" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
             <Setter Property="Margin" Value="8,0,0,0" />
             <Setter Property="HorizontalContentAlignment" Value="Right" />
@@ -30,46 +30,28 @@
         </Style>
         <Style x:Key="SettingUnitStyle" TargetType="StackPanel">
             <Setter Property="Orientation" Value="Horizontal" />
-            <Setter Property="Width" Value="170" />
+            <Setter Property="Width" Value="200" />
             <Setter Property="Margin" Value="0,0,24,6" />
             <Setter Property="HorizontalAlignment" Value="Left" />
         </Style>
     </Window.Resources>
+
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="20,10">
-            <!-- Controller -->
-            <TextBlock Text="Controller Settings" Style="{StaticResource SectionHeaderStyle}" />
-            <StackPanel Orientation="Vertical" Margin="0,4,0,0">
-                <RadioButton x:Name="ControllerZoomPursuitRadio" GroupName="ControllerOptions" Content="Zoom Pursuit"
-                             Margin="0,0,0,6" />
-                <RadioButton x:Name="ControllerZoomPadRadio" GroupName="ControllerOptions"
-                             Content="Zoom Pad (Similar to Windows Eye Control)" Margin="0,0,0,6" />
-                <RadioButton x:Name="ControllerZoomCenterRadio" GroupName="ControllerOptions"
-                             Content="Zoom Center (Similar to TD Control)" Margin="0,0,0,0" />
-            </StackPanel>
-
             <!-- Eye Tracking Settings -->
             <TextBlock Text="Eye Tracking Settings" Style="{StaticResource SectionHeaderStyle}" />
             <StackPanel Orientation="Vertical" Margin="0,4,0,0">
                 <StackPanel Orientation="Vertical" Margin="0,0,0,5">
                     <RadioButton x:Name="EyeTrackerIMotionsRadio" GroupName="EyeTrackerOptions" Content="iMotions"
                                  Margin="0,0,0,6" />
-                    <RadioButton x:Name="EyeTrackerTobiiProRadio" GroupName="EyeTrackerOptions" Content="Tobii Pro" Margin="0,0,0,6" />
+                    <RadioButton x:Name="EyeTrackerTobiiProRadio" GroupName="EyeTrackerOptions" Content="Tobii Pro"
+                                 Margin="0,0,0,6" />
                     <RadioButton x:Name="EyeTrackerTobiiRadio" GroupName="EyeTrackerOptions"
-                                 Content="Tobii Eye Tracker 5" Margin="0,0,0,0" />
+                                 Content="Tobii Eye Tracker 5" />
                 </StackPanel>
                 <StackPanel Style="{StaticResource SettingUnitStyle}">
                     <TextBlock Text="Sampling (Hz):" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="EyeTrackerSamplingHzInput"
-                             Style="{StaticResource SettingInputStyle}" />
-                </StackPanel>
-                <StackPanel Style="{StaticResource SettingUnitStyle}">
-                    <TextBlock Text="Enable Calibration Data Collecting:" Style="{StaticResource SettingLabelStyle}" />
-                    <CheckBox x:Name="EyeTrackerEnableCalibrationCheckbox" Margin="8,0,0,0" />
-                </StackPanel>
-                <StackPanel Style="{StaticResource SettingUnitStyle}">
-                    <TextBlock Text="Apply Calibration:" Style="{StaticResource SettingLabelStyle}" />
-                    <CheckBox x:Name="EyeTrackerApplyCalibrationCheckbox" Margin="8,0,0,0" />
+                    <TextBox x:Name="EyeTrackerSamplingHzInput" Style="{StaticResource SettingInputStyle}" />
                 </StackPanel>
             </StackPanel>
 
@@ -128,52 +110,6 @@
                 </StackPanel>
             </WrapPanel>
 
-            <!-- Zoom Center Parameters -->
-            <TextBlock Text="Zoom Center Parameters" Style="{StaticResource SectionHeaderStyle}" />
-            <WrapPanel Margin="0,4,0,0">
-                <StackPanel Style="{StaticResource SettingUnitStyle}">
-                    <TextBlock Text="Zoom Factor:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ZoomCenterZoomFactorInput" Style="{StaticResource SettingInputStyle}" />
-                </StackPanel>
-                <StackPanel Style="{StaticResource SettingUnitStyle}">
-                    <TextBlock Text="Crop Size:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ZoomCenterCropSizeInput" Style="{StaticResource SettingInputStyle}" />
-                </StackPanel>
-                <StackPanel Style="{StaticResource SettingUnitStyle}">
-                    <TextBlock Text="Border Thickness:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ZoomCenterBorderThicknessInput" Style="{StaticResource SettingInputStyle}" />
-                </StackPanel>
-                <StackPanel Style="{StaticResource SettingUnitStyle}">
-                    <TextBlock Text="Extra Zoom Step:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ZoomCenterExtraZoomStepInput" Style="{StaticResource SettingInputStyle}" />
-                </StackPanel>
-            </WrapPanel>
-
-            <!-- Zoom Pad Parameters -->
-            <TextBlock Text="Zoom Pad Parameters" Style="{StaticResource SectionHeaderStyle}" />
-            <WrapPanel Margin="0,4,0,0">
-                <StackPanel Style="{StaticResource SettingUnitStyle}">
-                    <TextBlock Text="Zoom Factor:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ZoomPadZoomFactorInput" Style="{StaticResource SettingInputStyle}" />
-                </StackPanel>
-                <StackPanel Style="{StaticResource SettingUnitStyle}">
-                    <TextBlock Text="Crop Size:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ZoomPadCropSizeInput" Style="{StaticResource SettingInputStyle}" />
-                </StackPanel>
-                <StackPanel Style="{StaticResource SettingUnitStyle}">
-                    <TextBlock Text="Border Thickness:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ZoomPadBorderThicknessInput" Style="{StaticResource SettingInputStyle}" />
-                </StackPanel>
-                <StackPanel Style="{StaticResource SettingUnitStyle}">
-                    <TextBlock Text="Move/Update:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ZoomPadMovementPerUpdateInput" Style="{StaticResource SettingInputStyle}" />
-                </StackPanel>
-                <StackPanel Style="{StaticResource SettingUnitStyle}">
-                    <TextBlock Text="Arrow Threshold:" Style="{StaticResource SettingLabelStyle}" />
-                    <TextBox x:Name="ZoomPadArrowThresholdInput" Style="{StaticResource SettingInputStyle}" />
-                </StackPanel>
-            </WrapPanel>
-
             <!-- Action Buttons -->
             <Grid Margin="0,20,0,0">
                 <Grid.ColumnDefinitions>
@@ -182,8 +118,7 @@
                 </Grid.ColumnDefinitions>
                 <Button Content="Cancel" Padding="15,8" Grid.Column="0" Click="OnCloseWindow"
                         HorizontalAlignment="Right" />
-                <Button Content="Apply" Padding="15,8" Margin="8,0,10,0" Grid.Column="1"
-                        Click="OnApplySettings" />
+                <Button Content="Apply" Padding="15,8" Margin="8,0,10,0" Grid.Column="1" Click="OnApplySettings" />
             </Grid>
         </StackPanel>
     </ScrollViewer>

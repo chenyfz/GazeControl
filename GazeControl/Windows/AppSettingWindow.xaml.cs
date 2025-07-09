@@ -46,48 +46,10 @@ public partial class AppSettingWindow : Window
 
     private void LoadSettingsToUi()
     {
-        switch (App.AppSettings.Controller)
-        {
-            case "Zoom Pursuit":
-                ControllerZoomPursuitRadio.IsChecked = true;
-                break;
-            case "Zoom Center":
-                ControllerZoomCenterRadio.IsChecked = true;
-                break;
-            case "Zoom Pad":
-                ControllerZoomPadRadio.IsChecked = true;
-                break;
-            default:
-                ControllerZoomPursuitRadio.IsChecked = true;
-                break;
-        }
-
         ZoomPursuitInitialZoomFactorInput.Text =
             App.AppSettings.ZoomPursuitParameters.InitialZoomFactor.ToString(CultureInfo.InvariantCulture);
         ZoomPursuitZoomFactorStepsInput.Text =
             App.AppSettings.ZoomPursuitParameters.ZoomFactorSteps.ToString(CultureInfo.InvariantCulture);
-        // 校准相关设置
-        EyeTrackerEnableCalibrationCheckbox.IsChecked =
-            App.AppSettings.EyeTracker.EnableCalibrationDataCollecting;
-        EyeTrackerApplyCalibrationCheckbox.IsChecked =
-            App.AppSettings.EyeTracker.ApplyCalibration;
-
-        ZoomCenterZoomFactorInput.Text =
-            App.AppSettings.ZoomCenterParameters.ZoomFactor.ToString(CultureInfo.InvariantCulture);
-        ZoomCenterCropSizeInput.Text = App.AppSettings.ZoomCenterParameters.CropSize.ToString();
-        ZoomCenterBorderThicknessInput.Text =
-            App.AppSettings.ZoomCenterParameters.BorderThickness.ToString();
-        ZoomCenterExtraZoomStepInput.Text =
-            App.AppSettings.ZoomCenterParameters.ExtraZoomFactorStep.ToString(CultureInfo.InvariantCulture);
-
-        ZoomPadZoomFactorInput.Text =
-            App.AppSettings.ZoomPadParameters.ZoomFactor.ToString(CultureInfo.InvariantCulture);
-        ZoomPadCropSizeInput.Text = App.AppSettings.ZoomPadParameters.CropSize.ToString();
-        ZoomPadBorderThicknessInput.Text = App.AppSettings.ZoomPadParameters.BorderThickness.ToString();
-        ZoomPadMovementPerUpdateInput.Text =
-            App.AppSettings.ZoomPadParameters.MovementByLogicalPxPerUpdate.ToString();
-        ZoomPadArrowThresholdInput.Text =
-            App.AppSettings.ZoomPadParameters.ArrowControlDistanceThreshold.ToString();
 
         ScreenWidthInput.Text = App.AppSettings.Screen.WidthCm.ToString(CultureInfo.InvariantCulture);
         ScreenHeightInput.Text = App.AppSettings.Screen.HeightCm.ToString(CultureInfo.InvariantCulture);
@@ -122,23 +84,14 @@ public partial class AppSettingWindow : Window
 
     private void ApplyUiSettingsToAppSettings()
     {
-        ApplyControllerSettings();
         ApplyEyeTrackerSettings();
         ApplyScreenSettings();
         ApplyFilterSettings();
         ApplyZoomPursuitParameters();
-        ApplyZoomCenterParameters();
-        ApplyZoomPadParameters();
 
         App.NotifySettingsUpdated();
     }
 
-    private void ApplyControllerSettings()
-    {
-        if (ControllerZoomPursuitRadio.IsChecked == true) App.AppSettings.Controller = "Zoom Pursuit";
-        else if (ControllerZoomPadRadio.IsChecked == true) App.AppSettings.Controller = "Zoom Pad";
-        else if (ControllerZoomCenterRadio.IsChecked == true) App.AppSettings.Controller = "Zoom Center";
-    }
 
     private void ApplyEyeTrackerSettings()
     {
@@ -148,9 +101,6 @@ public partial class AppSettingWindow : Window
         else if (EyeTrackerTobiiProRadio.IsChecked == true) settings.Name = "Tobii Pro";
         settings.SamplingHz =
             InputUtils.GetIntFromInput(EyeTrackerSamplingHzInput, settings.SamplingHz, positiveOnly: true);
-
-        settings.EnableCalibrationDataCollecting = EyeTrackerEnableCalibrationCheckbox.IsChecked ?? true;
-        settings.ApplyCalibration = EyeTrackerApplyCalibrationCheckbox.IsChecked ?? true;
 
         App.AppSettings.EyeTracker = settings;
     }
@@ -189,33 +139,6 @@ public partial class AppSettingWindow : Window
         App.AppSettings.ZoomPursuitParameters = settings;
     }
 
-    private void ApplyZoomCenterParameters()
-    {
-        var settings = App.AppSettings.ZoomCenterParameters;
-        settings.ZoomFactor = InputUtils.GetFloatFromInput(ZoomCenterZoomFactorInput, settings.ZoomFactor, true);
-        settings.CropSize =
-            InputUtils.GetIntFromInput(ZoomCenterCropSizeInput, settings.CropSize, positiveOnly: true);
-        settings.BorderThickness =
-            InputUtils.GetIntFromInput(ZoomCenterBorderThicknessInput, settings.BorderThickness, true);
-        settings.ExtraZoomFactorStep =
-            InputUtils.GetFloatFromInput(ZoomCenterExtraZoomStepInput, settings.ExtraZoomFactorStep, true);
-        App.AppSettings.ZoomCenterParameters = settings;
-    }
-
-    private void ApplyZoomPadParameters()
-    {
-        var settings = App.AppSettings.ZoomPadParameters;
-        settings.ZoomFactor = InputUtils.GetFloatFromInput(ZoomPadZoomFactorInput, settings.ZoomFactor, true);
-        settings.CropSize =
-            InputUtils.GetIntFromInput(ZoomPadCropSizeInput, settings.CropSize, positiveOnly: true);
-        settings.BorderThickness =
-            InputUtils.GetIntFromInput(ZoomPadBorderThicknessInput, settings.BorderThickness, true);
-        settings.MovementByLogicalPxPerUpdate = InputUtils.GetIntFromInput(ZoomPadMovementPerUpdateInput,
-            settings.MovementByLogicalPxPerUpdate, positiveOnly: true);
-        settings.ArrowControlDistanceThreshold = InputUtils.GetIntFromInput(ZoomPadArrowThresholdInput,
-            settings.ArrowControlDistanceThreshold, positiveOnly: true);
-        App.AppSettings.ZoomPadParameters = settings;
-    }
 
     private void OnAppSettingsUpdated()
     {

@@ -1,6 +1,7 @@
 ﻿using System.IO;
 using System.Windows;
 using GazeControl.Services;
+using GazeControl.UserControls.Gaze;
 using GazeControl.Windows;
 using Serilog;
 
@@ -8,6 +9,7 @@ namespace GazeControl;
 
 public partial class App : Application
 {
+    private CursorManager? _cursorManager;
     public OverlayWindow? OverlayWindow { get; private set; }
     public static AppSettings AppSettings { get; private set; } = null!;
 
@@ -26,6 +28,7 @@ public partial class App : Application
         InitConfiguration();
         InitializeGestureService();
         InitLogger();
+        InitializeCursorManager();
 
         MainWindow = new MainWindow();
         MainWindow.Show();
@@ -65,7 +68,7 @@ public partial class App : Application
     {
         var gestureService = GestureService.Instance;
         gestureService.EnableDebugLogs = true;
-        // gestureService.Start(); // Disable for experiment
+        gestureService.Start(); // Disable for experiment
 
         Console.WriteLine("[App]: Gesture recognition service initialized");
     }
@@ -91,9 +94,25 @@ public partial class App : Application
         }
     }
 
+    private void InitializeCursorManager()
+    {
+        try
+        {
+            _cursorManager = CursorManager.Instance;
+            Log.Information("CursorManager initialized successfully");
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Failed to initialize CursorManager");
+            MessageBox.Show($"Failed to initialize cursor management: {ex.Message}",
+                "Cursor Manager Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
     protected override void OnExit(ExitEventArgs e)
     {
         GestureService.Instance.Stop();
+        _cursorManager?.Dispose();
         Log.Information("Application exiting. Flushing logs.");
         Log.CloseAndFlush();
         base.OnExit(e);

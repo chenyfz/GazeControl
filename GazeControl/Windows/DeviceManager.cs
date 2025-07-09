@@ -1,10 +1,7 @@
 using GazeControl.Controller;
-using GazeControl.Controller.ZoomCenter;
-using GazeControl.Controller.ZoomPad;
 using GazeControl.Controller.ZoomPursuit;
 using GazeControl.EyeTrackingProvider;
 using GazeControl.Screen;
-using GazeControl.UserControls.Visualization;
 using Serilog;
 
 namespace GazeControl.Windows;
@@ -34,21 +31,9 @@ public class DeviceManager : IDisposable
         {
             ScreenInfoManager.Instance.UpdateScreenInfo();
 
-            // Create a new low-level provider instance
             var providerName = App.AppSettings.EyeTracker.Name;
             var newProvider = GetEyeTrackingProviderByName(providerName);
 
-            // If the current provider is wrapped by ScaledResidualEyeTrackingProvider,
-            // replace only its inner source provider
-            if (EyeTrackingProvider is ScaledResidualEyeTrackingProvider scaledProvider)
-            {
-                scaledProvider.ReplaceSourceProvider(newProvider);
-                Log.Information("Eye tracking provider updated inside ScaledResidual wrapper: {ProviderName}",
-                    providerName);
-                return true;
-            }
-
-            // Otherwise dispose the old provider and attach the new one
             EyeTrackingProvider?.Stop();
             EyeTrackingProvider?.Dispose();
 
@@ -69,27 +54,10 @@ public class DeviceManager : IDisposable
 
     public bool InitializeController()
     {
-        try
-        {
-            CurrentController?.Stop();
-
-            var controllerType = App.AppSettings.Controller;
-            CurrentController = controllerType switch
-            {
-                "Zoom Pursuit" => new ZoomPursuitController(),
-                "Zoom Center" => new ZoomCenterController(),
-                "Zoom Pad" => new ZoomPadController(),
-                _ => new ZoomPursuitController()
-            };
-            CurrentController.Start();
-            Log.Information("Controller initialized: {ControllerType}", controllerType);
-            return true;
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "Failed to initialize controller: {ControllerType}", App.AppSettings.Controller);
-            return false;
-        }
+        CurrentController?.Stop();
+        CurrentController = new ZoomPursuitController();
+        CurrentController.Start();
+        return true;
     }
 
     private static IEyeTrackingProvider GetEyeTrackingProviderByName(string name)
@@ -105,60 +73,10 @@ public class DeviceManager : IDisposable
         return provider;
     }
 
-    public bool ResetEyeTrackerCalibration()
-    {
-        try
-        {
-            EyeTrackingDataSource.Instance.Calibrator.Reset();
-            CalibrationVisualizationEvent.InvokeUpdateVisualization();
-            Log.Information("Eye tracker calibration reset.");
-            return true;
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "Failed to reset eye tracker calibration.");
-            return false;
-        }
-    }
-
     public void StopDevices()
     {
         CurrentController?.Stop();
         EyeTrackingProvider?.Stop();
         Log.Information("Devices stopped.");
-    }
-
-    public void ReplaceEyeTrackingProvider(IEyeTrackingProvider newProvider)
-    {
-        if (EyeTrackingProvider != null)
-            EyeTrackingProvider.EyeTrackingUpdate -= EyeTrackingDataSource.Instance.AddData;
-
-        EyeTrackingProvider = newProvider;
-        EyeTrackingProvider.Start();
-        EyeTrackingProvider.EyeTrackingUpdate += EyeTrackingDataSource.Instance.AddData;
-        EyeTrackingDataSource.Instance.UpdateFilterByProvider();
-
-        Log.Information("Eye tracking provider replaced: {ProviderType}", newProvider.GetType().Name);
-    }
-
-    public void ClearScaledResidualCorrection()
-    {
-        if (EyeTrackingProvider is not ScaledResidualEyeTrackingProvider)
-            return;
-
-        // Stop and dispose the residual wrapper
-        EyeTrackingProvider.EyeTrackingUpdate -= EyeTrackingDataSource.Instance.AddData;
-        EyeTrackingProvider.Stop();
-        EyeTrackingProvider.Dispose();
-
-        // Create a fresh raw provider
-        var providerName = App.AppSettings.EyeTracker.Name;
-        var newProvider = GetEyeTrackingProviderByName(providerName);
-        EyeTrackingProvider = newProvider;
-        EyeTrackingProvider.Start();
-        EyeTrackingProvider.EyeTrackingUpdate += EyeTrackingDataSource.Instance.AddData;
-        EyeTrackingDataSource.Instance.UpdateFilterByProvider();
-
-        Log.Information("Scaled residual correction cleared; provider reset to raw: {ProviderName}", providerName);
     }
 }

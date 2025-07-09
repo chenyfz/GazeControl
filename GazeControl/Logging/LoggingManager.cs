@@ -1,6 +1,6 @@
 namespace GazeControl.Logging;
 
-public static class ExperimentLoggingManager
+public static class LoggingManager
 {
     private static int _enableRefCount;
 

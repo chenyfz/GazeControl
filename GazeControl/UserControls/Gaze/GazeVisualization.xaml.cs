@@ -3,7 +3,6 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using GazeControl.Controller.ZoomPursuit;
 using GazeControl.EyeTrackingProvider;
-using GazeControl.SystemHelpers;
 
 namespace GazeControl.UserControls.Gaze;
 
@@ -15,7 +14,6 @@ public partial class GazeVisualization : UserControl, IDisposable
     {
         InitializeComponent();
 
-        WindowsCursorHelper.Backup();
         _showGazeVis = GazeVisualizationEvent.ShowGazeVisualization;
         UpdateGazeVisibility();
         GazeVisualizationEvent.ShowGazeVisualizationChanged += OnShowGazeVisualizationChanged;
@@ -26,7 +24,6 @@ public partial class GazeVisualization : UserControl, IDisposable
     {
         GazeVisualizationEvent.ShowGazeVisualizationChanged -= OnShowGazeVisualizationChanged;
         CompositionTarget.Rendering -= OnRendering;
-        WindowsCursorHelper.Restore();
     }
 
     private void OnShowGazeVisualizationChanged(bool isVisible)
@@ -73,13 +70,11 @@ public partial class GazeVisualization : UserControl, IDisposable
         {
             GazeGroup.Visibility = Visibility.Visible;
             CenterPointGroup.Visibility = Visibility.Visible;
-            WindowsCursorHelper.ReplaceWithDot();
         }
         else
         {
             GazeGroup.Visibility = Visibility.Collapsed;
             CenterPointGroup.Visibility = Visibility.Collapsed;
-            WindowsCursorHelper.Restore();
         }
     }
 }

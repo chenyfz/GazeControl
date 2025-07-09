@@ -11,7 +11,6 @@ public abstract class GazeVisualizationEvent
         get => _showGazeVisualization;
         set
         {
-            if (_showGazeVisualization == value) return;
             _showGazeVisualization = value;
             ShowGazeVisualizationChanged?.Invoke(_showGazeVisualization);
             Log.ForContext("value", _showGazeVisualization).Information("ShowGazeVisualization updated");

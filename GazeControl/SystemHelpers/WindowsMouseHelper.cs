@@ -15,6 +15,9 @@ public static class WindowsMouseHelper
     [DllImport("user32.dll")]
     private static extern bool SetCursorPos(int x, int y);
 
+    [DllImport("user32.dll")]
+    private static extern bool GetCursorPos(out POINT lpPoint);
+
     public static void MoveCursor(ScreenPoint screenPoint)
     {
         SetCursorPos(screenPoint.PhysicalX, screenPoint.PhysicalY);
@@ -48,6 +51,18 @@ public static class WindowsMouseHelper
         }
     }
 
+    public static ScreenPoint GetCursorPosition()
+    {
+        GetCursorPos(out var pt);
+        return ScreenPoint.FromPhysical(pt.X, pt.Y);
+    }
+
+    public static void MoveCursorBy(int dx, int dy)
+    {
+        GetCursorPos(out var pt);
+        SetCursorPos(pt.X + dx, pt.Y + dy);
+    }
+
     [StructLayout(LayoutKind.Sequential)]
     private struct INPUT
     {
@@ -64,5 +79,12 @@ public static class WindowsMouseHelper
         public int dwFlags;
         public int time;
         public IntPtr dwExtraInfo;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct POINT
+    {
+        public int X;
+        public int Y;
     }
 }

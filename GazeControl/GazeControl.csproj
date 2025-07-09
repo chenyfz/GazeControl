@@ -17,6 +17,7 @@
 
     <ItemGroup>
         <PackageReference Include="MathNet.Numerics" Version="5.0.0"/>
+        <PackageReference Include="Nukepayload2.Diagnostics.InputInjection" Version="1.2.1-rc6"/>
         <PackageReference Include="Serilog" Version="4.3.0"/>
         <PackageReference Include="Serilog.Formatting.Compact" Version="3.0.0"/>
         <PackageReference Include="Serilog.Sinks.Console" Version="6.0.0"/>
@@ -26,7 +27,7 @@
         <PackageReference Include="SharpDX.DXGI" Version="4.2.0"/>
         <PackageReference Include="SharpDX.Mathematics" Version="4.2.0"/>
         <PackageReference Include="System.Drawing.Common" Version="9.0.4"/>
-        <PackageReference Include="Tobii.Research.x64" Version="2.1.0.1" />
+        <PackageReference Include="Tobii.Research.x64" Version="2.1.0.1"/>
     </ItemGroup>
 
     <ItemGroup>
@@ -93,9 +94,6 @@
         </Compile>
         <Compile Update="Windows\ExperimentManager.cs">
             <DependentUpon>AppSettingWindow.xaml</DependentUpon>
-        </Compile>
-        <Compile Update="Windows\ExperimentCondition.cs">
-            <DependentUpon>MainWindow.xaml</DependentUpon>
         </Compile>
     </ItemGroup>
 

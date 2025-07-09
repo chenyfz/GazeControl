@@ -14,7 +14,7 @@ public static class TaskPointLayout
     {
         Points = GeneratePoints();
     }
-    
+
     private static List<ScreenPoint> GeneratePoints()
     {
         const int totalCols = 7; // grid columns

@@ -1,14 +1,10 @@
 ﻿using System.Windows;
 using System.Windows.Media;
-using GazeControl.EyeTrackingProvider;
 using GazeControl.Logging;
 using GazeControl.Screen;
 using GazeControl.UserControls.Calibration;
-using GazeControl.UserControls.Visualization;
 using GazeControl.Utils;
 using Serilog;
-
-// 引入 ExperimentCondition
 
 namespace GazeControl.Windows;
 
@@ -17,19 +13,16 @@ public partial class AccuracyAssessmentWindow : Window
     private readonly List<TestPointControl> _activeTestControls = [];
     private readonly List<List<ScreenPoint>> _allBatches = [];
     private readonly List<DataCollectionCompletedEventArgs> _collectedResults = [];
-    private readonly ExperimentCondition _condition;
     private int _completedPointsCount;
     private int _currentBatchIndex;
     private int _recollectRound;
 
-    public AccuracyAssessmentWindow(ExperimentCondition condition)
+    public AccuracyAssessmentWindow()
     {
         InitializeComponent();
         Focus();
 
-        _condition = condition;
-
-        ExperimentLoggingManager.BeginGazeLogging();
+        LoggingManager.BeginGazeLogging();
 
         const int xCount = 5;
         var allPoints = TaskPointLayout.Points;
@@ -111,7 +104,6 @@ public partial class AccuracyAssessmentWindow : Window
         var pointLogObj = new
         {
             Type = "AccuracyPoint",
-            Controller = _condition.ControllerName.ToString(),
             Target = result.TargetPosition,
             SampleCount = result.CollectedData.Count,
             Samples = result.CollectedData
@@ -142,8 +134,6 @@ public partial class AccuracyAssessmentWindow : Window
 
         SaveResultsToLog();
         DisplayCollectedData();
-
-        ApplyScaledResidualProvider();
 
         Log.Information("Scaled residual eye-tracking provider has been applied.");
 
@@ -220,7 +210,6 @@ public partial class AccuracyAssessmentWindow : Window
         var summary = new
         {
             Type = "AccuracyAssessmentSummary",
-            Controller = _condition.ControllerName.ToString(),
             TotalPoints = _collectedResults.Count,
             Points = _collectedResults.Select(r => new
             {
@@ -267,7 +256,7 @@ public partial class AccuracyAssessmentWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         CleanupCurrentBatchControls();
-        ExperimentLoggingManager.EndGazeLogging();
+        LoggingManager.EndGazeLogging();
         base.OnClosed(e);
     }
 
@@ -292,42 +281,5 @@ public partial class AccuracyAssessmentWindow : Window
 
         SaveResultsToLog();
         Close();
-    }
-
-    private void ApplyScaledResidualProvider()
-    {
-        var currentProvider = DeviceManager.Instance.EyeTrackingProvider;
-        if (currentProvider == null)
-            return;
-
-        var pairs = new List<(ScreenPoint target, ScreenPoint measured)>();
-
-        foreach (var res in _collectedResults)
-        {
-            if (res.CollectedData.Count == 0) continue;
-
-            var avgMeasured = ScreenPoint.FromPercentage(
-                res.CollectedData.Average(r => r.Calibrated.PercentageX),
-                res.CollectedData.Average(r => r.Calibrated.PercentageY));
-
-            pairs.Add((res.TargetPosition, avgMeasured));
-        }
-
-        var scaledProvider = new ScaledResidualEyeTrackingProvider(
-            currentProvider, pairs, BiasConfig.TargetMeanErrorDeg, _condition.ControllerName.ToString());
-
-        var preErr = scaledProvider.PreMeanErrorDeg;
-        var postErr = preErr * scaledProvider.ScaleFactor;
-        Log.Information("{Summary}",
-            new
-            {
-                Type = "ScaledResidualSummary", PreMeanErrDeg = preErr, PostMeanErrDeg = postErr,
-                Controller = _condition.ControllerName.ToString(),
-                scaledProvider.ScaleFactor
-            });
-
-        DeviceManager.Instance.ReplaceEyeTrackingProvider(scaledProvider);
-
-        ScaledResidualVisualizationEvent.InvokeUpdateVisualization();
     }
 }

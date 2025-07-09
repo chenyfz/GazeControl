@@ -2,8 +2,8 @@ using System.Collections.Concurrent;
 using GazeControl.Calibration;
 using GazeControl.Filter;
 using GazeControl.Screen;
-using Serilog;
 using GazeControl.Windows;
+using Serilog;
 
 namespace GazeControl.EyeTrackingProvider;
 
@@ -46,7 +46,7 @@ public class EyeTrackingDataSource
         // Determine current provider type (may be null during startup)
         var providerTypeName = DeviceManager.Instance.EyeTrackingProvider?.GetType().Name ?? "<None>";
 
-        bool needFilter = App.AppSettings.Filter.EnableFilter;
+        var needFilter = App.AppSettings.Filter.EnableFilter;
 
         // Hard-coded mapping:
         // • IMotionsProvider → use the custom WA + Saccade filter
@@ -59,9 +59,6 @@ public class EyeTrackingDataSource
                 break;
             case nameof(TobiiEyeTracker5Provider):
                 needFilter = false;
-                break;
-            default:
-                // fallback to app setting
                 break;
         }
 
@@ -85,19 +82,7 @@ public class EyeTrackingDataSource
 
     private void InitCalibrator()
     {
-        var eyeTrackerSettings = App.AppSettings.EyeTracker;
-
-        if (!eyeTrackerSettings.EnableCalibrationDataCollecting)
-        {
-            Calibrator = new DummyCalibrator();
-            return;
-        }
-
-        var baseCalibrator = new PolynomialMappingCalibrator();
-
-        Calibrator = eyeTrackerSettings.ApplyCalibration
-            ? baseCalibrator
-            : new DataCollectingCalibrator(baseCalibrator);
+        Calibrator = new PolynomialMappingCalibrator();
     }
 
     public event Action<ScreenPoint>? OnDataUpdated;
