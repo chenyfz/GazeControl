@@ -15,11 +15,14 @@ public partial class AccuracyAssessmentWindow : Window
     private readonly List<DataCollectionCompletedEventArgs> _collectedResults = [];
     private int _completedPointsCount;
     private int _currentBatchIndex;
+    private readonly ExperimentProgress _progress;
     private int _recollectRound;
 
-    public AccuracyAssessmentWindow()
+    public AccuracyAssessmentWindow(ExperimentProgress progress)
     {
         InitializeComponent();
+        _progress = progress;
+        _progress.BeginTask(ExperimentProgress.SubTask.AccuracyAssessment);
         Focus();
 
         LoggingManager.BeginGazeLogging();
@@ -140,6 +143,7 @@ public partial class AccuracyAssessmentWindow : Window
         MessageBox.Show("Accuracy assessment completed!", "Completed", MessageBoxButton.OK,
             MessageBoxImage.Information);
 
+        _progress.EndTask(ExperimentProgress.SubTask.AccuracyAssessment);
         Close();
     }
 

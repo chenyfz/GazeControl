@@ -21,9 +21,9 @@ public static class ZoomPursuitConfig
     public const float DYNAMIC_CURSOR_BASE_SENSITIVITY = 200f;
 
     /// <summary>
-    ///     Delay in frames before entering hand control mode after magnification.
+    ///     Delay in milliseconds before entering hand control mode after magnification.
     /// </summary>
-    public const int HAND_CONTROL_DELAY_FRAMES = 20;
+    public const int HAND_CONTROL_DELAY_MS = 150;
 
     /// <summary>
     ///     Grace period in milliseconds after recovery.

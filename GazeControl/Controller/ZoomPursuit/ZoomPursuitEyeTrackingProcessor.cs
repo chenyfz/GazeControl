@@ -1,3 +1,4 @@
+using System;
 using GazeControl.EyeTrackingProvider;
 using GazeControl.Screen;
 using GazeControl.Services;
@@ -54,8 +55,14 @@ internal class ZoomPursuitEyeTrackingProcessor(
         magnifier.HandleMagnifyState();
         OnGazeStreamingRequested?.Invoke(data.Calibrated, data.Corrected, gazePoint);
 
-        handControlSession.PostMagnifyFrameCount++;
-        if (handControlSession.PostMagnifyFrameCount <= ZoomPursuitConfig.HAND_CONTROL_DELAY_FRAMES) return;
+        if (handControlSession.MagnifyStartTime == default)
+        {
+            handControlSession.MagnifyStartTime = DateTime.UtcNow;
+            return;
+        }
+
+        var elapsedMs = (DateTime.UtcNow - handControlSession.MagnifyStartTime).TotalMilliseconds;
+        if (elapsedMs <= ZoomPursuitConfig.HAND_CONTROL_DELAY_MS + 600) return;
 
         // Enter precision adjustment phase: show the original cursor to allow the user to see the precise position.
         uiManager.EnablePrecisionMode();

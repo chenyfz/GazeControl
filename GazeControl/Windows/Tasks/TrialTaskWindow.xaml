@@ -1,0 +1,78 @@
+﻿<Window x:Class="GazeControl.Windows.Tasks.TrialTaskWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:sys="clr-namespace:System.Windows;assembly=PresentationFramework"
+        mc:Ignorable="d"
+        WindowStyle="None"
+        AllowsTransparency="True" Background="Transparent"
+        Top="0" Left="0"
+        Width="{Binding Source={x:Static sys:SystemParameters.PrimaryScreenWidth}}"
+        Height="{Binding Source={x:Static sys:SystemParameters.PrimaryScreenHeight}}">
+    <Grid x:Name="RootGrid" Background="#FF555555">
+        <Canvas x:Name="PointsCanvas"
+                Width="{Binding Source={x:Static sys:SystemParameters.PrimaryScreenWidth}}"
+                Height="{Binding Source={x:Static sys:SystemParameters.PrimaryScreenHeight}}" />
+
+        <StackPanel x:Name="ContentPanel"
+                    Width="800"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Top"
+                    Margin="24,24,24,12">
+            <TextBlock x:Name="InstructionTitle"
+                       Text="Instructions"
+                       FontSize="28"
+                       FontWeight="Bold"
+                       Foreground="White"
+                       Margin="0,64,0,12" />
+            <TextBlock x:Name="InstructionText"
+                       Text="Instruction text goes here."
+                       FontSize="20"
+                       Foreground="White"
+
+                       TextWrapping="Wrap"
+                       Margin="0,0,0,12" />
+
+            <TextBlock x:Name="RightTitle"
+                       Text="Test it out here!"
+                       FontSize="24"
+                       FontWeight="Bold"
+                       Foreground="White"
+                       Margin="0,20,0,0" />
+
+            <Image x:Name="InstructionImage"
+                   Width="400" Height="300"
+                   Stretch="Uniform"
+                   Visibility="Collapsed"
+                   Margin="0,0,0,12" />
+
+            <MediaElement x:Name="InstructionVideo"
+                          Width="400" Height="300"
+                          LoadedBehavior="Manual"
+                          Stretch="Uniform"
+                          Visibility="Collapsed" />
+        </StackPanel>
+
+        <!-- Close button overlay -->
+        <Button x:Name="CloseButton"
+                Content="✕"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Top"
+                Margin="0"
+                Width="30" Height="30"
+                FontWeight="Bold"
+                Foreground="White"
+                Background="#FF888888"
+                BorderBrush="#FF999999"
+                Click="OnCloseButtonClick" />
+
+        <!-- Mock completion button (testing) -->
+        <Button Content="End Trial"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Bottom"
+                Margin="0,0,0,20"
+                Padding="16 12"
+                Click="OnCloseButtonClick" />
+    </Grid>
+</Window>

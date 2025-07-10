@@ -59,6 +59,7 @@ internal class HandControlSession
     public bool JustRecovered { get; set; }
     public DateTime LastRecoverTime { get; set; }
     public int PostMagnifyFrameCount { get; set; }
+    public DateTime MagnifyStartTime { get; set; }
     public float LastX { get; set; }
     public float LastY { get; set; }
 
@@ -68,6 +69,7 @@ internal class HandControlSession
         JustRecovered = false;
         LastRecoverTime = default;
         PostMagnifyFrameCount = 0;
+        MagnifyStartTime = default;
         LastX = LastY = 0f;
     }
 

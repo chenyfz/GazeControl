@@ -82,7 +82,7 @@ public class EyeTrackingDataSource
 
     private void InitCalibrator()
     {
-        Calibrator = new PolynomialMappingCalibrator();
+        Calibrator = new RLSCalibrator();
     }
 
     public event Action<ScreenPoint>? OnDataUpdated;

@@ -4,27 +4,123 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
-        Title="GazeControl - Experiment 2"
-        Width="480"
-        Height="350"
+        Title="GazeControl - Second Experiment"
+        Width="600"
+        Height="450"
         WindowStartupLocation="CenterScreen">
 
-    <StackPanel Margin="24">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
         <!-- Header -->
-        <StackPanel Orientation="Horizontal" Margin="0 0 0 24">
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0 0 0 24">
             <TextBlock
-                Text="Gaze Control Experiment 2"
+                Text="Gaze Control - Second Experiment"
                 FontSize="16"
                 FontWeight="Bold"
                 VerticalAlignment="Center"
-                Margin="0,0,12,0" />
+                Margin="0,0,12, 0" />
             <Button
                 Content="Settings"
                 Click="OnOpenSettings"
                 Padding="8 4" />
         </StackPanel>
 
-        <!-- Placeholder for future Experiment 2 UI -->
-        <TextBlock Text="Experiment 2 UI will be implemented here." />
-    </StackPanel>
+        <Grid Grid.Row="1">
+            <!-- State 1: Participant ID Input -->
+            <StackPanel x:Name="ParticipantInputPanel" Visibility="Visible">
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,24">
+                    <TextBlock Text="Participant ID: " VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <TextBox x:Name="ParticipantIdTextBox" Text="test" Width="120" FontSize="14"
+                             VerticalContentAlignment="Center" />
+                </StackPanel>
+                
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                    <Button x:Name="ConfirmParticipantButton" Content="Confirm" Padding="15,5" Click="OnConfirmParticipant" />
+                </StackPanel>
+            </StackPanel>
+
+            <!-- State 2: Experiment Execution -->
+            <StackPanel x:Name="ExperimentExecutionPanel" Visibility="Collapsed" VerticalAlignment="Top">
+                <TextBlock Text="Experiment Steps"
+                           FontSize="18"
+                           FontWeight="Bold"
+                           Margin="0,0,0,20"
+                           HorizontalAlignment="Center" />
+
+                <!-- Task Buttons and Status -->
+                <StackPanel Orientation="Vertical" Margin="0,0,0,32">
+                    
+                    <!-- Row 1: Basic Survey -->
+                    <StackPanel Orientation="Horizontal" Margin="0,8">
+                        <Button x:Name="BasicSurveyButton" Content="1. Basic Info Survey" Padding="12 6" Width="200"
+                                Click="OnBasicSurvey" />
+                        <TextBlock x:Name="BasicSurveyStatusText" Text="" FontSize="16" Width="30" 
+                                   TextAlignment="Center" VerticalAlignment="Center" Margin="10,0" />
+                    </StackPanel>
+
+                    <!-- Row 2: Wiki Trial -->
+                    <StackPanel Orientation="Horizontal" Margin="0,8">
+                        <Button x:Name="WikiTrialButton" Content="2. Trial of WikiGame" Padding="12 6" Width="200"
+                                Click="OnWikiTrial" />
+                        <TextBlock x:Name="WikiTrialStatusText" Text="" FontSize="16" Width="30" 
+                                   TextAlignment="Center" VerticalAlignment="Center" Margin="10,0" />
+                    </StackPanel>
+
+                    <!-- Row 3: WikiGame -->
+                    <StackPanel Orientation="Horizontal" Margin="0,8">
+                        <Button x:Name="WikiGameButton" Content="3. WikiGame" Padding="12 6" Width="200"
+                                Click="OnWikiGame" />
+                        <TextBlock x:Name="WikiGameStatusText" Text="" FontSize="16" Width="30" 
+                                   TextAlignment="Center" VerticalAlignment="Center" Margin="10,0" />
+                    </StackPanel>
+
+                    <!-- Row 4: SUS Survey -->
+                    <StackPanel Orientation="Horizontal" Margin="0,8">
+                        <Button x:Name="SusSurveyButton" Content="4. SUS Survey" Padding="12 6" Width="200"
+                                Click="OnSusSurvey" />
+                        <TextBlock x:Name="SusSurveyStatusText" Text="" FontSize="16" Width="30" 
+                                   TextAlignment="Center" VerticalAlignment="Center" Margin="10,0" />
+                    </StackPanel>
+
+                    <!-- Row 5: Selection Trial -->
+                    <StackPanel Orientation="Horizontal" Margin="0,8">
+                        <Button x:Name="SelectionTrialButton" Content="5. Selection Task Trial" Padding="12 6" Width="200"
+                                Click="OnSelectionTrial" />
+                        <TextBlock x:Name="SelectionTrialStatusText" Text="" FontSize="16" Width="30" 
+                                   TextAlignment="Center" VerticalAlignment="Center" Margin="10,0" />
+                    </StackPanel>
+
+                    <!-- Row 6: Selection Task -->
+                    <StackPanel Orientation="Horizontal" Margin="0,8">
+                        <Button x:Name="SelectionTaskButton" Content="6. Selection Task" Padding="12 6" Width="200"
+                                Click="OnSelectionTask" />
+                        <TextBlock x:Name="SelectionTaskStatusText" Text="" FontSize="16" Width="30" 
+                                   TextAlignment="Center" VerticalAlignment="Center" Margin="10,0" />
+                    </StackPanel>
+
+                    <!-- Row 7: Accuracy Assessment -->
+                    <StackPanel Orientation="Horizontal" Margin="0,8">
+                        <Button x:Name="AccuracyAssessmentButton" Content="7. Accuracy Assessment" Padding="12 6" Width="200"
+                                Click="OnAccuracyAssessment" />
+                        <TextBlock x:Name="AccuracyStatusText" Text="" FontSize="16" Width="30" 
+                                   TextAlignment="Center" VerticalAlignment="Center" Margin="10,0" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Finish Button -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20">
+                    <Button x:Name="FinishButton"
+                            Content="Finish Experiment"
+                            Padding="20 8"
+                            FontWeight="Bold"
+                            Visibility="Collapsed"
+                            Click="OnFinishExperiment" />
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+    </Grid>
 </Window>
