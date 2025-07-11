@@ -18,7 +18,7 @@ public static class ZoomPursuitConfig
     /// <summary>
     ///     Base sensitivity used to compute dynamic cursor movements during magnified adjustment.
     /// </summary>
-    public const float DYNAMIC_CURSOR_BASE_SENSITIVITY = 200f;
+    public const float DYNAMIC_CURSOR_BASE_SENSITIVITY = 10f;
 
     /// <summary>
     ///     Delay in milliseconds before entering hand control mode after magnification.

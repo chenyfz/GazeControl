@@ -16,4 +16,9 @@ public class DummyCalibrator : ICalibrator
     {
         return point;
     }
+
+    public void LogValidationSummary(string contextMessage)
+    {
+        // Not implemented for DummyCalibrator
+    }
 }

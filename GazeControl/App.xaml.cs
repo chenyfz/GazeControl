@@ -9,7 +9,7 @@ namespace GazeControl;
 
 public partial class App : Application
 {
-    private CursorManager? _cursorManager;
+    public CursorManager CursorManager { get; private set; } = null!;
     public OverlayWindow? OverlayWindow { get; private set; }
     public static AppSettings AppSettings { get; private set; } = null!;
 
@@ -98,7 +98,7 @@ public partial class App : Application
     {
         try
         {
-            _cursorManager = CursorManager.Instance;
+            CursorManager = new CursorManager();
             Log.Information("CursorManager initialized successfully");
         }
         catch (Exception ex)
@@ -112,7 +112,7 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         GestureService.Instance.Stop();
-        _cursorManager?.Dispose();
+        CursorManager?.Dispose();
         Log.Information("Application exiting. Flushing logs.");
         Log.CloseAndFlush();
         base.OnExit(e);

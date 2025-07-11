@@ -10,7 +10,6 @@ public enum ControllerEventKind
     MagnifyBegin,
     MagnifyUpdate,
     MagnifyEnd,
-    GazeStreaming,
     Cancel,
     Move
 }

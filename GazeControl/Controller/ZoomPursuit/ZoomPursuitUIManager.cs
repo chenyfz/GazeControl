@@ -8,22 +8,29 @@ namespace GazeControl.Controller.ZoomPursuit;
 /// </summary>
 internal class ZoomPursuitUIManager
 {
+    private readonly CursorManager _cursorManager;
+
+    public ZoomPursuitUIManager(CursorManager cursorManager)
+    {
+        _cursorManager = cursorManager;
+    }
+
     public void EnterInteractionState()
     {
         GazeVisualizationEvent.ShowGazeVisualization = true;
-        CursorVisibilityEvent.ShowCursor = true;
+        _cursorManager.ReplaceWithDot();
     }
 
     public void EnterIdleState()
     {
         GazeVisualizationEvent.ShowGazeVisualization = false;
-        CursorVisibilityEvent.ShowCursor = false;
+        _cursorManager.RestoreSystemCursor();
     }
 
     public void EnterMagnifyState()
     {
         GazeVisualizationEvent.ShowGazeVisualization = false;
-        CursorVisibilityEvent.ShowCursor = true;
+        _cursorManager.ReplaceWithDot();
     }
 
     public void UpdateStateOnHandAppeared(ZoomPursuitState currentState)
@@ -56,6 +63,6 @@ internal class ZoomPursuitUIManager
 
     public void EnablePrecisionMode()
     {
-        CursorVisibilityEvent.ShowCursor = false;
+        _cursorManager.RestoreSystemCursor();
     }
 }

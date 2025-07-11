@@ -29,8 +29,6 @@ public partial class TrialTaskWindow : Window
         IsHitTestVisible = false
     };
 
-    private readonly ExperimentProgress _progress;
-
     private readonly TextBlock _feedback = new()
     {
         FontSize = 24,
@@ -57,11 +55,9 @@ public partial class TrialTaskWindow : Window
     private CrossTargetControl? _currentTargetControl;
     private int _currentTargetIndex = -1;
 
-    public TrialTaskWindow(ExperimentProgress progress)
+    public TrialTaskWindow()
     {
         InitializeComponent();
-        _progress = progress;
-        _progress.BeginTask(ExperimentProgress.SubTask.Trial);
 
         _hitRadiusPx = ScreenInfoManager.Instance.CurrentScreenInfo.LogicalPxPerDegree * HitRadiusDeg;
 
@@ -74,10 +70,6 @@ public partial class TrialTaskWindow : Window
         Panel.SetZIndex(_clickMarker, 2);
         Panel.SetZIndex(_feedback, 3);
 
-        ContentPanel.Width = SystemParameters.PrimaryScreenWidth * 0.65;
-
-        UpdateInstructionContent();
-
         SetupTargetPositions();
         ShowNextTarget();
     }
@@ -88,7 +80,6 @@ public partial class TrialTaskWindow : Window
             MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (confirm != MessageBoxResult.Yes) return;
 
-        _progress.EndTask(ExperimentProgress.SubTask.Trial);
         Close();
     }
 
@@ -99,16 +90,19 @@ public partial class TrialTaskWindow : Window
         var screenWidth = SystemParameters.PrimaryScreenWidth;
         var screenHeight = SystemParameters.PrimaryScreenHeight;
 
-        var centerY = (int)Math.Round(screenHeight * 0.65); // slightly lower than center
+        var centerX = (int)Math.Round(screenWidth * 0.5);
+        var centerY = (int)Math.Round(screenHeight * 0.5);
 
-        // Three positions across the width: 35%, 50%, 65%
-        var x1 = (int)Math.Round(screenWidth * 0.35);
-        var x2 = (int)Math.Round(screenWidth * 0.5);
-        var x3 = (int)Math.Round(screenWidth * 0.65);
+        // Three slightly offset positions: center, top-left offset, bottom-right offset
+        var offset = 80; // offset in pixels
 
-        _targetPositions.Add(ScreenPoint.FromLogical(x1, centerY));
-        _targetPositions.Add(ScreenPoint.FromLogical(x2, centerY));
-        _targetPositions.Add(ScreenPoint.FromLogical(x3, centerY));
+        var centerPoint = ScreenPoint.FromLogical(centerX, centerY);
+        var leftUpPoint = ScreenPoint.FromLogical(centerX - offset, centerY - offset);
+        var rightDownPoint = ScreenPoint.FromLogical(centerX + offset, centerY + offset);
+
+        _targetPositions.Add(centerPoint);
+        _targetPositions.Add(leftUpPoint);
+        _targetPositions.Add(rightDownPoint);
     }
 
     private void ShowNextTarget()
@@ -209,8 +203,8 @@ public partial class TrialTaskWindow : Window
     {
         var degPerPx = ScreenInfoManager.Instance.CurrentScreenInfo.DegreePerLogicalPx;
         var distDeg = distPx * degPerPx;
-        const double centerDeg = 0.1;
-        const double ringStepDeg = 0.5; // Matches CrossTargetControl
+        const double centerDeg = 0.05;
+        const double ringStepDeg = 0.1; // Matches CrossTargetControl
 
         if (distDeg <= centerDeg) return 10;
         if (distDeg <= ringStepDeg) return 8;
@@ -218,15 +212,5 @@ public partial class TrialTaskWindow : Window
         if (distDeg <= ringStepDeg * 3) return 4;
         if (distDeg <= ringStepDeg * 4) return 2;
         return 0;
-    }
-
-    private void UpdateInstructionContent()
-    {
-        const string text = "First gaze at the target location. Then hold the Space bar to magnify the region around your current gaze. " +
-                            "Keep gazing at the target; the pointer will converge on it. Release Space to select it. " +
-                            "If you keep fixating on the target while holding Space you can magnify once more, up to two levels.\n" +
-                            "Look at the surrounding dark shaded area to cancel the magnification and the operation.";
-
-        InstructionText.Text = text;
     }
 }

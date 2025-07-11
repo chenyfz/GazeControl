@@ -3,6 +3,7 @@ using System.Net.Sockets;
 using System.Numerics;
 using System.Text;
 using System.Text.Json;
+using System.Windows;
 using GazeControl.Filter;
 
 namespace GazeControl.Services;
@@ -175,14 +176,17 @@ public class GestureService : IDisposable
 
                     // Handle transition-only events like RELEASE
                     if (TryParseEvent(line, out var evt) && evt == "RELEASE")
-                        try
+                        Application.Current.Dispatcher.BeginInvoke(() =>
                         {
-                            ReleaseDetected?.Invoke();
-                        }
-                        catch (Exception ex)
-                        {
-                            Log($"Error in ReleaseDetected handler: {ex.Message}");
-                        }
+                            try
+                            {
+                                ReleaseDetected?.Invoke();
+                            }
+                            catch (Exception ex)
+                            {
+                                Log($"Error in ReleaseDetected handler: {ex.Message}");
+                            }
+                        });
 
                     var gestureType = ParseGestureType(line);
 
@@ -207,15 +211,18 @@ public class GestureService : IDisposable
 
                         // Detect transition from Pinch to non-Pinch and trigger ReleaseDetected
                         if (previousGesture == GestureType.PinchGesture && gestureType != GestureType.PinchGesture)
-                            try
+                            Application.Current.Dispatcher.BeginInvoke(() =>
                             {
-                                Log("Triggering ReleaseDetected event (implicit)");
-                                ReleaseDetected?.Invoke();
-                            }
-                            catch (Exception ex)
-                            {
-                                Log($"Error in ReleaseDetected handler: {ex.Message}");
-                            }
+                                try
+                                {
+                                    Log("Triggering ReleaseDetected event (implicit)");
+                                    ReleaseDetected?.Invoke();
+                                }
+                                catch (Exception ex)
+                                {
+                                    Log($"Error in ReleaseDetected handler: {ex.Message}");
+                                }
+                            });
 
                         Log($"Gesture changed from {previousGesture} to: {CurrentGesture}");
 
@@ -227,37 +234,46 @@ public class GestureService : IDisposable
 
                         if (!hadHand && hasHand)
                             // From "no hand" to "hand present"
-                            try
+                            Application.Current.Dispatcher.BeginInvoke(() =>
                             {
-                                Log("Triggering HandAppeared event");
-                                HandAppeared?.Invoke();
-                            }
-                            catch (Exception ex)
-                            {
-                                Log($"Error in HandAppeared handler: {ex.Message}");
-                            }
+                                try
+                                {
+                                    Log("Triggering HandAppeared event");
+                                    HandAppeared?.Invoke();
+                                }
+                                catch (Exception ex)
+                                {
+                                    Log($"Error in HandAppeared handler: {ex.Message}");
+                                }
+                            });
                         else if (hadHand && !hasHand)
                             // From "hand present" to "no hand"
+                            Application.Current.Dispatcher.BeginInvoke(() =>
+                            {
+                                try
+                                {
+                                    Log("Triggering HandDisappeared event");
+                                    HandDisappeared?.Invoke();
+                                }
+                                catch (Exception ex)
+                                {
+                                    Log($"Error in HandDisappeared handler: {ex.Message}");
+                                }
+                            });
+
+                        // Handle gesture-state change events
+                        Application.Current.Dispatcher.BeginInvoke(() =>
+                        {
                             try
                             {
-                                Log("Triggering HandDisappeared event");
-                                HandDisappeared?.Invoke();
+                                Log($"Triggering HandGestureChanged event with gesture: {gestureType}");
+                                HandGestureChanged?.Invoke(gestureType);
                             }
                             catch (Exception ex)
                             {
-                                Log($"Error in HandDisappeared handler: {ex.Message}");
+                                Log($"Error in HandGestureChanged handler: {ex.Message}");
                             }
-
-                        // Handle gesture-state change events
-                        try
-                        {
-                            Log($"Triggering HandGestureChanged event with gesture: {gestureType}");
-                            HandGestureChanged?.Invoke(gestureType);
-                        }
-                        catch (Exception ex)
-                        {
-                            Log($"Error in HandGestureChanged handler: {ex.Message}");
-                        }
+                        });
                     }
 
                     // Parse and dispatch position updates (even if the gesture did not change)
@@ -266,14 +282,17 @@ public class GestureService : IDisposable
                         var filtered = _handFilter.Filter(new Vector2(x, y));
                         LastPosX = filtered.X;
                         LastPosY = filtered.Y;
-                        try
+                        Application.Current.Dispatcher.BeginInvoke(() =>
                         {
-                            HandPositionUpdated?.Invoke(filtered.X, filtered.Y);
-                        }
-                        catch (Exception ex)
-                        {
-                            Log($"Error in HandPositionUpdated handler: {ex.Message}");
-                        }
+                            try
+                            {
+                                HandPositionUpdated?.Invoke(filtered.X, filtered.Y);
+                            }
+                            catch (Exception ex)
+                            {
+                                Log($"Error in HandPositionUpdated handler: {ex.Message}");
+                            }
+                        });
                     }
                 }
             }

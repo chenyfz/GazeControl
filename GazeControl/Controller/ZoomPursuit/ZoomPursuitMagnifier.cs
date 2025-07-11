@@ -1,5 +1,6 @@
 using GazeControl.Screen;
 using GazeControl.SystemHelpers;
+using Serilog;
 
 namespace GazeControl.Controller.ZoomPursuit;
 
@@ -8,8 +9,6 @@ namespace GazeControl.Controller.ZoomPursuit;
 /// </summary>
 internal class ZoomPursuitMagnifier(ZoomPursuitGazeData data, PinchSession pinchSession)
 {
-    public event Action<float, ControllerEventKind, ScreenPoint>? OnMagnifyEvent;
-
     public void HandleMagnifyState()
     {
         var z = ZoomState.CurrentZoomLevel;
@@ -32,6 +31,11 @@ internal class ZoomPursuitMagnifier(ZoomPursuitGazeData data, PinchSession pinch
     {
         data.SnapshotCalibrated();
         data.SnapshotUncalibrated();
+        data.MagnificationSessionId = Guid.NewGuid();
+
+        Log.ForContext("InitialPoint", data.CalibratedSnapshot, true)
+            .ForContext("MagnificationSessionId", data.MagnificationSessionId)
+            .Information("[ZoomPursuit] Magnify Start");
 
         var targetZoom = App.AppSettings.ZoomPursuitParameters.InitialZoomFactor;
 
@@ -44,8 +48,6 @@ internal class ZoomPursuitMagnifier(ZoomPursuitGazeData data, PinchSession pinch
             ScreenPoint.Zero(),
             data.CalibratedSnapshot
         );
-
-        OnMagnifyEvent?.Invoke(targetZoom, ControllerEventKind.MagnifyBegin, data.CalibratedSnapshot);
     }
 
     public void FollowUpZoom()
@@ -63,14 +65,11 @@ internal class ZoomPursuitMagnifier(ZoomPursuitGazeData data, PinchSession pinch
             ZoomState.ZoomOffset,
             data.CorrectedSnapshot
         );
-
-        OnMagnifyEvent?.Invoke(targetZoom, ControllerEventKind.MagnifyUpdate, data.CorrectedSnapshot);
     }
 
     public void ZoomConfirm()
     {
         data.SnapshotCorrected();
-        OnMagnifyEvent?.Invoke(ZoomState.CurrentZoomLevel, ControllerEventKind.MagnifyEnd, data.Corrected);
     }
 
     public void StartMagnification()

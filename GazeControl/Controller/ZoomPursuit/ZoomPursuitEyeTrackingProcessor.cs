@@ -1,8 +1,8 @@
-using System;
 using GazeControl.EyeTrackingProvider;
 using GazeControl.Screen;
 using GazeControl.Services;
 using GazeControl.SystemHelpers;
+using Serilog;
 
 namespace GazeControl.Controller.ZoomPursuit;
 
@@ -18,7 +18,6 @@ internal class ZoomPursuitEyeTrackingProcessor(
     ZoomPursuitUIManager uiManager)
 {
     public event Func<ZoomPursuitState>? GetCurrentState;
-    public event Action<ScreenPoint, ScreenPoint, GazePointRecord>? OnGazeStreamingRequested;
 
     public void ProcessEyeTrackingData()
     {
@@ -53,7 +52,7 @@ internal class ZoomPursuitEyeTrackingProcessor(
     {
         if (handControlSession.IsActive) return;
         magnifier.HandleMagnifyState();
-        OnGazeStreamingRequested?.Invoke(data.Calibrated, data.Corrected, gazePoint);
+        // OnGazeStreamingRequested?.Invoke(data.Calibrated, data.Corrected, gazePoint);
 
         if (handControlSession.MagnifyStartTime == default)
         {
@@ -65,6 +64,11 @@ internal class ZoomPursuitEyeTrackingProcessor(
         if (elapsedMs <= ZoomPursuitConfig.HAND_CONTROL_DELAY_MS + 600) return;
 
         // Enter precision adjustment phase: show the original cursor to allow the user to see the precise position.
+
+        Log.ForContext("CompensatedPoint", data.Corrected, true)
+            .ForContext("MagnificationSessionId", data.MagnificationSessionId)
+            .Information("[ZoomPursuit] Magnify Compensated");
+
         uiManager.EnablePrecisionMode();
 
         handControlSession.IsActive = true;

@@ -15,45 +15,6 @@
                 Width="{Binding Source={x:Static sys:SystemParameters.PrimaryScreenWidth}}"
                 Height="{Binding Source={x:Static sys:SystemParameters.PrimaryScreenHeight}}" />
 
-        <StackPanel x:Name="ContentPanel"
-                    Width="800"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Top"
-                    Margin="24,24,24,12">
-            <TextBlock x:Name="InstructionTitle"
-                       Text="Instructions"
-                       FontSize="28"
-                       FontWeight="Bold"
-                       Foreground="White"
-                       Margin="0,64,0,12" />
-            <TextBlock x:Name="InstructionText"
-                       Text="Instruction text goes here."
-                       FontSize="20"
-                       Foreground="White"
-
-                       TextWrapping="Wrap"
-                       Margin="0,0,0,12" />
-
-            <TextBlock x:Name="RightTitle"
-                       Text="Test it out here!"
-                       FontSize="24"
-                       FontWeight="Bold"
-                       Foreground="White"
-                       Margin="0,20,0,0" />
-
-            <Image x:Name="InstructionImage"
-                   Width="400" Height="300"
-                   Stretch="Uniform"
-                   Visibility="Collapsed"
-                   Margin="0,0,0,12" />
-
-            <MediaElement x:Name="InstructionVideo"
-                          Width="400" Height="300"
-                          LoadedBehavior="Manual"
-                          Stretch="Uniform"
-                          Visibility="Collapsed" />
-        </StackPanel>
-
         <!-- Close button overlay -->
         <Button x:Name="CloseButton"
                 Content="✕"
@@ -71,7 +32,7 @@
         <Button Content="End Trial"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Bottom"
-                Margin="0,0,0,20"
+                Margin="0,0,0,200"
                 Padding="16 12"
                 Click="OnCloseButtonClick" />
     </Grid>

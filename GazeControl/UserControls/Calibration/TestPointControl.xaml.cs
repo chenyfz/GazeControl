@@ -27,8 +27,8 @@ public class DataCollectionCompletedEventArgs(
 
 public partial class TestPointControl : UserControl
 {
-    private const double ActivateThresholdDeg = 10;
-    private const double FixationThresholdDeg = 5;
+    private const double ActivateThresholdDeg = 15;
+    private const double FixationThresholdDeg = 15;
     private const int FixationTimeThresholdMs = 700;
     private const int CompletionTimeThresholdMs = 1200;
 

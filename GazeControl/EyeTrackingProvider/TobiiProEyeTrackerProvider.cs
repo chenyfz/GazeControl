@@ -8,6 +8,7 @@ public sealed class TobiiProEyeTrackerProvider : IEyeTrackingProvider, IDisposab
     private readonly SynchronizationContext? _synchronizationContext = SynchronizationContext.Current;
     private IEyeTracker? _eyeTracker;
     private bool _isStarted;
+    private ScreenPoint? _lastGazePoint;
 
     public event Action<ScreenPoint>? EyeTrackingUpdate;
 
@@ -45,14 +46,24 @@ public sealed class TobiiProEyeTrackerProvider : IEyeTrackingProvider, IDisposab
 
     private void OnGazeDataReceived(object? sender, GazeDataEventArgs e)
     {
-        double x = e.LeftEye.GazePoint.PositionOnDisplayArea.X + e.RightEye.GazePoint.PositionOnDisplayArea.X;
-        double y = e.LeftEye.GazePoint.PositionOnDisplayArea.Y + e.RightEye.GazePoint.PositionOnDisplayArea.Y;
+        var leftPoint = e.LeftEye.GazePoint;
+        var rightPoint = e.RightEye.GazePoint;
 
-        var gazePoint = ScreenPoint.FromPercentage((float)(x / 2), (float)(y / 2));
+        var leftIsValid = leftPoint.Validity == Validity.Valid;
+        var rightIsValid = rightPoint.Validity == Validity.Valid;
+
+        if (leftIsValid && rightIsValid)
+        {
+            var x = (leftPoint.PositionOnDisplayArea.X + rightPoint.PositionOnDisplayArea.X) / 2f;
+            var y = (leftPoint.PositionOnDisplayArea.Y + rightPoint.PositionOnDisplayArea.Y) / 2f;
+            _lastGazePoint = ScreenPoint.FromPercentage(x, y);
+        }
+
+        if (_lastGazePoint == null) return;
 
         if (_synchronizationContext != null)
-            _synchronizationContext.Post(d => EyeTrackingUpdate?.Invoke((ScreenPoint)d!), gazePoint);
+            _synchronizationContext.Post(d => EyeTrackingUpdate?.Invoke((ScreenPoint)d!), _lastGazePoint);
         else
-            EyeTrackingUpdate?.Invoke(gazePoint);
+            EyeTrackingUpdate?.Invoke(_lastGazePoint);
     }
 }

@@ -1,6 +1,6 @@
 ﻿using System.Windows;
 using System.Windows.Media;
-using GazeControl.Logging;
+using GazeControl.EyeTrackingProvider;
 using GazeControl.Screen;
 using GazeControl.UserControls.Calibration;
 using GazeControl.Utils;
@@ -11,58 +11,37 @@ namespace GazeControl.Windows;
 public partial class AccuracyAssessmentWindow : Window
 {
     private readonly List<TestPointControl> _activeTestControls = [];
-    private readonly List<List<ScreenPoint>> _allBatches = [];
+    private readonly List<ScreenPoint> _allPoints = [];
     private readonly List<DataCollectionCompletedEventArgs> _collectedResults = [];
-    private int _completedPointsCount;
-    private int _currentBatchIndex;
-    private readonly ExperimentProgress _progress;
+    private int _currentPointIndex;
     private int _recollectRound;
 
-    public AccuracyAssessmentWindow(ExperimentProgress progress)
+    public AccuracyAssessmentWindow()
     {
         InitializeComponent();
-        _progress = progress;
-        _progress.BeginTask(ExperimentProgress.SubTask.AccuracyAssessment);
         Focus();
 
-        LoggingManager.BeginGazeLogging();
+        _allPoints.AddRange(TaskPointLayout.Points);
 
-        const int xCount = 5;
-        var allPoints = TaskPointLayout.Points;
-
-        var batch0 = new List<ScreenPoint>();
-        var batch1 = new List<ScreenPoint>();
-
-        for (var i = 0; i < allPoints.Count; i++)
-        {
-            var pt = allPoints[i];
-            var (xIdx, yIdx) = (i % xCount, i / xCount);
-            if (yIdx % 2 == xIdx % 2)
-                batch0.Add(pt);
-            else
-                batch1.Add(pt);
-        }
-
-        _allBatches.Add(batch0);
-        _allBatches.Add(batch1);
-
-        LoadBatch(_currentBatchIndex);
+        LoadNextPoint();
     }
 
-    private void LoadBatch(int batchIndex)
+    private void LoadNextPoint()
     {
-        CleanupCurrentBatchControls();
-        _completedPointsCount = 0;
+        CleanupCurrentControls();
 
-        var currentBatchScreenPoints = _allBatches[batchIndex];
-
-        foreach (var pointControl in currentBatchScreenPoints.Select(CreateTestPoint))
+        if (_currentPointIndex >= _allPoints.Count)
         {
-            pointControl.DataCollectionCompleted += OnPointDataCollectionCompleted;
-            pointControl.Activated += OnPointActivated;
-            pointControl.StartTracking();
-            _activeTestControls.Add(pointControl);
+            ProcessResults();
+            return;
         }
+
+        var currentScreenPoint = _allPoints[_currentPointIndex];
+
+        var pointControl = CreateTestPoint(currentScreenPoint);
+        pointControl.DataCollectionCompleted += OnPointDataCollectionCompleted;
+        pointControl.StartTracking();
+        _activeTestControls.Add(pointControl);
     }
 
     private TestPointControl CreateTestPoint(ScreenPoint screenPoint)
@@ -76,18 +55,9 @@ public partial class AccuracyAssessmentWindow : Window
     {
         _collectedResults.Add(e);
         LogPointData(e);
-        _completedPointsCount++;
 
-        if (_completedPointsCount < _activeTestControls.Count) return;
-        if (_currentBatchIndex < _allBatches.Count - 1)
-        {
-            _currentBatchIndex++;
-            LoadBatch(_currentBatchIndex);
-        }
-        else
-        {
-            ProcessResults();
-        }
+        _currentPointIndex++;
+        LoadNextPoint();
     }
 
     private void OnPointActivated(object? sender, EventArgs e)
@@ -117,33 +87,52 @@ public partial class AccuracyAssessmentWindow : Window
 
     private void ProcessResults()
     {
-        CleanupCurrentBatchControls();
+        CleanupCurrentControls();
 
         var lowQualityTargets = IdentifyLowQualityTargets();
 
-        if (lowQualityTargets.Count > 0)
+        if (lowQualityTargets.Count > 0 && _recollectRound < 3)
         {
-            Log.Information("{Count} low-quality targets detected, enqueue for recollection…", lowQualityTargets.Count);
+            _recollectRound++;
+            Log.Information("{Count} low-quality targets detected, enqueue for recollection round {Round}...",
+                lowQualityTargets.Count, _recollectRound);
 
             _collectedResults.RemoveAll(r => lowQualityTargets.Any(t =>
                 Math.Abs(t.PercentageX - r.TargetPosition.PercentageX) < 1e-4 &&
                 Math.Abs(t.PercentageY - r.TargetPosition.PercentageY) < 1e-4));
 
-            foreach (var tgt in lowQualityTargets) _allBatches.Add([tgt]);
-            _currentBatchIndex = _allBatches.Count - lowQualityTargets.Count;
-            LoadBatch(_currentBatchIndex);
+            _allPoints.AddRange(lowQualityTargets);
+            LoadNextPoint();
             return;
         }
+
+        ValidationDataManager.ValidationSamples = new List<DataCollectionCompletedEventArgs>(_collectedResults);
+
+        var summaries = _collectedResults
+            .Where(r => r.CollectedData.Count > 0)
+            .Select(r =>
+            {
+                var avgX = r.CollectedData.Average(d => d.Unfiltered.PercentageX);
+                var avgY = r.CollectedData.Average(d => d.Unfiltered.PercentageY);
+                var avgUnfiltered = ScreenPoint.FromPercentage(avgX, avgY);
+                return new ValidationPointSummary
+                {
+                    Target = r.TargetPosition,
+                    AverageUnfilteredGaze = avgUnfiltered,
+                    SampleCount = r.CollectedData.Count
+                };
+            }).ToList();
+        ValidationDataManager.ValidationSummaries = summaries;
+
+        if (EyeTrackingDataSource.Instance.Calibrator is { } calibrator)
+            calibrator.LogValidationSummary("[AccuracyAssessment] Initial validation complete (approximated)");
 
         SaveResultsToLog();
         DisplayCollectedData();
 
-        Log.Information("Scaled residual eye-tracking provider has been applied.");
-
         MessageBox.Show("Accuracy assessment completed!", "Completed", MessageBoxButton.OK,
             MessageBoxImage.Information);
 
-        _progress.EndTask(ExperimentProgress.SubTask.AccuracyAssessment);
         Close();
     }
 
@@ -196,15 +185,18 @@ public partial class AccuracyAssessmentWindow : Window
             perPointStats.Add((res.TargetPosition, meanErr, stdErr, corr));
         }
 
-        var validStats = perPointStats.Where(s => s.meanErr < double.MaxValue).ToList();
-        var overallMean = validStats.Count != 0 ? validStats.Average(s => s.meanErr) : 0;
-        var overallStd =
-            validStats.Count != 0 ? Math.Sqrt(validStats.Average(s => Math.Pow(s.meanErr - overallMean, 2))) : 0;
+        var validPrecisionStats = perPointStats.Where(s => s.stdErr < double.MaxValue).ToList();
+        if (validPrecisionStats.Count < 3) return badTargets;
 
-        foreach (var stat in perPointStats)
-            if (stat.meanErr > overallMean + 2 * overallStd || stat.stdErr > overallStd * 2 ||
-                Math.Abs(stat.corr) > 0.9)
-                badTargets.Add(stat.target);
+        var avgStdErr = validPrecisionStats.Average(s => s.stdErr);
+        var stdOfStdErr = Math.Sqrt(validPrecisionStats.Average(s => Math.Pow(s.stdErr - avgStdErr, 2)));
+
+        foreach (var stat in validPrecisionStats)
+        {
+            var isImprecise = stat.stdErr > avgStdErr + 2.5 * stdOfStdErr;
+
+            if (isImprecise) badTargets.Add(stat.target);
+        }
 
         return badTargets;
     }
@@ -227,8 +219,7 @@ public partial class AccuracyAssessmentWindow : Window
 
     private void DisplayCollectedData()
     {
-        foreach (var batch in _allBatches)
-        foreach (var targetPoint in batch)
+        foreach (var targetPoint in _allPoints)
         {
             var dot = new SimpleDotControl(targetPoint, 5, Brushes.Red);
             TestPointsCanvas.Children.Add(dot);
@@ -259,17 +250,15 @@ public partial class AccuracyAssessmentWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
-        CleanupCurrentBatchControls();
-        LoggingManager.EndGazeLogging();
+        CleanupCurrentControls();
         base.OnClosed(e);
     }
 
-    private void CleanupCurrentBatchControls()
+    private void CleanupCurrentControls()
     {
         foreach (var point in _activeTestControls)
         {
             point.DataCollectionCompleted -= OnPointDataCollectionCompleted;
-            point.Activated -= OnPointActivated;
             point.StopTracking();
             TestPointsCanvas.Children.Remove(point);
         }

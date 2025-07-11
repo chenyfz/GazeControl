@@ -21,6 +21,8 @@ public class ZoomPursuitGazeData(int queueSize)
     public ScreenPoint Uncalibrated = ScreenPoint.Zero();
     public ScreenPoint UncalibratedSnapshot = ScreenPoint.Zero();
 
+    public Guid MagnificationSessionId { get; set; }
+
     public void Update(ScreenPoint calibrated, ScreenPoint uncalibrated)
     {
         Calibrated = calibrated;
@@ -54,6 +56,7 @@ public class ZoomPursuitGazeData(int queueSize)
     {
         CurrentCorrection = ScreenPoint.Zero();
         HistoryCorrection = ScreenPoint.Zero();
+        MagnificationSessionId = Guid.Empty;
     }
 
     private void EnqueueWithLimit(Queue<ScreenPoint> queue, ScreenPoint data)

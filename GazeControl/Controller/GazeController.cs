@@ -70,8 +70,6 @@ public abstract class GazeController : IGazeController
         var evt = new ControllerEvent(kind, DateTime.UtcNow, actionPoint, gazePoint, magnification, refPoint, sample,
             extra);
         EventOccurred?.Invoke(this, evt);
-
-        Log.Information("{@CtrlEvt}", new { Type = "ControllerEvent", Controller = ControllerName, evt });
     }
 
     protected virtual void OnStart()
@@ -144,16 +142,5 @@ public abstract class GazeController : IGazeController
     protected virtual void Recover()
     {
         if (ShowShortcutLog) Log.Information("[{S}]: Cancel Zoom", ControllerName);
-    }
-
-    protected void EmitMagnify(double factor, ControllerEventKind stage, ScreenPoint? refPt = null)
-    {
-        EyeTrackingDataSource.Instance.TryGetStableGazePoint(out var gp);
-        Emit(stage, gazePoint: gp.Calibrated, magnification: factor, refPoint: refPt);
-    }
-
-    protected void EmitGazeStreaming(ScreenPoint gazePoint, ScreenPoint refPoint, GazePointRecord sample)
-    {
-        Emit(ControllerEventKind.GazeStreaming, gazePoint: gazePoint, refPoint: refPoint, sample: sample);
     }
 }

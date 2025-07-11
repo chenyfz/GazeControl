@@ -122,4 +122,16 @@ public class EyeTrackingDataSource
     {
         InitFilter();
     }
+
+    public void ResetCalibrator()
+    {
+        if (Calibrator is RLSCalibrator rlsCalibrator)
+            Log.ForContext("wX", rlsCalibrator.RlsX.WeightVector, true)
+                .ForContext("wY", rlsCalibrator.RlsY.WeightVector, true)
+                .Information("[EyeTrackingDataSource] Resetting calibrator and logging current weights.");
+        else
+            Log.Information("[EyeTrackingDataSource] Resetting calibrator.");
+
+        Calibrator.Reset();
+    }
 }

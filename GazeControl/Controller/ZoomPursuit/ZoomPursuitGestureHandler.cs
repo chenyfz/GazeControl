@@ -2,6 +2,7 @@ using GazeControl.EyeTrackingProvider;
 using GazeControl.Screen;
 using GazeControl.Services;
 using GazeControl.SystemHelpers;
+using Serilog;
 
 namespace GazeControl.Controller.ZoomPursuit;
 
@@ -13,7 +14,7 @@ internal class ZoomPursuitGestureHandler(
     HandControlSession handControlSession,
     ZoomPursuitGazeData data)
 {
-    private const int REST_RECOVER_DELAY_MS = 120;
+    private const int REST_RECOVER_DELAY_MS = 180;
 
     private CancellationTokenSource _recoverDelayCts = new();
 
@@ -25,12 +26,13 @@ internal class ZoomPursuitGestureHandler(
         var compensationDeg = data.CurrentCorrection.LogicalLength() * screenInfo.DegreePerLogicalPx;
 
         // Base sensitivity configured in ZoomPursuitConfig.
-        var baseSensitivity = ZoomPursuitConfig.DYNAMIC_CURSOR_BASE_SENSITIVITY;
+        var baseMovementPerPalmDistance =
+            ZoomPursuitConfig.DYNAMIC_CURSOR_BASE_SENSITIVITY * screenInfo.LogicalPxPerDegree;
 
         // Ensure a minimum multiplier of 1 so the cursor always moves even for tiny angular errors.
         var multiplier = (float)Math.Max(1.0, compensationDeg);
 
-        return baseSensitivity * multiplier;
+        return (float)baseMovementPerPalmDistance * multiplier;
     }
 
     public event Action? OnZoomRequested;
@@ -101,6 +103,10 @@ internal class ZoomPursuitGestureHandler(
         var tapPoint = data.Calibrated;
         pinchSession.TapTargetPoint = tapPoint;
 
+        Log.ForContext("ClickPoint", tapPoint, true)
+            .ForContext("MagnificationSessionId", Guid.NewGuid())
+            .Information("[ZoomPursuit] Direct Pinch");
+
         if (!shouldPreserveCursor)
             WindowsMouseHelper.MoveCursor(tapPoint);
 
@@ -118,9 +124,15 @@ internal class ZoomPursuitGestureHandler(
         var handY = GestureService.Instance.LastPosY;
         pinchSession.StartSession(handX, handY, true);
 
-        EyeTrackingDataSource.Instance.Calibrator.AddCalibrationData(
-            data.UncalibratedSnapshot,
-            data.Corrected);
+        // Log the start of Magnified Pinch
+        Log.ForContext("StartPoint", data.Corrected, true)
+            .ForContext("MagnificationSessionId", data.MagnificationSessionId)
+            .Information("[ZoomPursuit] Magnified Pinch Started");
+
+        // Note: calibration data should be added upon successful completion, not at the start
+        // EyeTrackingDataSource.Instance.Calibrator.AddCalibrationData(
+        //     data.UncalibratedSnapshot,
+        //     data.Corrected);
 
         GestureService.Instance.HandPositionUpdated += OnHandPositionUpdatedDuringPinch;
     }
@@ -136,12 +148,32 @@ internal class ZoomPursuitGestureHandler(
         {
             if (pinchSession.IsMagnifyStateDragging)
             {
+                var clickPoint = WindowsMouseHelper.GetCursorPosition();
+                Log.ForContext("ClickPoint", clickPoint, true)
+                    .ForContext("MagnificationSessionId", data.MagnificationSessionId)
+                    .Information("[ZoomPursuit] Magnified Pinch Completed");
                 WindowsMouseHelper.Click();
+
+                // Add calibration data only when magnified pinch is successfully completed
+                EyeTrackingDataSource.Instance.Calibrator.AddCalibrationData(
+                    data.UncalibratedSnapshot,
+                    data.Corrected);
             }
             else if (!pinchSession.IsDragging)
             {
                 WindowsMouseHelper.MoveCursor(pinchSession.TapTargetPoint);
                 WindowsMouseHelper.Click();
+            }
+        }
+        else
+        {
+            // Log the cancellation of Magnified Pinch even if no click is performed
+            if (pinchSession.IsMagnifyStateDragging)
+            {
+                var currentPoint = WindowsMouseHelper.GetCursorPosition();
+                Log.ForContext("CancelledPoint", currentPoint, true)
+                    .ForContext("MagnificationSessionId", data.MagnificationSessionId)
+                    .Information("[ZoomPursuit] Magnified Pinch Cancelled");
             }
         }
 

@@ -1,4 +1,5 @@
-﻿using System.Security.Cryptography;
+﻿using System.ComponentModel;
+using System.Security.Cryptography;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
@@ -6,31 +7,15 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Shapes;
 using System.Windows.Threading;
-using GazeControl.Controller;
 using GazeControl.Screen;
 using GazeControl.UserControls.Tasks;
 using GazeControl.Utils;
 using Serilog;
-using Serilog.Context;
 
 namespace GazeControl.Windows.Tasks;
 
-public class PointTargetClickedEventArgs(
-    int overallIndex,
-    int sequenceOrder,
-    Point position,
-    DateTime timestamp)
-    : EventArgs
-{
-    public int ClickedPointOverallIndex { get; } = overallIndex;
-    public int ClickedPointSequenceOrder { get; } = sequenceOrder;
-    public Point Position { get; } = position;
-    public DateTime Timestamp { get; } = timestamp;
-}
-
 public partial class PrecisePointingTaskWindow : Window
 {
-    private const double LineThickness = 1;
     private const double HitRadiusDeg = 2.0; // Score 2 boundary
 
     private static readonly string[] Emojis = ["😊", "👍", "🎉", "✨", "🌟", "💯", "🔥"];
@@ -47,9 +32,6 @@ public partial class PrecisePointingTaskWindow : Window
         IsHitTestVisible = false
     };
 
-    // ---- controller interaction ----
-    private readonly IGazeController? _controller;
-
     private readonly TextBlock _feedback = new()
     {
         Text = "✓",
@@ -62,32 +44,21 @@ public partial class PrecisePointingTaskWindow : Window
 
     private readonly double _hitRadiusPx;
 
-    private readonly Line _hLine = new();
-    private readonly ExperimentProgress _progress;
-
     private readonly List<Point> _targetPositions = [];
-    private readonly Line _vLine = new();
     private int _currentSequenceIndex = -1;
 
     private CrossTargetControl? _currentTargetControl;
 
-    private ScreenPoint? _currentTargetSp;
     private List<int> _displayOrder = [];
-    private bool _magnifyPhase;
-    private bool _pressing;
+    private bool _isTaskFinished;
 
     private int _totalScore;
     private bool _waitingForNext;
 
-    public PrecisePointingTaskWindow(ExperimentProgress progress)
+    public PrecisePointingTaskWindow()
     {
         InitializeComponent();
-        _progress = progress;
-
-        _progress.BeginTask(ExperimentProgress.SubTask.PrecisePointing);
-
-        _controller = DeviceManager.Instance.CurrentController;
-        if (_controller != null) _controller.EventOccurred += OnControllerEvent;
+        Closing += OnWindowClosing;
 
         _hitRadiusPx = ScreenInfoManager.Instance.CurrentScreenInfo.LogicalPxPerDegree * HitRadiusDeg;
         SetupCanvasElements();
@@ -95,13 +66,12 @@ public partial class PrecisePointingTaskWindow : Window
         ShowNextTarget();
     }
 
-    protected override void OnClosed(EventArgs e)
+    private void OnWindowClosing(object? sender, CancelEventArgs e)
     {
-        base.OnClosed(e);
-        if (_controller != null) _controller.EventOccurred -= OnControllerEvent;
+        Log.ForContext("TotalScore", _totalScore)
+            .ForContext("TotalTargets", _displayOrder.Count)
+            .Information("[PointingTask] Task finished and window closing.");
     }
-
-    public event EventHandler<PointTargetClickedEventArgs>? PointTargetClicked;
 
     private void SetupCanvasElements()
     {
@@ -145,7 +115,6 @@ public partial class PrecisePointingTaskWindow : Window
             }
 
             var sp = TaskPointLayout.Points[idx];
-            _currentTargetSp = sp;
             var targetCtrl = new CrossTargetControl(sp)
             {
                 HitRadiusPx = _hitRadiusPx,
@@ -155,10 +124,17 @@ public partial class PrecisePointingTaskWindow : Window
             PointsCanvas.Children.Add(targetCtrl);
 
             _currentTargetControl = targetCtrl;
+
+            Log.ForContext("TargetIndex", idx)
+                .ForContext("TargetPosition", sp)
+                .Information("[PointingTask] New target displayed");
         }
         else
         {
-            CloseButton.Content = "Done";
+            _isTaskFinished = true;
+            var message = "Task Complete.\n\nClick OK to exit.";
+            MessageBox.Show(this, message, "Precise Pointing Task", MessageBoxButton.OK);
+            Close();
         }
     }
 
@@ -172,11 +148,6 @@ public partial class PrecisePointingTaskWindow : Window
         var clickPos = targetCtrl.TranslatePoint(clickPosInControl, PointsCanvas);
         var targetPos = _targetPositions[_displayOrder[_currentSequenceIndex]];
 
-        var overallIndex = _displayOrder[_currentSequenceIndex];
-
-        PointTargetClicked?.Invoke(this,
-            new PointTargetClickedEventArgs(overallIndex, _currentSequenceIndex, targetPos, DateTime.UtcNow));
-
         var score = CalculateScore(Math.Sqrt((clickPos.X - targetPos.X) * (clickPos.X - targetPos.X) +
                                              (clickPos.Y - targetPos.Y) * (clickPos.Y - targetPos.Y)));
         _totalScore += score;
@@ -188,11 +159,13 @@ public partial class PrecisePointingTaskWindow : Window
 
     private void OnCloseButtonClick(object sender, RoutedEventArgs e)
     {
-        var confirm = MessageBox.Show("Please do not exit unless the researcher confirms", "Exit",
-            MessageBoxButton.YesNo, MessageBoxImage.Question);
-        if (confirm != MessageBoxResult.Yes) return;
+        if (!_isTaskFinished)
+        {
+            var confirm = MessageBox.Show("Please do not exit unless the researcher confirms", "Exit",
+                MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (confirm != MessageBoxResult.Yes) return;
+        }
 
-        _progress.EndTask(ExperimentProgress.SubTask.PrecisePointing);
         Close();
     }
 
@@ -260,8 +233,8 @@ public partial class PrecisePointingTaskWindow : Window
     {
         var degPerPx = ScreenInfoManager.Instance.CurrentScreenInfo.DegreePerLogicalPx;
         var distDeg = distPx * degPerPx;
-        const double centerDeg = 0.1;
-        const double ringStepDeg = 0.5;
+        const double centerDeg = 0.05;
+        const double ringStepDeg = 0.1;
 
         if (distDeg <= centerDeg) return 10;
         if (distDeg <= ringStepDeg) return 8;
@@ -269,102 +242,5 @@ public partial class PrecisePointingTaskWindow : Window
         if (distDeg <= ringStepDeg * 3) return 4;
         if (distDeg <= ringStepDeg * 4) return 2;
         return 0;
-    }
-
-    private void OnControllerEvent(object? sender, ControllerEvent evt)
-    {
-        switch (evt.Kind)
-        {
-            case ControllerEventKind.PressBegin:
-                _pressing = true;
-                _magnifyPhase = false;
-                LogPressEvent("PressBegin", evt);
-                break;
-
-            case ControllerEventKind.GazeStreaming when _pressing:
-                LogFrame(evt);
-                break;
-
-            case ControllerEventKind.MagnifyBegin when _pressing:
-                _magnifyPhase = true;
-                break;
-
-            case ControllerEventKind.PressEnd or ControllerEventKind.MagnifyEnd or ControllerEventKind.Click:
-                if (_pressing)
-                {
-                    LogOperationEnd(evt);
-                    _pressing = false;
-                    _magnifyPhase = false;
-                }
-
-                break;
-        }
-    }
-
-    private void LogPressEvent(string tag, ControllerEvent evt)
-    {
-        if (_currentTargetSp == null) return;
-        Log.Information("{@PressEvt}", new
-        {
-            Type = "PointingTaskEvent",
-            Tag = tag,
-            Target = _currentTargetSp,
-            evt.Timestamp
-        });
-    }
-
-    private void LogFrame(ControllerEvent evt)
-    {
-        if (_currentTargetSp == null || evt.GazeSample == null) return;
-
-        var predicted = evt.RefPoint ?? evt.ActionPoint ?? evt.GazePoint;
-        var screenInfo = ScreenInfoManager.Instance.CurrentScreenInfo;
-        double? errDeg = null;
-        if (predicted != null)
-            errDeg = Math.Sqrt((predicted - _currentTargetSp).PhysicalLengthSquare()) * screenInfo.DegreePerPhysicalPx;
-
-        Log.Information("{@Frame}", new
-        {
-            Type = "PointingTaskFrame",
-            Target = _currentTargetSp,
-            Gaze = evt.GazePoint,
-            Predicted = predicted,
-            ErrorDeg = errDeg,
-            evt.Magnification,
-            Sample = evt.GazeSample
-        });
-    }
-
-    private void LogPreMagnify(ControllerEvent evt)
-    {
-        if (_currentTargetSp == null) return;
-        var predicted = evt.RefPoint ?? evt.ActionPoint ?? evt.GazePoint;
-        var screenInfo = ScreenInfoManager.Instance.CurrentScreenInfo;
-        var errDeg = predicted != null
-            ? Math.Sqrt((predicted - _currentTargetSp).PhysicalLengthSquare()) *
-              screenInfo.DegreePerPhysicalPx
-            : (double?)null;
-
-        Log.Information("{@PreMag}", new
-        {
-            Type = "PreMagnifySnapshot",
-            Target = _currentTargetSp,
-            Predicted = predicted,
-            ErrorDeg = errDeg,
-            evt.Magnification
-        });
-    }
-
-    private void LogOperationEnd(ControllerEvent evt)
-    {
-        if (_currentTargetSp == null) return;
-        var finalPos = evt.ActionPoint ?? evt.RefPoint ?? evt.GazePoint;
-        Log.Information("{@EndEvt}", new
-        {
-            Type = "PointingTaskEnd",
-            Target = _currentTargetSp,
-            FinalPos = finalPos,
-            evt.Magnification
-        });
     }
 }

@@ -1,3 +1,4 @@
+using System.Windows;
 using GazeControl.Controller;
 using GazeControl.Controller.ZoomPursuit;
 using GazeControl.EyeTrackingProvider;
@@ -54,8 +55,9 @@ public class DeviceManager : IDisposable
 
     public bool InitializeController()
     {
+        var app = (App)Application.Current;
         CurrentController?.Stop();
-        CurrentController = new ZoomPursuitController();
+        CurrentController = new ZoomPursuitController(app.CursorManager);
         CurrentController.Start();
         return true;
     }

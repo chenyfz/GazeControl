@@ -69,6 +69,11 @@ public class PolynomialMappingCalibrator : ICalibrator
         return point + ScreenPoint.FromPercentage((float)(calibratedX - x), (float)(calibratedY - y));
     }
 
+    public void LogValidationSummary(string contextMessage)
+    {
+        // Not implemented for this calibrator
+    }
+
     private ((int, int)? key, double distance) GetClosestGridKey(double x, double y)
     {
         var minDist = double.MaxValue;

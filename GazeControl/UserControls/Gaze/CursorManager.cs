@@ -4,49 +4,30 @@ namespace GazeControl.UserControls.Gaze;
 
 public class CursorManager : IDisposable
 {
-    private static CursorManager? _instance;
-    private bool _currentShowCursor;
+    private bool _isDisposed;
 
-    private bool _isInitialized;
-
-    private CursorManager()
+    public CursorManager()
     {
-        Initialize();
+        WindowsCursorHelper.Backup();
     }
-
-    public static CursorManager Instance => _instance ??= new CursorManager();
 
     public void Dispose()
     {
-        if (!_isInitialized) return;
-
-        CursorVisibilityEvent.ShowCursorChanged -= OnShowCursorChanged;
+        if (_isDisposed) return;
         WindowsCursorHelper.Restore();
-        _isInitialized = false;
+        _isDisposed = true;
+        GC.SuppressFinalize(this);
     }
 
-    private void Initialize()
+    public void ReplaceWithDot()
     {
-        if (_isInitialized) return;
-
-        WindowsCursorHelper.Backup();
-        _currentShowCursor = CursorVisibilityEvent.ShowCursor;
-        UpdateCursorVisibility();
-        CursorVisibilityEvent.ShowCursorChanged += OnShowCursorChanged;
-        _isInitialized = true;
+        if (_isDisposed) return;
+        WindowsCursorHelper.ReplaceWithDot();
     }
 
-    private void OnShowCursorChanged(bool isVisible)
+    public void RestoreSystemCursor()
     {
-        _currentShowCursor = isVisible;
-        UpdateCursorVisibility();
-    }
-
-    private void UpdateCursorVisibility()
-    {
-        if (_currentShowCursor)
-            WindowsCursorHelper.ReplaceWithDot();
-        else
-            WindowsCursorHelper.Restore();
+        if (_isDisposed) return;
+        WindowsCursorHelper.Restore();
     }
 }

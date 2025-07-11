@@ -1,4 +1,5 @@
 ﻿using System.IO;
+using GazeControl.Screen;
 using Serilog;
 using Serilog.Events;
 using Serilog.Formatting.Compact;
@@ -28,6 +29,7 @@ public static class LogConfig
 
         Log.Logger = new LoggerConfiguration()
             .Enrich.WithProperty("ParticipantId", participantId)
+            .Destructure.ByTransforming<ScreenPoint>(p => new { x = p.PercentageX, y = p.PercentageY })
             .MinimumLevel.Information()
             .WriteTo.File(
                 new CompactJsonFormatter(),

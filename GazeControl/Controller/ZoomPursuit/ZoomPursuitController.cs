@@ -1,5 +1,7 @@
 ﻿using GazeControl.Screen;
 using GazeControl.Services;
+using GazeControl.UserControls.Gaze;
+using Serilog;
 
 namespace GazeControl.Controller.ZoomPursuit;
 
@@ -17,10 +19,11 @@ public class ZoomPursuitController : GazeController
     private readonly ZoomPursuitMagnifier _magnifier;
     private readonly PinchSession _pinchSession = new();
     private readonly ZoomPursuitStateManager _stateManager;
-    private readonly ZoomPursuitUIManager _uiManager = new();
+    private readonly ZoomPursuitUIManager _uiManager;
 
-    public ZoomPursuitController()
+    public ZoomPursuitController(CursorManager cursorManager)
     {
+        _uiManager = new ZoomPursuitUIManager(cursorManager);
         _stateManager = new ZoomPursuitStateManager(ControllerName);
         _gestureHandler = new ZoomPursuitGestureHandler(_pinchSession, _handControlSession, _data);
         _magnifier = new ZoomPursuitMagnifier(_data, _pinchSession);
@@ -33,9 +36,9 @@ public class ZoomPursuitController : GazeController
         _gestureHandler.OnRecoverRequested += Recover;
         _gestureHandler.GetCurrentState += () => _stateManager.CurrentState;
 
-        _magnifier.OnMagnifyEvent += (zoom, kind, point) => EmitMagnify(zoom, kind, point);
+        // _magnifier.OnMagnifyEvent += (zoom, kind, point) => EmitMagnify(zoom, kind, point);
 
-        _keyboardHandler.OnShortClickRequested += () => base.OnShortPress();
+        _keyboardHandler.OnShortClickRequested += OnShortPress;
         _keyboardHandler.OnInitialZoomRequested += InitialZoom;
         _keyboardHandler.OnFollowUpZoomRequested += FollowUpZoom;
         _keyboardHandler.OnZoomConfirmRequested += ZoomConfirm;
@@ -47,7 +50,7 @@ public class ZoomPursuitController : GazeController
         _handEventRouter.SetCurrentState += state => _stateManager.SetState(state);
 
         _eyeTrackingProcessor.GetCurrentState += () => _stateManager.CurrentState;
-        _eyeTrackingProcessor.OnGazeStreamingRequested += EmitGazeStreaming;
+        // _eyeTrackingProcessor.OnGazeStreamingRequested += EmitGazeStreaming;
     }
 
     private ZoomPursuitState State => _stateManager.CurrentState;
@@ -97,6 +100,17 @@ public class ZoomPursuitController : GazeController
     protected override void Recover()
     {
         if (State != ZoomPursuitState.Magnify) return;
+
+        var sessionId = _data.MagnificationSessionId;
+        if (sessionId != Guid.Empty)
+        {
+            var eventType = _handControlSession.IsActive
+                ? "[ZoomPursuit] Magnify Cancelled After Compensation"
+                : "[ZoomPursuit] Magnify Cancelled Before Compensation";
+
+            Log.ForContext("MagnificationSessionId", sessionId)
+                .Information(eventType);
+        }
 
         base.Recover();
         _stateManager.TransitionToIdle();
