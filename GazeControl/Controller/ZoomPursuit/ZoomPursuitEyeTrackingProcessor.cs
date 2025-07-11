@@ -45,7 +45,7 @@ internal class ZoomPursuitEyeTrackingProcessor(
 
     private void ProcessHoldingState()
     {
-        // WindowsMouseHelper.MoveCursor(data.Calibrated);
+        WindowsMouseHelper.MoveCursor(data.Calibrated);
     }
 
     private void ProcessMagnifyState(GazePointRecord gazePoint)
