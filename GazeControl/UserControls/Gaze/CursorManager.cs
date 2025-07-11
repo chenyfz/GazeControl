@@ -1,4 +1,5 @@
 using GazeControl.SystemHelpers;
+using System;
 
 namespace GazeControl.UserControls.Gaze;
 

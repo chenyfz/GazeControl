@@ -1,3 +1,4 @@
+using System.Linq;
 using GazeControl.Screen;
 using GazeControl.UserControls.Visualization;
 using GazeControl.Windows;
@@ -115,6 +116,7 @@ public class RLSCalibrator : ICalibrator
             validationDetails.Add(new
             {
                 Target = target,
+                OriginalUnfilteredGaze = avgUnfiltered,
                 NewCalibratedCentroid = recalibratedCentroid,
                 NewError = errorDeg,
                 OriginalSampleCount = summary.SampleCount
@@ -131,7 +133,7 @@ public class RLSCalibrator : ICalibrator
         };
 
         Log.ForContext("ValidationAnalysis", validationLog, true)
-            .Information("{ContextMessage}. New avg error: {Error:F2} degrees", contextMessage, avgValidationError);
+            .Information("{ContextMessage}. Average validation error: {Error:F2} degrees. 20-point calibration transformation details logged.", contextMessage, avgValidationError);
     }
 
     private static Vector<double> BuildFeatureVector(ScreenPoint pt)
